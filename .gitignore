@@ -78,6 +78,9 @@ scan_history.json
 incident_report_*.json
 report.*
 !report.py
+# The scanner's report assets are source, not output: reporter.py reads
+# templates/report.css and templates/report.js to build the HTML report.
+!packages/scanner/templates/report.*
 
 # Logs
 audit.log
