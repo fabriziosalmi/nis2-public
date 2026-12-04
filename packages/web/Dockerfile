@@ -12,6 +12,7 @@ COPY package*.json package-lock.json* ./
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 COPY . .
 EXPOSE 3000
+# l0git: ignore missing_user reason: dev-only stage, bind-mounts the host source so it must match host file ownership; the production stage runs as nextjs
 CMD ["npm", "run", "dev"]
 
 # ----------------------------------------------------------------------
