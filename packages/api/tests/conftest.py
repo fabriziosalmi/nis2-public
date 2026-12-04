@@ -6,6 +6,11 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 os.environ["ENVIRONMENT"] = "development"
+# Settings refuses to load without database URLs. Unit tests never connect
+# (the engine is lazy), so a credential-free placeholder is enough; the
+# integration job and scripts/test_integration.sh export the real ones first.
+os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://localhost:5432/nis2_test")
+os.environ.setdefault("DATABASE_URL_SYNC", "postgresql://localhost:5432/nis2_test")
 
 from app.limiter import limiter
 

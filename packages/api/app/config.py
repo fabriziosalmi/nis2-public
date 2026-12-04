@@ -75,8 +75,12 @@ def looks_like_placeholder(value: str) -> bool:
 
 class Settings(BaseSettings):
     environment: str = "production"
-    database_url: str = "postgresql+asyncpg://nis2:nis2secret@localhost:5432/nis2"
-    database_url_sync: str = "postgresql://nis2:nis2secret@localhost:5432/nis2"
+    # No built-in default on purpose: a password shipped in the source is a
+    # password every deployment shares. Both URLs must come from the
+    # environment (.env.example shows the shape); the validator below refuses
+    # to start without them.
+    database_url: str = ""
+    database_url_sync: str = ""
 
     # Tenant isolation rests on Postgres RLS, and RLS is BYPASSED for SUPERUSER
     # / BYPASSRLS roles — FORCE ROW LEVEL SECURITY does not bind them either.
@@ -239,6 +243,21 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_runtime_config(self) -> "Settings":
+        missing = [
+            name
+            for name, value in (
+                ("DATABASE_URL", self.database_url),
+                ("DATABASE_URL_SYNC", self.database_url_sync),
+            )
+            if not value.strip()
+        ]
+        if missing:
+            raise RuntimeError(
+                f"Refusing to start: {' and '.join(missing)} not set. There is no "
+                "built-in database credential; set the URL(s) in .env or the "
+                "environment (see .env.example)."
+            )
+
         # RS256: auto-select algorithm when a private key is provided
         if self.jwt_private_key:
             self.jwt_algorithm = "RS256"

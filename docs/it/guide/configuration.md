@@ -12,8 +12,8 @@ Tutta la configurazione è gestita tramite variabili d'ambiente definite in `.en
 
 | Variabile | Default | Descrizione |
 |---|---|---|
-| `DATABASE_URL` | `postgresql+asyncpg://nis2:nis2secret@postgres:5432/nis2` | Stringa di connessione asincrona al database (usata da FastAPI) |
-| `DATABASE_URL_SYNC` | `postgresql://nis2:nis2secret@postgres:5432/nis2` | Stringa di connessione sincrona (usata dalle migrazioni Alembic) |
+| `DATABASE_URL` | (obbligatoria, nessun valore predefinito; ad es. `postgresql+asyncpg://nis2_app:<password>@postgres:5432/nis2`) | Stringa di connessione asincrona al database (usata da FastAPI) |
+| `DATABASE_URL_SYNC` | (obbligatoria, nessun valore predefinito; ad es. `postgresql://nis2_app:<password>@postgres:5432/nis2`) | Stringa di connessione sincrona (usata dalle migrazioni Alembic) |
 | `POSTGRES_USER` | `nis2` | Utente PostgreSQL |
 | `POSTGRES_PASSWORD` | `nis2secret` | Password PostgreSQL |
 | `POSTGRES_DB` | `nis2` | Nome del database PostgreSQL |

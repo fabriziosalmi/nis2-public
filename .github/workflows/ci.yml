@@ -90,7 +90,9 @@ jobs:
       # FORCE ROW LEVEL SECURITY does not bind them — so we cannot connect
       # the app as the postgres bootstrap user (`nis2`) and meaningfully
       # exercise the failsafe.
+      # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
       DATABASE_URL: postgresql+asyncpg://nis2_app:apppwd@localhost:5432/nis2_test
+      # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
       DATABASE_URL_SYNC: postgresql://nis2_app:apppwd@localhost:5432/nis2_test
       JWT_SECRET: integration-test-secret-must-be-at-least-32-chars-long-yes
       CORS_ORIGINS: http://localhost:3000
@@ -167,7 +169,9 @@ jobs:
           --health-retries 10
     env:
       ENVIRONMENT: development
+      # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
       DATABASE_URL: postgresql+asyncpg://nis2:nis2secret@localhost:5432/nis2_e2e
+      # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
       DATABASE_URL_SYNC: postgresql://nis2:nis2secret@localhost:5432/nis2_e2e
       REDIS_URL: redis://localhost:6379/0
       CELERY_BROKER_URL: redis://localhost:6379/1
