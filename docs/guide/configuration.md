@@ -12,8 +12,8 @@ All configuration is managed through environment variables defined in `.env`. Co
 
 | Variable | Default | Description |
 |---|---|---|
-| `DATABASE_URL` | `postgresql+asyncpg://nis2:nis2secret@postgres:5432/nis2` | Async database connection string (used by FastAPI) |
-| `DATABASE_URL_SYNC` | `postgresql://nis2:nis2secret@postgres:5432/nis2` | Sync connection string (used by Alembic migrations) |
+| `DATABASE_URL` | (required, no built-in value; e.g. `postgresql+asyncpg://nis2_app:<password>@postgres:5432/nis2`) | Async database connection string (used by FastAPI) |
+| `DATABASE_URL_SYNC` | (required, no built-in value; e.g. `postgresql://nis2_app:<password>@postgres:5432/nis2`) | Sync connection string (used by Alembic migrations) |
 | `POSTGRES_USER` | `nis2` | PostgreSQL user |
 | `POSTGRES_PASSWORD` | `nis2secret` | PostgreSQL password |
 | `POSTGRES_DB` | `nis2` | PostgreSQL database name |
