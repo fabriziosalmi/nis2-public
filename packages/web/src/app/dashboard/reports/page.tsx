@@ -119,7 +119,7 @@ export default function ReportsPage() {
     // The download endpoint streams a FileResponse with the right
     // Content-Disposition; opening it in a new tab triggers the browser's
     // native save dialog without us having to fetch + blob + revoke.
-    window.open(api.getReportDownloadUrl(state.taskId), "_blank")
+    window.open(api.getReportDownloadUrl(state.taskId), "_blank", "noopener")
   }
 
   return (
