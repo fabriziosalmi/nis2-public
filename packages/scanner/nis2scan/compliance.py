@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
 from dataclasses import dataclass, field
+from datetime import date
 from typing import List, Dict, Any, Optional, Sequence
 from .scanner import ScanResult
+from . import chain as tls_chain
 from . import cvss
 from .summary import SummaryGenerator
 
@@ -26,6 +28,17 @@ SUBPARAGRAPHS: Dict[str, str] = {
     "j": "MFA, secured voice/video/text communications and secured emergency communications",
 }
 assert set(SUBPARAGRAPHS) == set("abcdefghij"), "NIS2 Art. 21(2) letter set drifted"
+
+# "As of March 15, 2027, Chrome intends to stop trusting Certification
+# Authority (CA) keys using ECDSA P-256 (secp256r1)." Chrome Security Team,
+# "Keeping HTTPS Connections Safe in Chrome", blog.google, 2026-12-03.
+CHROME_P256_CA_DISTRUST = date(2027, 3, 15)
+CHROME_P256_CA_SOURCE = "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+
+
+def _today() -> date:
+    """Today's date; a function so tests can move the clock."""
+    return date.today()
 
 
 @dataclass
@@ -321,6 +334,112 @@ class ComplianceEngine:
 
         return host_findings
 
+    def _evaluate_chain_keys(self, host: ScanResult, port: Any,
+                             info: Dict[str, Any]) -> List[ComplianceFinding]:
+        """Findings about the public keys of the certificate chain.
+
+        Two HIGH findings, each tied to a published rule rather than to an
+        opinion about key sizes:
+
+        - a CA certificate (intermediate or root) with an ECDSA P-256 key:
+          Chrome stops trusting such chains on CHROME_P256_CA_DISTRUST, and a
+          chain that does not validate is already HIGH in this engine. The
+          leaf's own key is outside that rule and is not reported here.
+        - an RSA key below 2048 bits in any position: CA/Browser Forum Baseline
+          Requirements 6.1.5 and NIST SP 800-131A Rev. 2.
+
+        Neither carries a CVSS vector. A browser's scheduled distrust is not a
+        vulnerability with an attack vector, and the engine publishes no score
+        it cannot derive from one.
+        """
+        findings: List[ComplianceFinding] = []
+        entries = info.get('chain_keys')
+        if not entries:
+            if info.get('chain_keys_supported') is False and info.get('handshake_ok'):
+                findings.append(ComplianceFinding(
+                    severity="INFO",
+                    category="ENCRYPTION",
+                    message=f"Certificate chain keys not assessed on port {port}",
+                    rationale=(
+                        "This scanner's Python cannot read the certificate chain, so "
+                        "the absence of chain-key findings is not evidence of absence."
+                    ),
+                    target=host.ip,
+                    reference="Scanner limitation",
+                    technical_detail="ssl.SSLObject exposes no get_verified_chain or get_unverified_chain.",
+                    remediation="Run the scanner on Python 3.13 or later, where the chain is part of the public ssl API.",
+                    remediation_cost="Low",
+                    remediation_effort="Low",
+                    compliance_article="Art. 21.2.h (Cryptography)",
+                ))
+            return findings
+
+        source = (
+            "path verified against the scanner's trust store"
+            if info.get('chain_keys_source') == 'verified'
+            else "chain as served by the server"
+        )
+        detail = f"{tls_chain.summarise(entries)} ({source})"
+
+        p256 = tls_chain.p256_ca_keys(entries)
+        if p256:
+            names = ", ".join(f"{e['position']} {e['subject'] or '?'}" for e in p256)
+            if _today() < CHROME_P256_CA_DISTRUST:
+                message = (
+                    f"Certificate chain on port {port} uses an ECDSA P-256 CA key, "
+                    f"which Chrome stops trusting on {CHROME_P256_CA_DISTRUST.isoformat()}"
+                )
+            else:
+                message = (
+                    f"Certificate chain on port {port} uses an ECDSA P-256 CA key, "
+                    f"which Chrome has not trusted since {CHROME_P256_CA_DISTRUST.isoformat()}"
+                )
+            findings.append(ComplianceFinding(
+                severity="HIGH",
+                category="ENCRYPTION",
+                message=message,
+                rationale=(
+                    "Chrome has announced it will stop trusting CA keys on ECDSA P-256 "
+                    f"from {CHROME_P256_CA_DISTRUST.isoformat()} and show a full-page "
+                    "interstitial for sites whose certificates chain to such a CA "
+                    f"({CHROME_P256_CA_SOURCE}). P-256 CA keys found: {names}."
+                ),
+                target=host.ip,
+                reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
+                technical_detail=detail,
+                remediation=(
+                    "Obtain a certificate from a CA whose chain carries no ECDSA P-256 "
+                    f"CA key and deploy it before {CHROME_P256_CA_DISTRUST.isoformat()}. "
+                    "If the certificate is issued by a CDN or hosting provider, ask the "
+                    "provider for its replacement chain and date."
+                ),
+                remediation_cost="Medium",
+                remediation_effort="Medium",
+                compliance_article="Art. 21.2.h (Cryptography)",
+            ))
+
+        weak = tls_chain.weak_rsa_keys(entries)
+        if weak:
+            names = ", ".join(f"{e['position']} {e['subject'] or '?'} ({e['bits']} bits)" for e in weak)
+            findings.append(ComplianceFinding(
+                severity="HIGH",
+                category="ENCRYPTION",
+                message=f"RSA key below 2048 bits in the certificate chain on port {port}",
+                rationale=(
+                    "CA/Browser Forum Baseline Requirements 6.1.5 require RSA keys of at "
+                    "least 2048 bits, and NIST SP 800-131A Rev. 2 disallows RSA below "
+                    f"2048 bits for signature generation. Found: {names}."
+                ),
+                target=host.ip,
+                reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
+                technical_detail=detail,
+                remediation="Reissue the affected certificate with an RSA key of at least 2048 bits.",
+                remediation_cost="Low",
+                remediation_effort="Low",
+                compliance_article="Art. 21.2.h (Cryptography)",
+            ))
+        return findings
+
     def _evaluate_tls(self, host: ScanResult) -> List[ComplianceFinding]:
         host_findings: List[ComplianceFinding] = []
         # TLS
@@ -450,6 +569,8 @@ class ComplianceEngine:
                         compliance_article="Art. 21.2.h (Cryptography)"
                     )
                 host_findings.append(f)
+
+            host_findings.extend(self._evaluate_chain_keys(host, port, info))
 
             # Say so when the check could not run, instead of leaving a
             # missing finding to be read as a clean result. On the shipped
