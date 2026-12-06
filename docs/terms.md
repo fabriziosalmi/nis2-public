@@ -42,7 +42,7 @@ The platform, the documentation, and any output produced by it (compliance score
 - A non-zero compliance score does **not** constitute attestation of NIS2 compliance, an ACN-grade audit certificate, or a substitute for the regulatory deliverables required by D.Lgs 138/2024 and its implementing Determinazioni.
 - Scan findings are produced by automated heuristics and may contain false positives, false negatives, or be wholly inapplicable to your environment.
 - Generated artefacts (PDF reports, ACN export files, CSIRT Early Warning JSON) are **drafts** to assist a qualified person — they must be reviewed and signed off by appropriate professionals before any regulatory submission or operational reliance.
-- The 30-item Art. 21 governance checklist is a **community-curated didactic heuristic**, not a verbatim reproduction of the official ACN framework. See the *Disclaimer* section in the [README](https://github.com/fabriziosalmi/nis2-public#disclaimer--what-the-platform-is-not).
+- The 34-item Art. 21 governance checklist is a **community-curated didactic heuristic**, not a verbatim reproduction of the official ACN framework. See the *Disclaimer* section in the [README](https://github.com/fabriziosalmi/nis2-public#disclaimer--what-the-platform-is-not).
 
 Engagement with a qualified NIS2 advisor and direct reference to ACN guidance remain mandatory for any production compliance posture.
 

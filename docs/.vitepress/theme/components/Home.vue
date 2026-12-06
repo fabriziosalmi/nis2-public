@@ -110,11 +110,11 @@ const FEATURES = [
     href: '/governance/checklist',
     en: {
       title: 'Governance Framework',
-      body: '30-item checklist mapped to NIS2 Art. 21 (a)–(j), with owner, evidence, and review-cadence tracking. Cross-referenced to the Italian D.Lgs 138/2024 transposition and ACN determine.',
+      body: '34-item checklist mapped to NIS2 Art. 21 (a)–(j), with owner, evidence, and review-cadence tracking. Cross-referenced to the Italian D.Lgs 138/2024 transposition and ACN determine.',
     },
     it: {
       title: 'Framework di Governance',
-      body: "Checklist a 30 punti mappata sull'Art. 21 NIS2 (a)–(j), con tracciamento di responsabile, evidenze e cadenza di revisione. Riferimenti incrociati al D.Lgs 138/2024 e alle determine ACN.",
+      body: "Checklist a 34 punti mappata sull'Art. 21 NIS2 (a)–(j), con tracciamento di responsabile, evidenze e cadenza di revisione. Riferimenti incrociati al D.Lgs 138/2024 e alle determine ACN.",
     },
   },
   {
@@ -202,11 +202,11 @@ const STEPS = [
     showCmd: false,
     en: {
       title: 'Map your governance',
-      body: 'Walk the 30-item Art. 21 checklist with owners and evidence. Add assets, vendors, and processes. Generate the executive PDF for the board.',
+      body: 'Walk the 34-item Art. 21 checklist with owners and evidence. Add assets, vendors, and processes. Generate the executive PDF for the board.',
     },
     it: {
       title: 'Mappa la tua governance',
-      body: "Percorri la checklist a 30 punti dell'Art. 21 con responsabili ed evidenze. Aggiungi asset, fornitori e processi. Genera il PDF direzionale per il consiglio.",
+      body: "Percorri la checklist a 34 punti dell'Art. 21 con responsabili ed evidenze. Aggiungi asset, fornitori e processi. Genera il PDF direzionale per il consiglio.",
     },
   },
   {

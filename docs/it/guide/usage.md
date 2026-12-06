@@ -186,12 +186,14 @@ La sezione **Governance** copre i requisiti organizzativi e non tecnici di NIS2 
 
 ### Checklist
 
-La checklist a 30 voci incrocia i sotto-paragrafi dell'Art. 21 NIS2. Ogni voce ha:
-- Uno stato (`pending`, `in_progress`, `compliant`, `not_applicable`)
+La checklist a 34 voci incrocia i sotto-paragrafi dell'Art. 21 NIS2. Ogni voce ha:
+- Uno stato (`not_started`, `in_progress`, `done`, `not_applicable`)
 - Un responsabile (testo libero — es. `IT Manager`, `Legale`, `CISO`)
 - Un campo evidenza (riferimento documentale o URL)
 
 Consulta [Checklist-Governance](../governance/checklist.md) per l'elenco completo delle voci e le istruzioni d'uso.
+
+Quando il modello della checklist cambia, la pagina Governance indica quante voci sono nuove o modificate, e **Applica il modello** (`POST /api/v1/governance/sync-template`, admin) le aggiunge e le aggiorna per codice voce senza toccare stato, responsabile ed evidenze.
 
 ### Registro Rischi
 
@@ -247,7 +249,7 @@ Dalla v2.6.0 le funzioni che erano solo API hanno un'interfaccia completa. Nella
 | Pagina | Route | Cosa mostra |
 |---|---|---|
 | Incidenti | `/dashboard/incidents` | Il monitor delle scadenze Art. 23, con conto alla rovescia per gli obblighi a 24 ore, 72 ore e 1 mese |
-| Governance | `/dashboard/governance` | La checklist Art. 21 da 30 voci, il punteggio pesato e un pulsante che esegue il ponte scanner-conformità in tempo reale |
+| Governance | `/dashboard/governance` | La checklist Art. 21 da 34 voci, il punteggio pesato e un pulsante che esegue il ponte scanner-conformità in tempo reale |
 | Fornitori | `/dashboard/vendors` | Rischio di filiera (Art. 21(2)(d)): criticità, accesso ai dati, punteggio di sicurezza |
 | Impatto sul business | `/dashboard/bia` | La tabella di continuità: RTO, RPO, MTPD, BCP e DRP per processo |
 

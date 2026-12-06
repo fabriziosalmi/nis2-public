@@ -6,13 +6,13 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import { ClipboardCheck, RefreshCw, Loader2, Radar, ListChecks, Pencil, UserCheck } from "lucide-react"
+import { ClipboardCheck, RefreshCw, Loader2, Radar, ListChecks, Pencil, UserCheck, FilePlus2 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { EntityFormDialog, type FieldSpec, type EntityValues } from "@/components/forms/entity-form-dialog"
-import { useGovernance, useGovernanceScore, useSyncRisk, useSeedGovernance, useUpdateGovernanceItem } from "@/hooks/use-governance"
+import { useGovernance, useGovernanceScore, useSyncRisk, useSeedGovernance, useSyncGovernanceTemplate, useUpdateGovernanceItem } from "@/hooks/use-governance"
 import { useDocumentTitle } from "@/hooks/use-document-title"
 import { cn } from "@/lib/utils"
 
@@ -52,6 +52,7 @@ export default function GovernancePage() {
   const { data: score } = useGovernanceScore()
   const sync = useSyncRisk()
   const seed = useSeedGovernance()
+  const syncTemplate = useSyncGovernanceTemplate()
   const updateItem = useUpdateGovernanceItem()
 
   const [editingItem, setEditingItem] = useState<any | null>(null)
@@ -67,6 +68,26 @@ export default function GovernancePage() {
         else toast.info(t("syncRiskNone"))
       },
       onError: (e: any) => toast.error(e?.message || "Sync failed"),
+    })
+  }
+
+  // Item texts come from the template in English. The five-language copies are
+  // keyed by item_id under governance.items; an item the messages do not know
+  // (a custom one, or a template newer than the bundle) shows the API text.
+  type ItemText = { item_id: string; title: string; description: string }
+  const itemTitle = (it: ItemText): string =>
+    t.has(`items.${it.item_id}.title`) ? t(`items.${it.item_id}.title`) : it.title
+  const itemDescription = (it: ItemText): string =>
+    t.has(`items.${it.item_id}.description`) ? t(`items.${it.item_id}.description`) : it.description
+
+  const templateNew: number = stats?.template_new ?? 0
+  const templateChanged: number = stats?.template_changed ?? 0
+
+  const onSyncTemplate = () => {
+    syncTemplate.mutate(undefined, {
+      onSuccess: (res: { created?: string[]; updated?: string[] }) =>
+        toast.success(t("templateSynced", { created: res?.created?.length ?? 0, updated: res?.updated?.length ?? 0 })),
+      onError: (e: Error) => toast.error(e.message || "Sync failed"),
     })
   }
 
@@ -163,6 +184,21 @@ export default function GovernancePage() {
         </Card>
       ) : (
         <>
+          {(templateNew > 0 || templateChanged > 0) && (
+            <Card className="border-primary/40 bg-primary/5">
+              <CardContent className="flex flex-wrap items-center gap-3 py-4">
+                <FilePlus2 className="h-5 w-5 text-primary" aria-hidden="true" />
+                <p className="flex-1 text-sm">
+                  {t("templateUpdate", { created: templateNew, updated: templateChanged })}
+                </p>
+                <Button size="sm" onClick={onSyncTemplate} disabled={syncTemplate.isPending}>
+                  {syncTemplate.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+                  {t("templateApply")}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Score + sync explainer */}
           <div className="grid gap-4 lg:grid-cols-3">
             <Card>
@@ -219,7 +255,7 @@ export default function GovernancePage() {
                           <TableCell className="font-mono text-xs text-muted-foreground">{it.item_id}</TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
-                              <span className="font-medium">{it.title}</span>
+                              <span className="font-medium">{itemTitle(it)}</span>
                               {fromScan && (
                                 <Badge variant="secondary" className="gap-1 text-[10px]">
                                   <Radar className="h-3 w-3" aria-hidden="true" />
@@ -227,8 +263,8 @@ export default function GovernancePage() {
                                 </Badge>
                               )}
                             </div>
-                            {it.description && (
-                              <p className="mt-0.5 text-xs text-muted-foreground line-clamp-1">{it.description}</p>
+                            {itemDescription(it) && (
+                              <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{itemDescription(it)}</p>
                             )}
                             {it.assigned_to_name && (
                               <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground font-medium">
@@ -271,8 +307,8 @@ export default function GovernancePage() {
           <EntityFormDialog
             open={!!editingItem}
             onOpenChange={(open) => !open && setEditingItem(null)}
-            title={`${editingItem?.item_id}: ${editingItem?.title ?? ""}`}
-            description={editingItem?.description || editingItem?.nis2_reference}
+            title={editingItem ? `${editingItem.item_id}: ${itemTitle(editingItem)}` : ""}
+            description={editingItem ? itemDescription(editingItem) || editingItem.nis2_reference : undefined}
             fields={fields}
             initialValues={editingItem ? {
               status: editingItem.status,

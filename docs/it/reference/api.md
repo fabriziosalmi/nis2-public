@@ -148,9 +148,10 @@ Legenda colonna `Auth`: **Sessione** = cookie o `Bearer <jwt>`. **Chiave API** =
 
 | Metodo | Percorso | Descrizione | Auth |
 |---|---|---|---|
-| GET | `/api/v1/governance` | Ottiene i 30 elementi della checklist NIS2 Art. 21 con stati e statistiche | Sì |
+| GET | `/api/v1/governance` | Ottiene i 34 elementi della checklist NIS2 Art. 21 con stati e statistiche | Sì |
 | PATCH | `/api/v1/governance/{item_id}` | Aggiorna una voce della checklist (stato / responsabile / evidenza) | Sì |
 | POST | `/api/v1/governance/seed` | Popola la checklist dal template di governance | Sì |
+| POST | `/api/v1/governance/sync-template` | Aggiunge le voci del template mancanti e aggiorna il testo delle altre per codice voce; stato, responsabile ed evidenze restano (admin) | Sì |
 | GET | `/api/v1/governance/score` | Punteggio di conformità pesato (CRITICAL×3 / HIGH×2 / MEDIUM×1) | Sì |
 | POST | `/api/v1/governance/sync-risk` | Il **ponte** scanner→conformità: importa i finding aperti come evidenza ed eleva le voci della checklist interessate | Sì |
 | GET | `/api/v1/governance/risk-summary` | Segnali di rischio per sotto-paragrafo, derivati dai finding aperti | Sì |

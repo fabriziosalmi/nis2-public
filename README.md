@@ -49,7 +49,7 @@ This is **not** a scanner that calls itself a compliance platform. It's a GRC la
 
 | Layer | What it does |
 |-------|--------------|
-| **Governance Framework** | 30-item checklist cross-referenced to NIS2 Art. 21 sub-paragraphs, document tracking, owner assignment |
+| **Governance Framework** | 34-item checklist cross-referenced to NIS2 Art. 21 sub-paragraphs, document tracking, owner assignment |
 | **Remediation and Execution Control** | Structured playbooks, open/acknowledged/resolved workflow. An optional LLM copilot exists as an API endpoint (see below) but has no dashboard screen |
 | **Technical Validation Engine** | 30+ automated checks (TLS, DNS, ports, certificates, headers, secrets) — the probe that verifies if the network reflects the policy |
 
@@ -350,7 +350,7 @@ as a satisfied measure is worse than one that omits it.
 | `/api/v1/bia` | 6 | Business Impact Analysis |
 | `/api/v1/incidents` | 7 | CSIRT submission artefact (table `incident_reports`) |
 | `/api/v1/incident-monitor` | 6 | Art. 23 incident lifecycle — declare/revise/close, live 24h/72h/1-month countdowns |
-| `/api/v1/governance` | 9 | Art. 21 checklist, weighted score, `sync-risk` bridge, risk summary, by-subparagraph |
+| `/api/v1/governance` | 10 | Art. 21 checklist, weighted score, `sync-risk` bridge, template sync, risk summary, by-subparagraph |
 | `/api/v1/schedules` | 5 | Recurring scan schedules (cron-style, per asset set) |
 | `/api/v1/reports` | 3 | Report generation, status polling and download (PDF/A, CSV, JSON, Markdown, JUnit, HTML) |
 | `/api/v1/notifications` | 5 | Notification channels (email / signed webhook / Slack) with a per-channel test send |
@@ -427,7 +427,7 @@ Related tools: [CertMate](https://github.com/fabriziosalmi/certmate) | CertMate-
 
 ### Disclaimer — what the platform is *not*
 
-The 30-item Art. 21 governance checklist shipped with the platform is a **community-curated didactic heuristic**, not a verbatim reproduction of the official ACN framework. The Italian National Cybersecurity Agency (Agenzia per la Cybersicurezza Nazionale — ACN) has translated the ten NIS2 risk-management measures into a NIST-derived control set detailed across multiple Determinazioni (e.g. Determinazione 379907/2025 and its annexes, 127434/2026 and 314287/2026). The checklist included here is a **starting point** that maps to the ten Art. 21(2) sub-paragraphs at a high level and references the relevant ACN determinazioni; it does not, and is not intended to, replace a formal ACN-grade audit, a `Modello di Categorizzazione` filing, or any other regulatory deliverable.
+The 34-item Art. 21 governance checklist shipped with the platform is a **community-curated didactic heuristic**, not a verbatim reproduction of the official ACN framework. The Italian National Cybersecurity Agency (Agenzia per la Cybersicurezza Nazionale — ACN) has translated the ten NIS2 risk-management measures into a NIST-derived control set detailed across multiple Determinazioni (e.g. Determinazione 379907/2025 and its annexes, 127434/2026 and 314287/2026). The checklist included here is a **starting point** that maps to the ten Art. 21(2) sub-paragraphs at a high level and references the relevant ACN determinazioni; it does not, and is not intended to, replace a formal ACN-grade audit, a `Modello di Categorizzazione` filing, or any other regulatory deliverable.
 
 The technical validation engine performs **automated checks on publicly-observable surface** (TLS, DNS, HTTP headers, port exposure, etc.) — these correspond to a subset of Art. 21(2)(h) "cryptography" and Art. 21(2)(e) "security in network and information systems acquisition" controls. They do **not** validate organisational controls (risk-management policies, incident-response procedures, supply-chain contracts, HR processes, training records, etc.) which by directive design require human verification.
 

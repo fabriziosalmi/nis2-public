@@ -148,9 +148,10 @@ Read-only endpoints under **scans / findings / assets** additionally accept a lo
 
 | Method | Path | Description | Auth |
 |---|---|---|---|
-| GET | `/api/v1/governance` | Get the 30-item NIS2 Art. 21 checklist with statuses + stats | Yes |
+| GET | `/api/v1/governance` | Get the 34-item NIS2 Art. 21 checklist with statuses + stats | Yes |
 | PATCH | `/api/v1/governance/{item_id}` | Update a checklist item (status / assignee / evidence) | Yes |
 | POST | `/api/v1/governance/seed` | Seed the checklist from the governance template | Yes |
+| POST | `/api/v1/governance/sync-template` | Add the template items the organization lacks and refresh the template text of the others by item ID; status, owner and evidence are kept (admin) | Yes |
 | GET | `/api/v1/governance/score` | Weighted compliance score (CRITICAL×3 / HIGH×2 / MEDIUM×1) | Yes |
 | POST | `/api/v1/governance/sync-risk` | The scanner→compliance **bridge**: pulls open findings in as evidence and escalates the affected checklist items | Yes |
 | POST | `/api/v1/governance/bulk-update` | Update several checklist items in one request | Yes |

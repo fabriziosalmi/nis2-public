@@ -192,12 +192,14 @@ The **Governance** section covers organisational and non-technical NIS2 requirem
 
 ### Checklist
 
-The 30-item checklist cross-references NIS2 Art. 21 sub-paragraphs. Each item has:
-- A status (`pending`, `in_progress`, `compliant`, `not_applicable`)
+The 34-item checklist cross-references NIS2 Art. 21 sub-paragraphs. Each item has:
+- A status (`not_started`, `in_progress`, `done`, `not_applicable`)
 - An owner (free text — e.g. `IT Manager`, `Legal`, `CISO`)
 - An evidence field (document reference or URL)
 
 Work through the checklist alongside technical scanning. Most items require human verification, policy documents, or board decisions. See [Governance Checklist](../governance/checklist.md) for the full item list.
+
+When the checklist template changes, the Governance page shows how many items are new or changed, and **Apply template** (`POST /api/v1/governance/sync-template`, admin) adds and refreshes them by item ID without touching status, owner or evidence.
 
 ### Risk Register
 
@@ -255,7 +257,7 @@ Since v2.6.0 the capabilities that were API-only have a full interface. The side
 | Page | Route | What it shows |
 |---|---|---|
 | Incidents | `/dashboard/incidents` | The Art. 23 deadline monitor, with live countdowns to the 24 hour, 72 hour and 1 month obligations |
-| Governance | `/dashboard/governance` | The 30-item Art. 21 checklist, the weighted score, and a button that runs the scanner-to-compliance bridge live |
+| Governance | `/dashboard/governance` | The 34-item Art. 21 checklist, the weighted score, and a button that runs the scanner-to-compliance bridge live |
 | Suppliers | `/dashboard/vendors` | Art. 21(2)(d) supply chain risk: criticality, data access, security score |
 | Business Impact | `/dashboard/bia` | The continuity table: RTO, RPO, MTPD, BCP and DRP per process |
 
