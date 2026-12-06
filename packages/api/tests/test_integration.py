@@ -44,7 +44,7 @@ from app.database import (
     Base,
     IS_POSTGRES,
     async_session_factory,
-    engine,
+    privileged_engine_scope,
     setup_row_level_security,
 )
 from app.main import create_app
@@ -63,8 +63,13 @@ pytestmark = pytest.mark.skipif(
 # ---------------------------------------------------------------------------
 
 async def _bootstrap_async() -> None:
-    """Drop and recreate the schema, then apply RLS policies."""
-    async with engine.begin() as conn:
+    """Drop and recreate the schema, then apply RLS policies.
+
+    DDL runs as the privileged identity when MIGRATION_DATABASE_URL is set, as
+    at production boot: the migration role owns the schema and nis2_app keeps
+    DML only. Without it, this falls back to the runtime engine.
+    """
+    async with privileged_engine_scope() as ddl_engine, ddl_engine.begin() as conn:
         await conn.execute(text("""
             DO $$
             DECLARE
@@ -434,3 +439,47 @@ class TestCSRF:
         # so SDK clients (which can't read cookies) get it too.
         body = r.json()
         assert body.get("csrf_token") == csrf_after
+
+
+class TestDataSubjectRights:
+    """GDPR art. 20 export and art. 17 erasure, as the restricted runtime role.
+
+    Erasure pseudonymises the user's audit rows through a SECURITY DEFINER
+    function, so it only works when the function's owner keeps UPDATE on
+    audit_logs: the production layout, where the migration identity owns the
+    schema and nis2_app has DML only. CI runs that layout.
+    """
+
+    def test_export_returns_the_users_own_api_keys(self, fresh_client):
+        client = fresh_client
+        _register_org(client, "gdpr-export")
+        r = client.post(
+            "/api/v1/api-keys", json={"name": "ci-pipeline"}, headers=_csrf_headers(client)
+        )
+        assert r.status_code == 201, r.text
+        r = client.get("/api/v1/auth/me/export")
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert [k["name"] for k in body["api_keys"]] == ["ci-pipeline"]
+        assert all("key_hash" not in k and "raw_key" not in k for k in body["api_keys"])
+
+    def test_erasure_removes_the_account_and_pseudonymises_its_audit_rows(self, fresh_client):
+        client = fresh_client
+        password = "Pa$$w0rd-test-12345"
+        _register_org(client, "gdpr-erase")
+        # One audited write, so the pseudonymisation step has a row to scrub.
+        r = client.post(
+            "/api/v1/api-keys", json={"name": "to-be-erased"}, headers=_csrf_headers(client)
+        )
+        assert r.status_code == 201, r.text
+
+        # The 204 is the proof: pseudonymize_user_audit_logs() runs before the
+        # deletes, and a permission error there turns the whole call into a 500.
+        r = client.request(
+            "DELETE",
+            "/api/v1/auth/me",
+            json={"current_password": password, "new_password": password},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 204, r.text
+        assert client.get("/api/v1/auth/me").status_code == 401

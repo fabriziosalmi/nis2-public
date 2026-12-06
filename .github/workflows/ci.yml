@@ -94,6 +94,14 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://nis2_app:apppwd@localhost:5432/nis2_test
       # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
       DATABASE_URL_SYNC: postgresql://nis2_app:apppwd@localhost:5432/nis2_test
+      # Same split as production: the bootstrap user owns the schema and runs
+      # the DDL, nis2_app has DML only. With nis2_app as owner, the SECURITY
+      # DEFINER functions ran as nis2_app, which had revoked its own UPDATE on
+      # audit_logs, so account erasure could not be tested.
+      # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://nis2:nis2secret@localhost:5432/nis2_test
+      # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
+      MIGRATION_DATABASE_URL_SYNC: postgresql://nis2:nis2secret@localhost:5432/nis2_test
       JWT_SECRET: integration-test-secret-must-be-at-least-32-chars-long-yes
       CORS_ORIGINS: http://localhost:3000
       INTEGRATION_DB: "1"
@@ -109,17 +117,17 @@ jobs:
           pip install pytest pytest-asyncio httpx slowapi
       - name: Provision non-superuser app role (RLS-bound)
         # Create a dedicated NOSUPERUSER NOBYPASSRLS role for the app to
-        # connect as. The bootstrap-superuser `nis2` cannot be demoted
-        # (Postgres refuses), so we provision a sibling role and grant it
-        # the privileges it needs to own and manipulate the test schema.
+        # connect as, with the DML-only grants of
+        # infra/docker/initdb/sql/01-create-app-role.sql. The schema itself is
+        # created by `nis2` through MIGRATION_DATABASE_URL.
         env:
           PGPASSWORD: nis2secret
         run: |
           psql -h localhost -U nis2 -d nis2_test <<'SQL'
           CREATE ROLE nis2_app WITH LOGIN PASSWORD 'apppwd' NOSUPERUSER NOBYPASSRLS;
-          GRANT ALL ON SCHEMA public TO nis2_app;
-          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO nis2_app;
-          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO nis2_app;
+          GRANT USAGE ON SCHEMA public TO nis2_app;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO nis2_app;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO nis2_app;
           SQL
       - name: Run integration tests
         run: cd packages/api && python -m pytest tests/test_integration.py -v --tb=short
