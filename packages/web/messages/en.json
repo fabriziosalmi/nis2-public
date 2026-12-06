@@ -824,7 +824,9 @@
     "disclaimerBody": "The 30-item governance checklist and this 10-row matrix are a community-curated educational heuristic mapped to the ten Art. 21(2) sub-paragraphs at a high level. They are not a verbatim reproduction of the official ACN framework (NIST-derived, detailed across Determinazioni 127434/2026 and follow-ups). For any production compliance posture, refer directly to ACN guidance and engage a qualified advisor.",
     "deadlines": {
       "title": "Regulatory deadlines",
-      "subtitle": "Statutory dates from D.Lgs 138/2024 and the ACN determine.",
+      "subtitle": "Fixed dates bind entities first listed in 2026; annual windows bind every NIS entity. Each row cites its source.",
+      "cohort2025": "Entities listed in 2025 keep the terms of Determinazione ACN 379907/2025, art. 3: 18 months for the baseline measures and 9 months for incident notification, from receipt of the listing communication.",
+      "windowOpens": "Window opens {date}",
       "overdueCount": "{count} overdue",
       "daysRemaining": "{count} days left",
       "daysOverdue": "{count} days overdue",

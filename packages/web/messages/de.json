@@ -824,7 +824,9 @@
     "disclaimerBody": "Die 30-Punkte-Checkliste und diese 10-zeilige Matrix sind eine von der Community gepflegte pädagogische Heuristik, die auf hoher Ebene auf die zehn Sub-Paragraphen von Art. 21(2) abgebildet ist. Sie sind keine wortgetreue Wiedergabe des offiziellen ACN-Rahmenwerks (NIST-abgeleitet, detailliert in Determinazioni 127434/2026 und nachfolgenden). Für eine produktive Compliance-Position beziehen Sie sich direkt auf ACN-Richtlinien und engagieren Sie einen qualifizierten Berater.",
     "deadlines": {
       "title": "Regulatorische Fristen",
-      "subtitle": "Gesetzliche Termine aus D.Lgs 138/2024 und den ACN-Verordnungen.",
+      "subtitle": "Feste Termine gelten für Einrichtungen, die 2026 erstmals in die NIS-Liste aufgenommen wurden; jährliche Zeitfenster gelten für alle NIS-Einrichtungen. Jede Zeile nennt ihre Quelle.",
+      "cohort2025": "Für 2025 aufgenommene Einrichtungen gelten weiterhin die Fristen aus Art. 3 der Determinazione ACN 379907/2025: 18 Monate für die Basismaßnahmen und 9 Monate für die Meldung von Vorfällen, ab Erhalt der Mitteilung über die Aufnahme.",
+      "windowOpens": "Zeitfenster öffnet am {date}",
       "overdueCount": "{count} überfällig",
       "daysRemaining": "noch {count} Tage",
       "daysOverdue": "{count} Tage überfällig",
