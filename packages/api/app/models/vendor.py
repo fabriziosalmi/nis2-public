@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
 """
-Vendor Risk Management model (Art. 18 D.Lgs 138/2024).
+Vendor Risk Management model: supply chain security under NIS2 Art. 21(2)(d)
+(art. 24, c. 2, lett. d) of D.Lgs 138/2024).
 Tracks critical suppliers and their security posture for supply chain risk.
 """
 
@@ -43,7 +44,7 @@ class Vendor(TimestampMixin, Base):
         DateTime(timezone=True), nullable=True
     )
 
-    # Art. 18 specific fields
+    # Supplier risk fields
     services_provided: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     data_access_level: Mapped[str] = mapped_column(
         String(30), nullable=False, default="none"
@@ -70,10 +71,12 @@ class Vendor(TimestampMixin, Base):
         JSONB, nullable=True
     )  # SLA, audit_rights, incident_notification, data_breach_clause
 
-    # ACN Determina 127437 fields
+    # ACN fields. acn_rilevanza_art18 marks a relevant NIS supplier, listed under
+    # art. 18 of Determinazione ACN 314287/2026, which replaced Determinazione
+    # 127437/2026 from 2026-10-25.
     acn_codice_servizio: Mapped[Optional[str]] = mapped_column(
         String(100), nullable=True
     )  # ACN service code mapping
     acn_rilevanza_art18: Mapped[bool] = mapped_column(
         default=False
-    )  # Flagged as relevant per Art. 18
+    )  # Relevant NIS supplier (ACN Determinazione 314287/2026, art. 18)

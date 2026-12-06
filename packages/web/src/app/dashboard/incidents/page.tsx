@@ -305,7 +305,7 @@ export default function IncidentsPage() {
                     </Badge>
                     <Badge variant="outline">{t(`st_${inc.status}`)}</Badge>
                     {inc.supply_chain_impact && (
-                      <Badge variant="secondary">Art. 18</Badge>
+                      <Badge variant="secondary">{t("supplyChainBadge")}</Badge>
                     )}
                     <div className="ml-auto flex items-center gap-1">
                       <Button variant="ghost" size="sm" onClick={() => openEdit(inc)} aria-label={tc("edit")} title={tc("edit")}>

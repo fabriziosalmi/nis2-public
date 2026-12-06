@@ -92,7 +92,7 @@
     "orientationIntro": "Die NIS2-Richtlinie (EU 2022/2555) legt in Art. 21(2) zehn Risikomanagement-Maßnahmen fest. Italien hat sie in Art. 24(2) D.Lgs 138/2024 umgesetzt. Diese Plattform deckt diesen Bereich mit drei komplementären Oberflächen ab:",
     "orientationScans": "<b>Scans</b> — automatisierte Prüfungen auf TLS, DNS, HTTP-Header, Ports, Zertifikate und Secrets über Ihre Domains und IPs. Jedes Ergebnis ist dem Unterabsatz von Art. 21(2) (a–j) zugeordnet, den es schwächt. Deckt etwa 30 % von Art. 21 ab — den technisch beobachtbaren Teil.",
     "orientationGovernance": "<b>Governance-Checkliste</b> — 30 Punkte zu menschlichen / organisatorischen Pflichten, die der Scanner nicht prüfen kann (Risikorichtlinien, Incident-Verfahren, Schulungen, Business Continuity, HR-Prozesse). Pädagogische Heuristik nach Art. 21(2), <b>keine</b> wortgetreue Wiedergabe des ACN-Frameworks.",
-    "orientationVendors": "<b>Lieferanten / Supply Chain</b> — Art. 18-Pflichten: Lieferanteninventar mit Kritikalität, Security-Scoring, Verträge, ACN-spezifische Felder. Getrennt von Art. 21 nachverfolgt.",
+    "orientationVendors": "<b>Lieferanten / Supply Chain</b>: Pflichten aus Art. 21(2)(d) und 21(3): Lieferanteninventar mit Kritikalität, Security-Scoring, Verträge und die Felder der ACN-Liste relevanter NIS-Lieferanten.",
     "orientationCta": "Matrix öffnen",
     "orientationDismiss": "Verstanden",
     "newScan": "Neuer Scan",
@@ -531,7 +531,7 @@
     "impact_integrity": "Integrität",
     "impact_authenticity": "Authentizität",
     "impactLevel": "Auswirkungsgrad (1-5)",
-    "supplyChain": "Auswirkung auf die Lieferkette (Art. 18)",
+    "supplyChain": "Auswirkung auf die Lieferkette (Art. 21(2)(d))",
     "markSubmitted": "Als übermittelt markieren",
     "csirtReferencePrompt": "CSIRT-Referenz (optional) — die vom Portal zurückgegebene Kennung. Leer lassen, um die Übermittlung ohne Referenz zu erfassen.",
     "submissionRecorded": "Übermittlung erfasst. Die Fristenüberwachung meldet diese Pflicht nicht mehr.",
@@ -557,7 +557,8 @@
       "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
       "openCsirt": "csirt.gov.it öffnen",
       "manualSubmission": "Die Übermittlung erfolgt manuell: CSIRT Italia bietet keine API. Erfassen Sie die Übermittlung anschließend am Vorfall, damit die Fristenmeldungen enden."
-    }
+    },
+    "supplyChainBadge": "Lieferkette"
   },
   "governance": {
     "title": "Governance",
@@ -1089,7 +1090,7 @@
       "ariaLabel": "Plattform-Highlights",
       "checks": "automatisierte Prüfungen",
       "languages": "EU-Sprachen",
-      "coverageValue": "Art. 18 / 21 / 23",
+      "coverageValue": "Art. 20 / 21 / 23",
       "coverage": "NIS2-Abdeckung",
       "deps": "SaaS-Abhängigkeiten"
     },
@@ -1113,7 +1114,7 @@
       },
       "supply": {
         "title": "Lieferkettenrisiko",
-        "body": "Lieferanten-Inventar mit 4-stufiger Kritikalität, Sicherheitsscoring, Vertrags-Tracking (SLA, Audit-Rechte, Klauseln) und Art.-18-/ACN-spezifischen Feldern."
+        "body": "Lieferanten-Inventar mit 4-stufiger Kritikalität, Sicherheitsscoring, Vertrags-Tracking (SLA, Audit-Rechte, Klauseln) und den Feldern der ACN-Liste relevanter NIS-Lieferanten (Determinazione 314287/2026, Art. 18)."
       },
       "bia": {
         "title": "Business Impact Analysis",
@@ -1211,9 +1212,9 @@
   },
   "vendors": {
     "title": "Lieferanten",
-    "subtitle": "Art.-18-Lieferkettenrisiko — Ihre Drittparteien-Exposition",
+    "subtitle": "Lieferkettenrisiko (Art. 21(2)(d)): Ihre Drittparteien-Exposition",
     "total": "Lieferanten",
-    "art18": "Art.-18-relevant",
+    "art18": "Relevante NIS-Lieferanten (ACN)",
     "withoutAudit": "Ohne Audit",
     "avgScore": "Ø Sicherheitswert",
     "colName": "Lieferant",
@@ -1229,11 +1230,11 @@
     "crit3": "Mittel",
     "crit4": "Niedrig",
     "noVendors": "Keine Lieferanten",
-    "noVendorsDesc": "Noch keine Drittlieferanten erfasst. Kartieren Sie Ihre ICT-Lieferkette für die Art.-18-Exposition.",
+    "noVendorsDesc": "Noch keine Drittlieferanten erfasst. Kartieren Sie Ihre ICT-Lieferkette, um Ihre Lieferanten-Exposition zu verfolgen.",
     "none": "Keine",
     "addVendor": "Lieferant hinzufügen",
     "editVendor": "Lieferant bearbeiten",
-    "formDescription": "Die Felder fließen in die Bewertungsformel nach Art. 18 ein. Nur der Name ist erforderlich.",
+    "formDescription": "Die Felder fließen in die Lieferanten-Bewertungsformel ein. Nur der Name ist erforderlich.",
     "typeIctService": "IKT-Dienst",
     "typeCloud": "Cloud",
     "typeSoftware": "Software",
@@ -1251,14 +1252,15 @@
     "nextAudit": "Nächstes Audit",
     "servicesProvided": "Erbrachte Leistungen",
     "riskNotes": "Risikonotizen",
-    "acnRelevant": "Relevant für ACN Art. 18",
+    "acnRelevant": "Relevanter NIS-Lieferant (ACN, Art. 18)",
     "scoreHint": "0-100. Leer lassen, damit die Formel den Wert berechnet.",
     "vendorCreated": "Lieferant hinzugefügt",
     "vendorUpdated": "Lieferant aktualisiert",
     "vendorDeleted": "Lieferant entfernt",
     "vendorCreateFailed": "Lieferant konnte nicht hinzugefügt werden",
     "vendorUpdateFailed": "Lieferant konnte nicht aktualisiert werden",
-    "vendorDeleteFailed": "Lieferant konnte nicht entfernt werden"
+    "vendorDeleteFailed": "Lieferant konnte nicht entfernt werden",
+    "art18Badge": "ACN Art. 18"
   },
   "bia": {
     "title": "Business Impact",
@@ -1313,10 +1315,10 @@
     "processDeleteFailed": "Prozess konnte nicht entfernt werden"
   },
   "acnExport": {
-    "art18": "ACN-Export Art. 18",
+    "art18": "ACN-Export relevanter Lieferanten",
     "bia": "ACN-BIA-Export",
     "done": "Export heruntergeladen",
     "failed": "Export fehlgeschlagen",
-    "preliminaryNotice": "Vorläufiges Schema — nach Veröffentlichung des offiziellen ACN-Kategorisierungsmodells erneut zu validieren."
+    "preliminaryNotice": "Vorläufiges Schema: Steuernummer, CPV-Codes und Relevanzkriterium nach Art. 18 der Determinazione ACN 314287/2026 werden noch nicht exportiert."
   }
 }

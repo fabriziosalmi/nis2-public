@@ -108,9 +108,9 @@ function ScoreDisplay({ score }: { score: number | null | undefined }) {
 //
 // This card is the missing 30-second orientation: what the three
 // surfaces (Scans, Governance, Vendors) cover, which Article maps to
-// which surface, and that the scanner is ~30 % of Art. 21 and Art. 18
-// is tracked separately. Dismissible — once the user has internalised
-// the mapping, the card stays out of the way. Versioned key so a
+// which surface, and that the scanner is ~30 % of Art. 21 while the
+// supply chain (Art. 21(2)(d)) is tracked separately. Dismissible — once the
+// user has internalised the mapping, the card stays out of the way. Versioned key so a
 // future rewrite (e.g. a new surface added) re-shows it.
 const ORIENTATION_KEY = "nis2-dashboard-orientation-v1"
 

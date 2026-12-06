@@ -781,7 +781,7 @@ def _exec_summary_html(scan, locale: str) -> str:
 
 # ---------------------------------------------------------------------------
 # NIS2 dossier sections (v2.5.18): governance (Art.21) / incidents (Art.23) /
-# supply chain (Art.18) / BIA. These turn the PDF from a scan dump into a full
+# supply chain (Art. 21(2)(d)) / BIA. These turn the PDF from a scan dump into a full
 # NIS2 conformity dossier. Labels are self-contained here (all 5 locales:
 # en/it/fr/de/es, English fallback for anything else) so we don't touch
 # report_i18n's locale blocks; the section CONTENT is org data rendered as-is.
@@ -791,7 +791,7 @@ _NIS2_LABELS = {
     "en": {
         "sec_gov": "Governance Checklist — NIS2 Art. 21",
         "sec_inc": "Incident Register — NIS2 Art. 23",
-        "sec_ven": "Supply Chain / Suppliers — NIS2 Art. 18",
+        "sec_ven": "Supply Chain / Suppliers — NIS2 Art. 21(2)(d)",
         "sec_bia": "Business Impact Analysis (Continuity)",
         "h_item": "Item", "h_title": "Requirement", "h_priority": "Priority",
         "h_status": "Status", "h_ref": "Reference", "h_incident": "Incident",
@@ -807,7 +807,7 @@ _NIS2_LABELS = {
         "cr1": "Critical", "cr2": "High", "cr3": "Medium", "cr4": "Low", "cr5": "Minimal",
         "posture": "NIS2 Posture at a Glance",
         "k_score": "Technical score", "k_gov": "Governance", "k_incidents": "Open incidents",
-        "k_suppliers": "Art. 18 suppliers", "k_continuity": "BCP + DRP coverage",
+        "k_suppliers": "Relevant NIS suppliers (ACN)", "k_continuity": "BCP + DRP coverage",
         "legend": "Coverage", "leg_ok": "Automated", "leg_partial": "Partial",
         "leg_manual": "Manual check", "leg_gap": "Gap", "no_hosts": "No hosts responded to the scan.",
         "confidential": "Confidential — for the recipient organization only",
@@ -815,7 +815,7 @@ _NIS2_LABELS = {
     "it": {
         "sec_gov": "Checklist di Governance — NIS2 Art. 21",
         "sec_inc": "Registro Incidenti — NIS2 Art. 23",
-        "sec_ven": "Catena di Fornitura / Fornitori — NIS2 Art. 18",
+        "sec_ven": "Catena di Fornitura / Fornitori — NIS2 Art. 21(2)(d)",
         "sec_bia": "Business Impact Analysis (Continuità)",
         "h_item": "Voce", "h_title": "Requisito", "h_priority": "Priorità",
         "h_status": "Stato", "h_ref": "Riferimento", "h_incident": "Incidente",
@@ -831,7 +831,7 @@ _NIS2_LABELS = {
         "cr1": "Critico", "cr2": "Alto", "cr3": "Medio", "cr4": "Basso", "cr5": "Minimo",
         "posture": "Postura NIS2 in sintesi",
         "k_score": "Punteggio tecnico", "k_gov": "Governance", "k_incidents": "Incidenti aperti",
-        "k_suppliers": "Fornitori Art. 18", "k_continuity": "Copertura BCP + DRP",
+        "k_suppliers": "Fornitori rilevanti NIS (ACN)", "k_continuity": "Copertura BCP + DRP",
         "legend": "Copertura", "leg_ok": "Automatizzato", "leg_partial": "Parziale",
         "leg_manual": "Verifica manuale", "leg_gap": "Lacuna", "no_hosts": "Nessun host ha risposto alla scansione.",
         "confidential": "Riservato — solo per l'organizzazione destinataria",
@@ -839,7 +839,7 @@ _NIS2_LABELS = {
     "fr": {
         "sec_gov": "Checklist de gouvernance — NIS2 Art. 21",
         "sec_inc": "Registre des incidents — NIS2 Art. 23",
-        "sec_ven": "Chaîne d'approvisionnement / Fournisseurs — NIS2 Art. 18",
+        "sec_ven": "Chaîne d'approvisionnement / Fournisseurs — NIS2 Art. 21(2)(d)",
         "sec_bia": "Analyse d'impact métier (continuité)",
         "h_item": "Réf.", "h_title": "Exigence", "h_priority": "Priorité",
         "h_status": "Statut", "h_ref": "Référence", "h_incident": "Incident",
@@ -855,7 +855,7 @@ _NIS2_LABELS = {
         "cr1": "Critique", "cr2": "Élevé", "cr3": "Moyen", "cr4": "Faible", "cr5": "Minime",
         "posture": "Posture NIS2 en un coup d'œil",
         "k_score": "Score technique", "k_gov": "Gouvernance", "k_incidents": "Incidents ouverts",
-        "k_suppliers": "Fournisseurs Art. 18", "k_continuity": "Couverture PCA + PRA",
+        "k_suppliers": "Fournisseurs pertinents NIS (ACN)", "k_continuity": "Couverture PCA + PRA",
         "legend": "Couverture", "leg_ok": "Automatisé", "leg_partial": "Partiel",
         "leg_manual": "Vérif. manuelle", "leg_gap": "Lacune",
         "no_hosts": "Aucun hôte n'a répondu à l'analyse.",
@@ -864,7 +864,7 @@ _NIS2_LABELS = {
     "de": {
         "sec_gov": "Governance-Checkliste — NIS2 Art. 21",
         "sec_inc": "Vorfallsregister — NIS2 Art. 23",
-        "sec_ven": "Lieferkette / Lieferanten — NIS2 Art. 18",
+        "sec_ven": "Lieferkette / Lieferanten — NIS2 Art. 21(2)(d)",
         "sec_bia": "Business Impact Analysis (Kontinuität)",
         "h_item": "Pos.", "h_title": "Anforderung", "h_priority": "Priorität",
         "h_status": "Status", "h_ref": "Referenz", "h_incident": "Vorfall",
@@ -880,7 +880,7 @@ _NIS2_LABELS = {
         "cr1": "Kritisch", "cr2": "Hoch", "cr3": "Mittel", "cr4": "Niedrig", "cr5": "Minimal",
         "posture": "NIS2-Posture auf einen Blick",
         "k_score": "Technischer Wert", "k_gov": "Governance", "k_incidents": "Offene Vorfälle",
-        "k_suppliers": "Art.-18-Lieferanten", "k_continuity": "BCP+DRP-Abdeckung",
+        "k_suppliers": "Relevante NIS-Lieferanten (ACN)", "k_continuity": "BCP+DRP-Abdeckung",
         "legend": "Abdeckung", "leg_ok": "Automatisiert", "leg_partial": "Teilweise",
         "leg_manual": "Manuelle Prüfung", "leg_gap": "Lücke",
         "no_hosts": "Kein Host hat auf den Scan geantwortet.",
@@ -889,7 +889,7 @@ _NIS2_LABELS = {
     "es": {
         "sec_gov": "Checklist de gobernanza — NIS2 Art. 21",
         "sec_inc": "Registro de incidentes — NIS2 Art. 23",
-        "sec_ven": "Cadena de suministro / Proveedores — NIS2 Art. 18",
+        "sec_ven": "Cadena de suministro / Proveedores — NIS2 Art. 21(2)(d)",
         "sec_bia": "Análisis de impacto en el negocio (continuidad)",
         "h_item": "Ref.", "h_title": "Requisito", "h_priority": "Prioridad",
         "h_status": "Estado", "h_ref": "Referencia", "h_incident": "Incidente",
@@ -905,7 +905,7 @@ _NIS2_LABELS = {
         "cr1": "Crítico", "cr2": "Alto", "cr3": "Medio", "cr4": "Bajo", "cr5": "Mínimo",
         "posture": "Postura NIS2 de un vistazo",
         "k_score": "Puntuación técnica", "k_gov": "Gobernanza", "k_incidents": "Incidentes abiertos",
-        "k_suppliers": "Proveedores Art. 18", "k_continuity": "Cobertura BCP + DRP",
+        "k_suppliers": "Proveedores relevantes NIS (ACN)", "k_continuity": "Cobertura BCP + DRP",
         "legend": "Cobertura", "leg_ok": "Automatizado", "leg_partial": "Parcial",
         "leg_manual": "Verif. manual", "leg_gap": "Brecha",
         "no_hosts": "Ningún host respondió al escaneo.",
@@ -1021,7 +1021,7 @@ def _nis2_sections_html(ctx: dict | None, locale: str) -> str:
         for v in vends:
             cc = crit_colors.get(v["criticality"], "#6b7280")
             cr_lbl = _nl(locale, "cr" + str(v["criticality"]))
-            art18 = ' <span class="pill ok">Art. 18</span>' if v["art18"] else ""
+            art18 = ' <span class="pill ok">ACN art. 18</span>' if v["art18"] else ""
             score = v["score"] if v["score"] is not None else "—"
             rows += (
                 f"<tr><td>{_h(v['name'])}{art18}</td>"
@@ -1312,7 +1312,7 @@ def _gen_html(scan, results, findings, base, locale: str = "en", org_name: str |
 <title>{_h(_t(locale, "html_title_prefix"))} — {_h(scan.name)}</title>
 <meta name="author" content="NIS2 Compliance Platform">
 <meta name="description" content="{_h(_t(locale, 'report_title_h1'))} — {_h(org_name or '')} — {_h(scan.name)}">
-<meta name="keywords" content="NIS2, {_h(org_name or '')}, Art. 21, Art. 23, Art. 18, compliance, cybersecurity">
+<meta name="keywords" content="NIS2, {_h(org_name or '')}, Art. 20, Art. 21, Art. 23, compliance, cybersecurity">
 <meta name="generator" content="NIS2 Compliance Platform">
 <style>
 {_font_face_css()}

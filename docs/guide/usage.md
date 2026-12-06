@@ -131,7 +131,7 @@ Reports export scan data in a format suitable for board presentations, auditor s
 1. Navigate to **Reports** and click **Generate Report**.
 2. Select a completed scan.
 3. Choose a format:
-   - **PDF**: the full NIS2 dossier, not just the scan matrix. Since v2.6.0 it carries the governance (Art. 21), incident (Art. 23), supply chain (Art. 18) and BIA sections, a score donut, an Art. 21 a-j coverage heatmap and a severity distribution. Produced as PDF/A-2b, tagged and accessible, with an embedded font, and localised into all supported languages
+   - **PDF**: the full NIS2 dossier, not just the scan matrix. Since v2.6.0 it carries the governance (Art. 21), incident (Art. 23), supply chain (Art. 21(2)(d)) and BIA sections, a score donut, an Art. 21 a-j coverage heatmap and a severity distribution. Produced as PDF/A-2b, tagged and accessible, with an embedded font, and localised into all supported languages
    - **JSON**: machine-readable, includes full finding detail
    - **CSV**: tabular findings export for spreadsheet analysis
    - **HTML**: self-contained page for archiving
@@ -225,7 +225,7 @@ Alerts are dispatched through configured notification channels (email, webhook, 
 
 ---
 
-## Vendor Risk Management (Art. 18)
+## Vendor Risk Management (Art. 21(2)(d))
 
 Track third-party vendors and assess their security posture.
 
@@ -240,7 +240,7 @@ Optional fields that affect the scoring formula:
 - ISO 27001, SOC2, CSA STAR certifications
 - Audit recency
 - Security clauses and SLA in contract
-- ACN Art. 18 relevance flag (Italy)
+- Relevant NIS supplier flag for the ACN list (Determinazione ACN 314287/2026, art. 18)
 
 ### Vendor score
 
@@ -256,7 +256,7 @@ Since v2.6.0 the capabilities that were API-only have a full interface. The side
 |---|---|---|
 | Incidents | `/dashboard/incidents` | The Art. 23 deadline monitor, with live countdowns to the 24 hour, 72 hour and 1 month obligations |
 | Governance | `/dashboard/governance` | The 30-item Art. 21 checklist, the weighted score, and a button that runs the scanner-to-compliance bridge live |
-| Suppliers | `/dashboard/vendors` | Art. 18 supply chain risk: criticality, data access, security score |
+| Suppliers | `/dashboard/vendors` | Art. 21(2)(d) supply chain risk: criticality, data access, security score |
 | Business Impact | `/dashboard/bia` | The continuity table: RTO, RPO, MTPD, BCP and DRP per process |
 
 All of them are localised across the five supported locales.

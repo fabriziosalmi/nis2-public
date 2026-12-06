@@ -5,10 +5,11 @@
 ACN Export and Compliance Deadlines API.
 
 Endpoints:
-- /acn-export: Preliminary ACN-compatible JSON for Determina 127437 (Art. 18)
-  and a BIA export. The official ACN modello di categorizzazione is expected
-  to be published by the Tavolo NIS in May/June 2026; this schema will be
-  re-validated and may change once the official template is released.
+- /acn-export: Preliminary ACN-oriented JSON for the list of relevant NIS
+  suppliers (art. 18 of Determinazione ACN 314287/2026, which replaced
+  Determinazione 127437/2026 from 2026-10-25) and a BIA export. The supplier
+  export does not yet carry the tax code, CPV codes and relevance criterion
+  that art. 18 asks for, so it stays marked preliminary.
 - /deadlines: Compliance timeline with real NIS2 D.Lgs 138/2024 deadlines.
 - /csirt/emergency: "Red Button" — declares the incident and returns the Art. 23
   Early Warning payload, ready for manual submission to csirt.gov.it.
@@ -292,7 +293,7 @@ async def csirt_emergency_payload(
 
 
 # -------------------------------------------------------------------------
-# ACN Export — Determina 127437 compliant data export
+# ACN Export: list of relevant NIS suppliers (Determinazione 314287/2026, art. 18)
 # -------------------------------------------------------------------------
 
 
@@ -302,7 +303,8 @@ async def export_art18_vendors(
     auth: tuple = Depends(get_current_user_org),
 ):
     """
-    Export vendor inventory in ACN Determina 127437 compatible format.
+    Export the relevant NIS suppliers in a shape oriented to art. 18 of
+    Determinazione ACN 314287/2026.
     Downloads as structured JSON ready for ACN portal data entry.
     """
     user, org_id = auth
@@ -326,11 +328,11 @@ async def export_art18_vendors(
 
     export = {
         "schema_version": "1.0-preliminary",
-        "schema_status": "preliminary — subject to alignment with the official ACN modello di categorizzazione once published",
+        "schema_status": "preliminary: codice fiscale, codici CPV and criterio di rilevanza required by art. 18 of Determinazione ACN 314287/2026 are not exported yet",
         "document_type": "acn_art18_vendor_inventory",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "generator": "NIS2 Compliance Platform (nis2-public)",
-        "reference": "Determina ACN 127437/2026 — Art. 18 D.Lgs 138/2024",
+        "reference": "Determinazione ACN 314287/2026, art. 18 (elencazione dei fornitori rilevanti NIS)",
         "reporting_entity": {
             "organization_name": org.name if org else "Unknown",
             "organization_id": str(org_id),

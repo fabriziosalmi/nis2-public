@@ -7,30 +7,32 @@ This page documents the Italian national transposition module. The NIS2 Directiv
 | Reference | Description | Platform status |
 |-----------|-------------|----------------|
 | **D.Lgs 138/2024** | Italian NIS2 transposition | Supported |
-| **Determina ACN 127434/2026** | Technical security baseline measures (deadline: July 2027) | Supported |
-| **Determina ACN 127437/2026** | Relevant vendor inventory (Art. 18) | Implemented (preliminary schema — pending official ACN *modello di categorizzazione*, expected May/June 2026) |
+| **Determinazione ACN 379907/2025** | Baseline security measures (annexes 1 and 2) and baseline significant incidents (annexes 3 and 4) | Supported |
+| **Determinazione ACN 127434/2026** | Deadlines for entities first listed in 2026 | Supported |
+| **Determinazione ACN 155238/2026** | Model for listing and categorising activities and services (art. 30 D.Lgs 138/2024) | Not covered |
+| **Determinazione ACN 314287/2026** | Art. 18: list of relevant NIS suppliers (replaced Determinazione 127437/2026 from 25 October 2026) | Implemented, preliminary export schema |
 | **ACN BIA template** | Standardized Business Impact Analysis | Internal model in place; alignment to the official ACN model pending publication |
 
-## Art. 21 mapping (D.Lgs 138/2024)
+## Art. 21 mapping (NIS2; art. 24 D.Lgs 138/2024)
 
 The governance checklist references all 10 sub-paragraphs (a)-(j) of Art. 21 explicitly via a `subparagraph` enum. Each item carries its tag and the API exposes `/governance/by-subparagraph` for grouped reporting. Several sub-paragraphs are fundamentally non-automatable (e.g. board responsibility, training, HR security) and are tracked as *manual verification required* in the checklist.
 
 | Art. 21 subsection | Scope | Items |
 |--------------------|-------|-------|
-| (a) Risk analysis policies | Risk assessment methodology, periodic updates | 3 |
-| (b) Incident handling | Detection, response, CSIRT notification, lessons learned | 3 |
-| (c) Business continuity | BCP, DRP, backup, periodic testing | 3 |
-| (d) Supply chain security | Vendor assessment, contracts, supplier monitoring | 3 |
+| (a) Risk analysis policies | Risk assessment methodology, periodic updates | 2 |
+| (b) Incident handling | Detection, response, CSIRT notification, lessons learned | 1 |
+| (c) Business continuity | BCP, DRP, backup, periodic testing | 4 |
+| (d) Supply chain security | Vendor assessment, contracts, supplier monitoring | 2 |
 | (e) Secure acquisition and development | Secure SDLC, code review, vulnerability management | 3 |
 | (f) Effectiveness assessment | Internal audits, security KPIs, penetration testing | 3 |
-| (g) Cyber hygiene and training | Awareness, phishing simulation, team competencies | 3 |
+| (g) Cyber hygiene and training | Awareness, phishing simulation, team competencies | 1 |
 | (h) Cryptography | Crypto policy, key management, algorithms | 3 |
 | (i) Human resources security | Onboarding/offboarding, screening, privileged access | 3 |
-| (j) Authentication and access control | MFA, RBAC, PAM, SSO, access logging | 3 |
+| (j) Authentication and access control | MFA, RBAC, PAM, SSO, access logging | 2 |
 
-## Determina 127434/2026 -- Baseline security measures
+## Determinazione 379907/2025 -- Baseline security measures
 
-Determina 127434 defines the baseline security measures that NIS2 entities must implement **by July 2027**.
+Determinazione ACN 379907/2025 sets the baseline security measures in annex 1 (important entities) and annex 2 (essential entities). For entities first listed in 2026, Determinazione ACN 127434/2026 sets the deadline for adopting them at **31 July 2027**.
 
 The platform provides continuous automated verification of the following technical measures:
 
@@ -55,9 +57,9 @@ The platform provides continuous automated verification of the following technic
 
 The platform exposes `GET /api/v1/deadlines` with live countdown timers and urgency flags for each of these dates.
 
-## Determina 127437/2026 -- Relevant vendors (Art. 18)
+## Determinazione 314287/2026, art. 18 -- Relevant NIS suppliers
 
-Determina 127437 requires the inventory of vendors relevant to supply chain security.
+Art. 18 of Determinazione ACN 314287/2026, which replaced Determinazione 127437/2026 from 25 October 2026, asks NIS entities to list their relevant NIS suppliers during the annual information update.
 
 ### Status: Implemented (preliminary export schema)
 
@@ -68,12 +70,12 @@ The Vendor Risk Management module is live with the following features:
 - Contract tracking (SLA, audit rights, security clauses)
 - Geographic location and data access level
 - Certification tracking (ISO 27001, SOC2, CSA STAR)
-- ACN Art. 18 relevance flagging
+- Relevant NIS supplier flag for the ACN list (Determinazione ACN 314287/2026, art. 18)
 - ACN-compatible JSON export: `GET /api/v1/acn-export/art18`
 
-> **Schema status: preliminary.** The export response is tagged `"schema_version": "1.0-preliminary"`. The official ACN *modello di categorizzazione* is expected to be published by the Tavolo NIS in May/June 2026. The current export is a best-effort structural mapping based on Determina 127437/2026 and will be re-validated once the official template is released.
+> **Schema status: preliminary.** The export response is tagged `"schema_version": "1.0-preliminary"`. Art. 18 of Determinazione ACN 314287/2026 asks, for each relevant NIS supplier, for the name, the tax code (codice fiscale), the country of the registered office, the CPV codes and the relevance criterion used. The current supplier export carries the name and the platform's own vendor fields, but not the tax code, the CPV codes or the relevance criterion, so it is not yet a complete art. 18 listing and stays marked preliminary. The model for categorising activities and services (Determinazione ACN 155238/2026) is a separate obligation that this export does not cover.
 
-The governance checklist also includes 3 items for Art. 21(d) supply chain policy.
+The governance checklist also includes 2 items for Art. 21(2)(d) supply chain policy (G-13, G-14).
 
 ## Business Impact Analysis (BIA)
 

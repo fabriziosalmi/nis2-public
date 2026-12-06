@@ -217,7 +217,7 @@ class ApiClient {
   }
 
   // ------------------------------------------------------------- Vendors
-  // Art. 18 supply chain. The dashboard rendered the inventory and the scores
+  // Art. 21(2)(d) supply chain. The dashboard rendered the inventory and the scores
   // while offering no way to enter a vendor, so the module read data the
   // product gave you no means to create.
   async createVendor(data: Record<string, unknown>) {
@@ -525,7 +525,7 @@ class ApiClient {
     })
   }
 
-  /** Vendor inventory in the ACN Determina 127437 (Art. 18) shape. */
+  /** Vendor inventory in the shape of the ACN list of relevant NIS suppliers (Determinazione 314287/2026, art. 18). */
   async exportAcnArt18() {
     return this.request<any>('/api/v1/acn-export/art18')
   }
@@ -561,7 +561,7 @@ class ApiClient {
     return this.request<any>(`/api/v1/governance/${id}`, { method: 'PATCH', body: JSON.stringify(data) })
   }
 
-  // ------------------------------------------------- Vendors (Art.18 supply chain)
+  // ------------------------------------------------- Vendors (Art. 21(2)(d) supply chain)
   async listVendors() {
     return this.request<any>('/api/v1/vendors')
   }

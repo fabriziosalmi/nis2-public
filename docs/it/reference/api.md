@@ -182,7 +182,7 @@ Legenda colonna `Auth`: **Sessione** = cookie o `Bearer <jwt>`. **Chiave API** =
 |---|---|---|---|
 | GET | `/api/v1/audit-logs` | Elenca le voci di audit per l'organizzazione. Filtrabile. Impaginato | Sì |
 
-## Fornitori (Art. 18 Supply Chain)
+## Fornitori (Supply Chain, Art. 21(2)(d))
 
 | Metodo | Percorso | Descrizione | Auth |
 |---|---|---|---|
@@ -211,7 +211,7 @@ Legenda colonna `Auth`: **Sessione** = cookie o `Bearer <jwt>`. **Chiave API** =
 
 | Metodo | Percorso | Descrizione | Auth |
 |---|---|---|---|
-| GET | `/api/v1/acn-export/art18` | Esporta l'inventario dei fornitori (Art. 18) in JSON compatibile ACN | Sì |
+| GET | `/api/v1/acn-export/art18` | Esporta i fornitori rilevanti NIS (Determinazione ACN 314287/2026, art. 18) in JSON preliminare | Sì |
 | GET | `/api/v1/acn-export/bia` | Esporta i dati BIA in JSON compatibile ACN | Sì |
 
 ## Scadenze di Conformità

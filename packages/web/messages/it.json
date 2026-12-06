@@ -92,7 +92,7 @@
     "orientationIntro": "La Direttiva NIS2 (UE 2022/2555) all'Art. 21(2) elenca dieci misure di gestione del rischio. L'Italia le ha recepite all'Art. 24(2) del D.Lgs 138/2024. La piattaforma copre quel terreno con tre superfici complementari:",
     "orientationScans": "<b>Scansioni</b> — controlli automatici su TLS, DNS, header HTTP, porte, certificati e secret sui domini e IP che inserisci. Ogni finding è mappato al sub-paragrafo dell'Art. 21(2) (a–j) che indebolisce. Copre circa il 30% dell'Art. 21 — la parte tecnicamente osservabile.",
     "orientationGovernance": "<b>Checklist di Governance</b> — 30 voci che coprono gli obblighi umani / organizzativi che la sonda non può validare (politiche di rischio, procedure di incident response, formazione, business continuity, processi HR). Euristica didattica mappata sull'Art. 21(2), <b>non</b> riproduzione integrale del framework ACN.",
-    "orientationVendors": "<b>Fornitori / Supply chain</b> — obblighi Art. 18: inventario fornitori con criticità, scoring di sicurezza, contratti, campi specifici ACN. Tracciato separatamente dall'Art. 21.",
+    "orientationVendors": "<b>Fornitori / Supply chain</b>: obblighi dell'art. 21(2)(d) e 21(3) NIS2 (art. 24, c. 2, lett. d) e c. 3 D.Lgs 138/2024): inventario fornitori con criticità, scoring di sicurezza, contratti e i campi per l'elenco ACN dei fornitori rilevanti NIS.",
     "orientationCta": "Apri la matrice",
     "orientationDismiss": "Ho capito",
     "newScan": "Nuova Scansione",
@@ -531,7 +531,7 @@
     "impact_integrity": "Integrità",
     "impact_authenticity": "Autenticità",
     "impactLevel": "Livello di impatto (1-5)",
-    "supplyChain": "Impatto sulla catena di fornitura (art. 18)",
+    "supplyChain": "Impatto sulla catena di fornitura (art. 21(2)(d))",
     "markSubmitted": "Segna come inviato",
     "csirtReferencePrompt": "Riferimento CSIRT (facoltativo) — l'identificativo restituito dal portale. Lascia vuoto per registrare l'invio senza.",
     "submissionRecorded": "Invio registrato. Il monitor smetterà di segnalare questo obbligo.",
@@ -557,7 +557,8 @@
       "copyFailed": "Impossibile copiare negli appunti",
       "openCsirt": "Apri csirt.gov.it",
       "manualSubmission": "L'invio è manuale: CSIRT Italia non espone API. Dopo averlo trasmesso, registra l'invio sull'incidente per fermare gli avvisi di scadenza."
-    }
+    },
+    "supplyChainBadge": "Filiera"
   },
   "governance": {
     "title": "Governance",
@@ -1089,7 +1090,7 @@
       "ariaLabel": "Caratteristiche della piattaforma",
       "checks": "controlli automatici",
       "languages": "lingue UE",
-      "coverageValue": "Art. 18 / 21 / 23",
+      "coverageValue": "Art. 20 / 21 / 23",
       "coverage": "copertura NIS2",
       "deps": "dipendenze SaaS"
     },
@@ -1113,7 +1114,7 @@
       },
       "supply": {
         "title": "Rischio Supply Chain",
-        "body": "Inventario fornitori con criticità a 4 livelli, scoring di sicurezza, tracciamento dei contratti (SLA, diritti di audit, clausole di sicurezza) e i campi specifici per l'Art. 18 e l'ACN."
+        "body": "Inventario fornitori con criticità a 4 livelli, scoring di sicurezza, tracciamento dei contratti (SLA, diritti di audit, clausole di sicurezza) e i campi per l'elenco ACN dei fornitori rilevanti NIS (Determinazione 314287/2026, art. 18)."
       },
       "bia": {
         "title": "Business Impact Analysis",
@@ -1211,9 +1212,9 @@
   },
   "vendors": {
     "title": "Fornitori",
-    "subtitle": "Rischio supply chain Art. 18 — l'esposizione ai terzi",
+    "subtitle": "Rischio supply chain (art. 21(2)(d)): l'esposizione ai terzi",
     "total": "Fornitori",
-    "art18": "Rilevanti Art. 18",
+    "art18": "Fornitori rilevanti NIS (ACN)",
     "withoutAudit": "Senza audit",
     "avgScore": "Punteggio medio",
     "colName": "Fornitore",
@@ -1229,11 +1230,11 @@
     "crit3": "Medio",
     "crit4": "Basso",
     "noVendors": "Nessun fornitore",
-    "noVendorsDesc": "Nessun fornitore terzo registrato. Mappa la tua supply chain ICT per tracciare l'esposizione Art. 18.",
+    "noVendorsDesc": "Nessun fornitore terzo registrato. Mappa la tua supply chain ICT per tracciare l'esposizione ai fornitori.",
     "none": "Nessuno",
     "addVendor": "Aggiungi fornitore",
     "editVendor": "Modifica fornitore",
-    "formDescription": "I campi alimentano la formula di punteggio dell'art. 18. Solo il nome è obbligatorio.",
+    "formDescription": "I campi alimentano la formula di punteggio dei fornitori. Solo il nome è obbligatorio.",
     "typeIctService": "Servizio ICT",
     "typeCloud": "Cloud",
     "typeSoftware": "Software",
@@ -1251,14 +1252,15 @@
     "nextAudit": "Prossimo audit",
     "servicesProvided": "Servizi forniti",
     "riskNotes": "Note di rischio",
-    "acnRelevant": "Rilevante per l'art. 18 ACN",
+    "acnRelevant": "Fornitore rilevante NIS (ACN, art. 18)",
     "scoreHint": "0-100. Lascia vuoto per farlo calcolare dalla formula.",
     "vendorCreated": "Fornitore aggiunto",
     "vendorUpdated": "Fornitore aggiornato",
     "vendorDeleted": "Fornitore rimosso",
     "vendorCreateFailed": "Impossibile aggiungere il fornitore",
     "vendorUpdateFailed": "Impossibile aggiornare il fornitore",
-    "vendorDeleteFailed": "Impossibile rimuovere il fornitore"
+    "vendorDeleteFailed": "Impossibile rimuovere il fornitore",
+    "art18Badge": "ACN art. 18"
   },
   "bia": {
     "title": "Business Impact",
@@ -1313,10 +1315,10 @@
     "processDeleteFailed": "Impossibile rimuovere il processo"
   },
   "acnExport": {
-    "art18": "Export ACN Art. 18",
+    "art18": "Export fornitori rilevanti ACN",
     "bia": "Export ACN BIA",
     "done": "Export scaricato",
     "failed": "Export non riuscito",
-    "preliminaryNotice": "Schema preliminare — da rivalidare sul modello di categorizzazione ACN ufficiale quando sarà pubblicato."
+    "preliminaryNotice": "Schema preliminare: codice fiscale, codici CPV e criterio di rilevanza richiesti dall'art. 18 della Determinazione ACN 314287/2026 non sono ancora esportati."
   }
 }

@@ -4,7 +4,7 @@
 //
 // A field-spec driven create/edit dialog.
 //
-// Vendors (Art. 18), BIA processes and incidents (Art. 23) all needed the same
+// Vendors (Art. 21(2)(d)), BIA processes and incidents (Art. 23) all needed the same
 // thing at the same time: a form that did not exist, over a REST API that was
 // already complete. Their field sets differ too much to share a component
 // outright and are too similar to justify three near-identical 200-line forms,

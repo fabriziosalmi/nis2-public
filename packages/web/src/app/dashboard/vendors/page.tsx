@@ -51,7 +51,7 @@ export default function VendorsPage() {
   const [editing, setEditing] = useState<any | null>(null)
 
   // Field set mirrors VendorCreate in app/routers/vendors.py. The criticality
-  // and data-access scales are the ones the Art. 18 scoring formula reads, so
+  // and data-access scales are the ones the vendor scoring formula reads, so
   // they are offered as fixed choices rather than free text.
   const fields: FieldSpec[] = [
     { name: "name", label: t("colName"), type: "text", required: true, full: true },
@@ -182,7 +182,7 @@ export default function VendorsPage() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{v.name}</span>
-                          {v.acn_rilevanza_art18 && <Badge variant="secondary" className="text-[10px]">Art. 18</Badge>}
+                          {v.acn_rilevanza_art18 && <Badge variant="secondary" className="text-[10px]">{t("art18Badge")}</Badge>}
                         </div>
                       </TableCell>
                       <TableCell>

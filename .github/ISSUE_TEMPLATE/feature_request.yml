@@ -9,7 +9,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for thinking about how the platform could be better. The bar for accepting a feature request is "this helps a real NIS2 / Art. 21 / Art. 18 use case for an Italian or EU operator", so the framing below is what we'll triage against.
+        Thanks for thinking about how the platform could be better. The bar for accepting a feature request is "this helps a real NIS2 / Art. 21 / ACN use case for an Italian or EU operator", so the framing below is what we'll triage against.
 
   - type: textarea
     id: problem
@@ -58,6 +58,6 @@ body:
     attributes:
       label: NIS2 / regulatory context (optional)
       description: |
-        If the request is driven by a specific Article — Art. 21 sub-paragraph, Art. 18, ACN-specific obligation, GDPR cross-cut, etc. — cite it. It's a tie-breaker on prioritisation.
+        If the request is driven by a specific Article — Art. 21 sub-paragraph, Art. 23, ACN-specific obligation, GDPR cross-cut, etc. — cite it. It's a tie-breaker on prioritisation.
     validations:
       required: false
