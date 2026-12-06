@@ -53,7 +53,8 @@
     "support": "Soporte",
     "documentation": "Documentación",
     "vendors": "Proveedores",
-    "bia": "Impacto de negocio"
+    "bia": "Impacto de negocio",
+    "boardDecisions": "Acuerdos"
   },
   "a11y": {
     "skipToContent": "Saltar al contenido principal",
@@ -727,6 +728,57 @@
     "templateUpdate": "La plantilla de la checklist tiene {created} elementos nuevos y {updated} modificados. Al aplicarlos se conservan estados, responsables y evidencias.",
     "templateApply": "Aplicar plantilla",
     "templateSynced": "Checklist actualizada: {created} añadidos, {updated} actualizados"
+  },
+  "boardDecisions": {
+    "title": "Acuerdos de los órganos de dirección",
+    "subtitle": "Decisiones de los órganos de dirección sobre ciberseguridad, con su fecha (D.Lgs 138/2024, art. 23).",
+    "appendOnlyNote": "Un acuerdo registrado no se puede modificar ni eliminar. Para corregirlo, registre uno nuevo que lo sustituya: ambos permanecen en el registro.",
+    "record": "Registrar acuerdo",
+    "supersede": "Sustituir",
+    "formDescription": "Registre el acuerdo tal como se adoptó, con la fecha de la sesión.",
+    "supersedeDescription": "El nuevo acuerdo sustituye al seleccionado, que permanece en el registro como sustituido.",
+    "decidedOn": "Fecha del acuerdo",
+    "kind": "Tipo",
+    "body": "Órgano",
+    "bodyPlaceholder": "p. ej. Consejo de administración",
+    "decisionTitle": "Título",
+    "text": "Texto del acuerdo",
+    "textHint": "Lo que se decidió, tal como consta en el acta.",
+    "minutesRef": "Referencia del acta",
+    "minutesRefHint": "p. ej. acta n.º 12 de la sesión.",
+    "governanceItems": "Puntos de la checklist",
+    "governanceItemsHint": "Puntos de la checklist de gobernanza que cubre, p. ej. G-03.",
+    "links": "Vinculado a",
+    "status": "Estado",
+    "actions": "Acciones",
+    "statusSuperseded": "Sustituido",
+    "statusCorrection": "Corrección",
+    "statusInForce": "En vigor",
+    "coverageTitle": "Medidas ACN aprobadas: {approved} de {total}",
+    "coverageDescription": "Medidas de la Determinazione ACN 379907/2025 que requieren la aprobación de los órganos de dirección, con la fecha del último acuerdo en vigor.",
+    "notRecorded": "No registrado",
+    "empty": "Ningún acuerdo registrado",
+    "emptyDescription": "Registre cada aprobación de los órganos de dirección con su fecha, para poder presentarla a la autoridad.",
+    "recorded": "Acuerdo registrado",
+    "superseded": "Acuerdo sustituido",
+    "recordFailed": "No se pudo registrar el acuerdo",
+    "kinds": {
+      "measures_approval": "Aprobación de las medidas (art. 23, ap. 1, letra a)",
+      "oversight": "Supervisión de la aplicación (art. 23, ap. 1, letra b)",
+      "training": "Formación (art. 23, ap. 2)",
+      "incident_briefing": "Información sobre incidentes (art. 23, ap. 3)",
+      "other": "Otro acuerdo"
+    },
+    "measures": {
+      "GV_RR_02": "Roles y responsabilidades de seguridad",
+      "GV_PO_01": "Políticas de seguridad",
+      "ID_RA_05": "Evaluación de riesgos",
+      "ID_RA_06": "Plan de tratamiento de riesgos y riesgo residual aceptado",
+      "ID_RA_08": "Plan de gestión de vulnerabilidades",
+      "ID_IM_04": "Planes de continuidad, recuperación ante desastres y gestión de crisis",
+      "PR_AT_01": "Plan de formación",
+      "RS_MA_01": "Plan de gestión de incidentes"
+    }
   },
   "reports": {
     "title": "Informes",

@@ -47,6 +47,42 @@ function readCookie(name: string): string | null {
  */
 export const SESSION_EXPIRED_EVENT = 'nis2:session-expired'
 
+/** Mirrors BoardDecisionCreate / BoardDecisionOut in app/routers/board_decisions.py. */
+export type BoardDecisionCreate = {
+  decided_on: string
+  body: string
+  kind: string
+  title: string
+  text: string
+  minutes_ref?: string
+  governance_items: string[]
+  acn_measures: string[]
+  supersedes_id?: string
+}
+
+export type BoardDecision = Omit<BoardDecisionCreate, 'minutes_ref' | 'supersedes_id'> & {
+  id: string
+  minutes_ref: string | null
+  recorded_by: string | null
+  supersedes_id: string | null
+  superseded_by: string | null
+  created_at: string
+}
+
+export type BoardDecisionList = {
+  items: BoardDecision[]
+  total: number
+  kinds: Record<string, string>
+  acn_approval_measures: Record<string, string>
+}
+
+export type BoardDecisionCoverage = {
+  measures: { measure: string; label: string; last_approved_on: string | null; decision_id: string | null }[]
+  approved: number
+  total: number
+  reference: string
+}
+
 class ApiClient {
   private baseUrl: string
   // In-flight single-flight refresh promise. Without it, when the page
@@ -565,6 +601,21 @@ class ApiClient {
 
   async updateGovernanceItem(id: string, data: any) {
     return this.request<any>(`/api/v1/governance/${id}`, { method: 'PATCH', body: JSON.stringify(data) })
+  }
+
+  // ------------------------------------- Board decisions (D.Lgs 138/2024, art. 23)
+  // Append-only: there is no update and no delete. A correction is a new
+  // decision whose supersedes_id names the one it replaces.
+  async listBoardDecisions() {
+    return this.request<BoardDecisionList>('/api/v1/board-decisions')
+  }
+
+  async getBoardDecisionCoverage() {
+    return this.request<BoardDecisionCoverage>('/api/v1/board-decisions/coverage')
+  }
+
+  async recordBoardDecision(data: BoardDecisionCreate) {
+    return this.request<BoardDecision>('/api/v1/board-decisions', { method: 'POST', body: JSON.stringify(data) })
   }
 
   // ------------------------------------------------- Vendors (Art. 21(2)(d) supply chain)

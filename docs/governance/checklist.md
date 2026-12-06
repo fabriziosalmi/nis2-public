@@ -46,7 +46,7 @@ Without these, the company is legally exposed or technically defenseless.
 
 - [ ] **Scoping Analysis**: Definitive confirmation if the company is an "Essential" or "Important" entity under Legislative Decree 138/2024 (or local transposition).
 - [ ] **ACN Portal Registration**: Has the company registered on the National Cybersecurity Agency portal? (Primary formal obligation).
-- [ ] **Governance - Board Responsibility**: Do the management bodies approve how the risk-management measures are implemented, oversee them, and answer for infringements (NIS2 Art. 20(1); D.Lgs 138/2024, art. 23, c. 1)? Is each approval recorded with its date?
+- [ ] **Governance - Board Responsibility**: Do the management bodies approve how the risk-management measures are implemented, oversee them, and answer for infringements (NIS2 Art. 20(1); D.Lgs 138/2024, art. 23, c. 1)? Is each approval recorded with its date? The board decisions register (`/dashboard/board-decisions`) keeps them.
 - [ ] **Governance - Management Training**: Do the members of the management bodies follow cybersecurity training, and do they promote regular training for staff (NIS2 Art. 20(2); D.Lgs 138/2024, art. 23, c. 2)?
 - [ ] **MFA (Multi-Factor Authentication)**: Is it active on all remote accesses (VPN, Cloud) and privileged accounts (Admin)?
 - [ ] **Immutable/Offline Backups**: Is there a critical data copy disconnected from the network or immutable (anti-ransomware)?

@@ -53,7 +53,8 @@
     "support": "Support",
     "documentation": "Dokumentation",
     "vendors": "Lieferanten",
-    "bia": "Business Impact"
+    "bia": "Business Impact",
+    "boardDecisions": "Beschlüsse"
   },
   "a11y": {
     "skipToContent": "Zum Hauptinhalt springen",
@@ -727,6 +728,57 @@
     "templateUpdate": "Die Checklisten-Vorlage hat {created} neue und {updated} geänderte Punkte. Beim Übernehmen bleiben Status, Verantwortliche und Nachweise erhalten.",
     "templateApply": "Vorlage übernehmen",
     "templateSynced": "Checkliste aktualisiert: {created} hinzugefügt, {updated} aktualisiert"
+  },
+  "boardDecisions": {
+    "title": "Beschlüsse der Leitungsorgane",
+    "subtitle": "Beschlüsse der Leitungsorgane zur Cybersicherheit, mit Datum (D.Lgs 138/2024, Art. 23).",
+    "appendOnlyNote": "Ein erfasster Beschluss kann weder geändert noch gelöscht werden. Zur Korrektur einen neuen Beschluss erfassen, der ihn ersetzt: Beide bleiben im Register.",
+    "record": "Beschluss erfassen",
+    "supersede": "Ersetzen",
+    "formDescription": "Den Beschluss so erfassen, wie er gefasst wurde, mit dem Datum der Sitzung.",
+    "supersedeDescription": "Der neue Beschluss ersetzt den ausgewählten, der als ersetzt im Register bleibt.",
+    "decidedOn": "Datum des Beschlusses",
+    "kind": "Art",
+    "body": "Organ",
+    "bodyPlaceholder": "z. B. Vorstand",
+    "decisionTitle": "Titel",
+    "text": "Wortlaut des Beschlusses",
+    "textHint": "Was beschlossen wurde, wie im Protokoll festgehalten.",
+    "minutesRef": "Protokollverweis",
+    "minutesRefHint": "z. B. Protokoll Nr. 12 der Sitzung.",
+    "governanceItems": "Checklisten-Punkte",
+    "governanceItemsHint": "Punkte der Governance-Checkliste, die der Beschluss abdeckt, z. B. G-03.",
+    "links": "Verknüpft mit",
+    "status": "Status",
+    "actions": "Aktionen",
+    "statusSuperseded": "Ersetzt",
+    "statusCorrection": "Korrektur",
+    "statusInForce": "Gültig",
+    "coverageTitle": "Genehmigte ACN-Maßnahmen: {approved} von {total}",
+    "coverageDescription": "Maßnahmen der Determinazione ACN 379907/2025, die eine Genehmigung durch die Leitungsorgane verlangen, mit dem Datum des letzten gültigen Beschlusses.",
+    "notRecorded": "Nicht erfasst",
+    "empty": "Keine Beschlüsse erfasst",
+    "emptyDescription": "Jede Genehmigung der Leitungsorgane mit Datum erfassen, um sie der Behörde vorlegen zu können.",
+    "recorded": "Beschluss erfasst",
+    "superseded": "Beschluss ersetzt",
+    "recordFailed": "Beschluss konnte nicht erfasst werden",
+    "kinds": {
+      "measures_approval": "Genehmigung der Maßnahmen (Art. 23, Abs. 1, Buchst. a)",
+      "oversight": "Überwachung der Umsetzung (Art. 23, Abs. 1, Buchst. b)",
+      "training": "Schulung (Art. 23, Abs. 2)",
+      "incident_briefing": "Unterrichtung über Vorfälle (Art. 23, Abs. 3)",
+      "other": "Sonstiger Beschluss"
+    },
+    "measures": {
+      "GV_RR_02": "Sicherheitsrollen und Verantwortlichkeiten",
+      "GV_PO_01": "Sicherheitsrichtlinien",
+      "ID_RA_05": "Risikobewertung",
+      "ID_RA_06": "Risikobehandlungsplan und akzeptiertes Restrisiko",
+      "ID_RA_08": "Plan für das Schwachstellenmanagement",
+      "ID_IM_04": "Pläne für Kontinuität, Disaster Recovery und Krisenmanagement",
+      "PR_AT_01": "Schulungsplan",
+      "RS_MA_01": "Plan für das Vorfallmanagement"
+    }
   },
   "reports": {
     "title": "Berichte",

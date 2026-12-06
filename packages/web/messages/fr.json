@@ -53,7 +53,8 @@
     "support": "Support",
     "documentation": "Documentation",
     "vendors": "Fournisseurs",
-    "bia": "Impact métier"
+    "bia": "Impact métier",
+    "boardDecisions": "Délibérations"
   },
   "a11y": {
     "skipToContent": "Aller au contenu principal",
@@ -727,6 +728,57 @@
     "templateUpdate": "Le modèle de checklist compte {created} éléments nouveaux et {updated} modifiés. Les appliquer conserve vos statuts, responsables et preuves.",
     "templateApply": "Appliquer le modèle",
     "templateSynced": "Checklist mise à jour : {created} ajoutés, {updated} actualisés"
+  },
+  "boardDecisions": {
+    "title": "Délibérations des organes de direction",
+    "subtitle": "Décisions des organes de direction en matière de cybersécurité, avec leur date (D.Lgs 138/2024, art. 23).",
+    "appendOnlyNote": "Une délibération enregistrée ne peut être ni modifiée ni supprimée. Pour la corriger, enregistrez-en une nouvelle qui la remplace : les deux restent dans le registre.",
+    "record": "Enregistrer une délibération",
+    "supersede": "Remplacer",
+    "formDescription": "Enregistrez la délibération telle qu'elle a été prise, avec la date de la séance.",
+    "supersedeDescription": "La nouvelle délibération remplace celle sélectionnée, qui reste dans le registre comme remplacée.",
+    "decidedOn": "Date de la délibération",
+    "kind": "Type",
+    "body": "Organe",
+    "bodyPlaceholder": "ex. Conseil d'administration",
+    "decisionTitle": "Titre",
+    "text": "Texte de la délibération",
+    "textHint": "Ce qui a été décidé, tel qu'il figure au procès-verbal.",
+    "minutesRef": "Référence du procès-verbal",
+    "minutesRefHint": "ex. procès-verbal n° 12 de la séance.",
+    "governanceItems": "Points de la checklist",
+    "governanceItemsHint": "Points de la checklist de gouvernance concernés, ex. G-03.",
+    "links": "Liée à",
+    "status": "Statut",
+    "actions": "Actions",
+    "statusSuperseded": "Remplacée",
+    "statusCorrection": "Correction",
+    "statusInForce": "En vigueur",
+    "coverageTitle": "Mesures ACN approuvées : {approved} sur {total}",
+    "coverageDescription": "Mesures de la Determinazione ACN 379907/2025 qui exigent l'approbation des organes de direction, avec la date de la dernière délibération en vigueur.",
+    "notRecorded": "Non enregistrée",
+    "empty": "Aucune délibération enregistrée",
+    "emptyDescription": "Enregistrez chaque approbation des organes de direction avec sa date, pour pouvoir la présenter à l'autorité.",
+    "recorded": "Délibération enregistrée",
+    "superseded": "Délibération remplacée",
+    "recordFailed": "Échec de l'enregistrement de la délibération",
+    "kinds": {
+      "measures_approval": "Approbation des mesures (art. 23, al. 1, let. a)",
+      "oversight": "Supervision de la mise en œuvre (art. 23, al. 1, let. b)",
+      "training": "Formation (art. 23, al. 2)",
+      "incident_briefing": "Information sur les incidents (art. 23, al. 3)",
+      "other": "Autre délibération"
+    },
+    "measures": {
+      "GV_RR_02": "Rôles et responsabilités de sécurité",
+      "GV_PO_01": "Politiques de sécurité",
+      "ID_RA_05": "Appréciation des risques",
+      "ID_RA_06": "Plan de traitement des risques et risque résiduel accepté",
+      "ID_RA_08": "Plan de gestion des vulnérabilités",
+      "ID_IM_04": "Plans de continuité, de reprise après sinistre et de gestion de crise",
+      "PR_AT_01": "Plan de formation",
+      "RS_MA_01": "Plan de gestion des incidents"
+    }
   },
   "reports": {
     "title": "Rapports",

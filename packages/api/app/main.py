@@ -28,6 +28,7 @@ from app.routers import (
     audit,
     auth,
     bia,
+    board_decisions,
     certificates,
     findings,
     governance,
@@ -204,6 +205,7 @@ def create_app() -> FastAPI:
     application.include_router(incident_monitor.router, prefix="/api/v1")
     application.include_router(notifications.router, prefix="/api/v1")
     application.include_router(governance.router, prefix="/api/v1")
+    application.include_router(board_decisions.router, prefix="/api/v1")
     application.include_router(api_keys.router, prefix="/api/v1")
     application.include_router(audit.router, prefix="/api/v1")
     application.include_router(certificates.router, prefix="/api/v1")

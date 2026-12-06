@@ -45,6 +45,8 @@ The platform provides continuous automated verification of the following technic
 | Monitoring and detection | Secrets exposure, version disclosure, WAF/CDN detection |
 | Data-in-transit protection | TLS enforcement, weak protocol probing, certificate pinning |
 
+In both annexes, eight measures ask for approval by the management bodies: GV.RR-02, GV.PO-01, ID.RA-05, ID.RA-06, ID.RA-08, ID.IM-04, PR.AT-01 and RS.MA-01. The board decisions register (`/dashboard/board-decisions`) records each approval with its date and shows, for each of the eight, the latest decision in force.
+
 ### Operational deadlines (D.Lgs 138/2024 + Determine ACN)
 
 Fixed dates for entities first listed in the NIS list during 2026 (D.Lgs 138/2024, art. 7, c. 3, lett. a):

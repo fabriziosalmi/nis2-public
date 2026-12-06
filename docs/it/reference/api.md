@@ -159,6 +159,17 @@ Legenda colonna `Auth`: **Sessione** = cookie o `Bearer <jwt>`. **Chiave API** =
 | GET | `/api/v1/governance/subparagraphs` | Catalogo dei sotto-paragrafi dell'Art. 21(2) riconosciuti | Sì |
 | GET | `/api/v1/governance/by-subparagraph` | Voci della checklist raggruppate per sotto-paragrafo dell'Art. 21(2) | Sì |
 
+## Delibere degli organi
+
+Decisioni degli organi di amministrazione e direttivi (D.Lgs 138/2024, art. 23; NIS2 Art. 20). Il registro è di sola aggiunta: non esistono PATCH né DELETE, e il ruolo del database usato dall'applicazione non ha UPDATE né DELETE sulla tabella. Una correzione è una nuova delibera il cui `supersedes_id` indica quella che sostituisce; restano leggibili entrambe.
+
+| Metodo | Percorso | Descrizione | Auth |
+|---|---|---|---|
+| GET | `/api/v1/board-decisions` | Il registro, dalla più recente, con `superseded_by` sulle delibere sostituite. Filtri: `governance_item` (es. `G-03`), `acn_measure` (es. `GV.PO-01`) | Sì |
+| GET | `/api/v1/board-decisions/coverage` | Per ciascuna delle otto misure ACN che richiedono l'approvazione degli organi (Determinazione 379907/2025, allegati 1 e 2), la data dell'ultima delibera in vigore | Sì |
+| GET | `/api/v1/board-decisions/{id}` | Una delibera | Sì |
+| POST | `/api/v1/board-decisions` | Registra una delibera: `decided_on` (non nel futuro), `body`, `kind`, `title`, `text`, e facoltativi `minutes_ref`, `governance_items`, `acn_measures`, `supersedes_id`. Sostituire una delibera già sostituita restituisce 409 | Admin/Auditor |
+
 ## Chiavi API
 
 | Metodo | Percorso | Descrizione | Auth |

@@ -201,6 +201,14 @@ Work through the checklist alongside technical scanning. Most items require huma
 
 When the checklist template changes, the Governance page shows how many items are new or changed, and **Apply template** (`POST /api/v1/governance/sync-template`, admin) adds and refreshes them by item ID without touching status, owner or evidence.
 
+### Board decisions
+
+Approvals and other decisions of the management bodies (D.Lgs 138/2024, art. 23) go in the register at `/dashboard/board-decisions`. Each decision has a date, the body that took it, a type, its text, an optional minutes reference, the checklist items it covers (for example G-03) and the ACN measures it approves.
+
+- A recorded decision cannot be edited or deleted. To correct one, record a new decision with **Supersede**: the old one stays, marked as superseded.
+- The coverage card lists the eight measures of Determinazione ACN 379907/2025 that require approval by the management bodies (GV.RR-02, GV.PO-01, ID.RA-05, ID.RA-06, ID.RA-08, ID.IM-04, PR.AT-01, RS.MA-01) with the date of the latest decision in force.
+- Admins and auditors record decisions; every member can read the register.
+
 ### Risk Register
 
 The risk register integrates with scanner findings. Triggering `POST /api/v1/governance/sync-risk` escalates checklist items when open `high` or `critical` severity findings are associated with that article. This bridges the gap between technical posture and governance documentation.
@@ -258,6 +266,7 @@ Since v2.6.0 the capabilities that were API-only have a full interface. The side
 |---|---|---|
 | Incidents | `/dashboard/incidents` | The Art. 23 deadline monitor, with live countdowns to the 24 hour, 72 hour and 1 month obligations |
 | Governance | `/dashboard/governance` | The 34-item Art. 21 checklist, the weighted score, and a button that runs the scanner-to-compliance bridge live |
+| Board decisions | `/dashboard/board-decisions` | The append-only register of management-body decisions and the date each ACN approval measure was last approved |
 | Suppliers | `/dashboard/vendors` | Art. 21(2)(d) supply chain risk: criticality, data access, security score |
 | Business Impact | `/dashboard/bia` | The continuity table: RTO, RPO, MTPD, BCP and DRP per process |
 

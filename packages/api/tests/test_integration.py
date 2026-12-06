@@ -607,3 +607,102 @@ class TestGovernanceTemplateSync:
         assert r.json() == {"created": [], "updated": []}
         stats = client.get("/api/v1/governance").json()["stats"]
         assert (stats["template_new"], stats["template_changed"]) == (0, 0)
+
+
+class TestBoardDecisionRegister:
+    """The register of management-body decisions through the real stack: record,
+    correct by superseding, coverage of the ACN approval measures, audit trail,
+    tenant isolation, and no UPDATE or DELETE for the application role."""
+
+    def test_record_supersede_and_coverage(self, fresh_client):
+        client = fresh_client
+        _register_org(client, "board")
+        client.post("/api/v1/governance/seed", headers=_csrf_headers(client))
+        org_id = client.get("/api/v1/governance").json()["items"][0]["organization_id"]
+        body = {
+            "decided_on": "2026-11-20",
+            "body": "Consiglio di amministrazione",
+            "kind": "measures_approval",
+            "title": "Approvazione delle politiche",
+            "text": "Approvate le politiche di sicurezza, versione 3.",
+            "minutes_ref": "Verbale 12/2026",
+            "governance_items": ["G-03"],
+            "acn_measures": ["GV.PO-01"],
+        }
+        r = client.post("/api/v1/board-decisions", json=body, headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+        first = r.json()
+
+        r = client.post(
+            "/api/v1/board-decisions",
+            json={**body, "acn_measures": ["GV.PO-01", "ID.RA-05"], "supersedes_id": first["id"]},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 201, r.text
+        second = r.json()
+
+        r = client.post(
+            "/api/v1/board-decisions",
+            json={**body, "supersedes_id": first["id"]},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 409, r.text
+
+        listed = client.get("/api/v1/board-decisions").json()
+        assert listed["total"] == 2
+        by_id = {d["id"]: d for d in listed["items"]}
+        assert by_id[first["id"]]["superseded_by"] == second["id"]
+        assert by_id[second["id"]]["superseded_by"] is None
+        assert client.get("/api/v1/board-decisions?governance_item=G-03").json()["total"] == 2
+
+        cov = client.get("/api/v1/board-decisions/coverage").json()
+        by_measure = {m["measure"]: m for m in cov["measures"]}
+        assert by_measure["GV.PO-01"]["decision_id"] == second["id"]
+        assert by_measure["ID.RA-05"]["last_approved_on"] == "2026-11-20"
+        assert cov["approved"] == 2 and cov["total"] == 8
+
+        r = client.patch(f"/api/v1/board-decisions/{first['id']}", json={"title": "x"}, headers=_csrf_headers(client))
+        assert r.status_code == 405
+        r = client.delete(f"/api/v1/board-decisions/{first['id']}", headers=_csrf_headers(client))
+        assert r.status_code == 405
+
+        rows = _async_run(_select_audit_rows(uuid.UUID(org_id)))
+        assert sum(1 for a in rows if a.resource_type == "board-decisions") == 2
+
+        other = _new_client()
+        _register_org(other, "board-other")
+        assert other.get("/api/v1/board-decisions").json()["total"] == 0
+        assert other.get(f"/api/v1/board-decisions/{first['id']}").status_code == 404
+
+    def test_the_application_role_cannot_update_or_delete_rows(self, fresh_client):
+        client = fresh_client
+        _register_org(client, "board-ro")
+        r = client.post(
+            "/api/v1/board-decisions",
+            json={
+                "decided_on": "2026-11-20",
+                "body": "CdA",
+                "kind": "training",
+                "title": "Piano di formazione",
+                "text": "Approvato il piano di formazione 2027.",
+                "acn_measures": ["PR.AT-01"],
+            },
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 201, r.text
+        decision_id = r.json()["id"]
+
+        async def _try(sql: str) -> str:
+            async with async_session_factory() as session:
+                try:
+                    await session.execute(text(sql), {"i": decision_id})
+                    await session.commit()
+                    return "allowed"
+                except Exception as exc:  # permission denied
+                    await session.rollback()
+                    return type(exc.__cause__ or exc).__name__ + ": " + str(exc).splitlines()[0]
+
+        update = _async_run(_try("UPDATE board_decisions SET title = 'edited' WHERE id = :i"))
+        delete = _async_run(_try("DELETE FROM board_decisions WHERE id = :i"))
+        assert "permission denied" in update.lower(), update
+        assert "permission denied" in delete.lower(), delete

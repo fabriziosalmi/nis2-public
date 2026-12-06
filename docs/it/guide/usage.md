@@ -195,6 +195,14 @@ Consulta [Checklist-Governance](../governance/checklist.md) per l'elenco complet
 
 Quando il modello della checklist cambia, la pagina Governance indica quante voci sono nuove o modificate, e **Applica il modello** (`POST /api/v1/governance/sync-template`, admin) le aggiunge e le aggiorna per codice voce senza toccare stato, responsabile ed evidenze.
 
+### Delibere degli organi
+
+Le approvazioni e le altre decisioni degli organi di amministrazione e direttivi (D.Lgs 138/2024, art. 23) vanno nel registro in `/dashboard/board-decisions`. Ogni delibera ha una data, l'organo che l'ha presa, un tipo, il testo, un riferimento facoltativo al verbale, le voci della checklist a cui si riferisce (per esempio G-03) e le misure ACN che approva.
+
+- Una delibera registrata non si modifica né si cancella. Per correggerla se ne registra una nuova con **Sostituisci**: la precedente resta, segnata come sostituita.
+- Il riquadro di copertura elenca le otto misure della Determinazione ACN 379907/2025 che richiedono l'approvazione degli organi (GV.RR-02, GV.PO-01, ID.RA-05, ID.RA-06, ID.RA-08, ID.IM-04, PR.AT-01, RS.MA-01) con la data dell'ultima delibera in vigore.
+- Registrano le delibere gli admin e gli auditor; tutti i membri possono leggere il registro.
+
 ### Registro Rischi
 
 Il registro rischi si integra con i finding dello scanner. Chiamando `POST /api/v1/governance/sync-risk` si escalano automaticamente le voci della checklist quando sono presenti finding aperti di gravità `high` o `critical` per l'articolo corrispondente. `GET /api/v1/governance/risk-summary` restituisce una vista strutturata dei rischi aperti per articolo NIS2.
@@ -250,6 +258,7 @@ Dalla v2.6.0 le funzioni che erano solo API hanno un'interfaccia completa. Nella
 |---|---|---|
 | Incidenti | `/dashboard/incidents` | Il monitor delle scadenze Art. 23, con conto alla rovescia per gli obblighi a 24 ore, 72 ore e 1 mese |
 | Governance | `/dashboard/governance` | La checklist Art. 21 da 34 voci, il punteggio pesato e un pulsante che esegue il ponte scanner-conformità in tempo reale |
+| Delibere | `/dashboard/board-decisions` | Il registro di sola aggiunta delle delibere degli organi e la data dell'ultima approvazione di ciascuna misura ACN che la richiede |
 | Fornitori | `/dashboard/vendors` | Rischio di filiera (Art. 21(2)(d)): criticità, accesso ai dati, punteggio di sicurezza |
 | Impatto sul business | `/dashboard/bia` | La tabella di continuità: RTO, RPO, MTPD, BCP e DRP per processo |
 

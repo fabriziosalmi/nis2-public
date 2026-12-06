@@ -527,6 +527,12 @@ async def setup_row_level_security() -> None:
                 "REVOKE UPDATE, DELETE ON audit_logs FROM nis2_app",
                 "make audit_logs append-only for nis2_app",
             ),
+            # The register of management-body decisions is append-only for the
+            # same reason: a correction is a new row, never an edit.
+            (
+                "REVOKE UPDATE, DELETE ON board_decisions FROM nis2_app",
+                "make board_decisions append-only for nis2_app",
+            ),
         )
         for _stmt, _desc in _audit_appendonly_stmts:
             try:
