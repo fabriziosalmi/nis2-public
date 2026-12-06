@@ -1,7 +1,11 @@
-# Pinned to the immutable manifest digest of python:3.14.5-slim-bookworm.
-# Refresh with: docker pull python:3.14.5-slim-bookworm && \
-#               docker inspect --format='{{index .RepoDigests 0}}' python:3.14.5-slim-bookworm
-FROM python:3.15.2-slim-bookworm@sha256:96599df822d0e1c6bb700014a05c7f3c8cabc6e0f7ff3c4f9f69cee033b4b5d9
+# Pinned to the immutable manifest digest of python:3.15.2-slim-trixie.
+# Refresh with: docker pull python:3.15.2-slim-trixie && \
+#               docker inspect --format='{{index .RepoDigests 0}}' python:3.15.2-slim-trixie
+#
+# Debian 13 (trixie) rather than 12 (bookworm) for its OpenSSL: bookworm ships
+# 3.0, which has no ML-KEM; trixie ships 3.5, whose ssl module can offer and
+# report the hybrid post-quantum group X25519MLKEM768.
+FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 # Traceability from a running container back to its source.
 #
@@ -59,22 +63,22 @@ WORKDIR /app
 # `docker compose exec api dpkg-query -W -f='${Package}=${Version}\n' <pkg>`
 # against a freshly built image and update the list below in one commit.
 #
-# libpq-dev is served from bookworm-security, which keeps only the newest
-# build: 15.19-0+deb12u1 left the archive when 15.20-0+deb12u1 was published
-# (build failure of 2026-11-16). A Debian point release moves 15.20 into
-# bookworm proper and keeps it installable; the next PostgreSQL security
-# update will fail this build again, as intended above.
+# Security updates are published in trixie-security, which keeps only the
+# newest build of a package; the next PostgreSQL security update will fail this
+# build, as intended above. On trixie the GLib runtime is named libglib2.0-0t64
+# (the 64-bit time_t transition). The versions below are the same for amd64
+# and arm64.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        gcc=4:12.2.0-3 \
-        libpq-dev=15.20-0+deb12u1 \
-        libglib2.0-0=2.74.6-2+deb12u9 \
-        libpango-1.0-0=1.50.12+ds-1 \
-        libpangoft2-1.0-0=1.50.12+ds-1 \
-        libharfbuzz0b=6.0.0+dfsg-3 \
-        libcairo2=1.16.0-7 \
-        libffi8=3.4.4-1 \
-        fonts-dejavu-core=2.37-6 && \
+        gcc=4:14.2.0-1 \
+        libpq-dev=17.12-0+deb13u1 \
+        libglib2.0-0t64=2.84.4-3~deb13u5 \
+        libpango-1.0-0=1.56.3-1 \
+        libpangoft2-1.0-0=1.56.3-1 \
+        libharfbuzz0b=10.2.0-1+deb13u1 \
+        libcairo2=1.18.4-1+b1 \
+        libffi8=3.4.8-2 \
+        fonts-dejavu-core=2.37-8 && \
     rm -rf /var/lib/apt/lists/*
 
 # Scanner is a local dependency of the API; install it first.
