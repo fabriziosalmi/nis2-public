@@ -86,7 +86,28 @@ export default function VendorsPage() {
     { name: "services_provided", label: t("servicesProvided"), type: "textarea" },
     { name: "risk_notes", label: t("riskNotes"), type: "textarea" },
     { name: "acn_rilevanza_art18", label: t("acnRelevant"), type: "checkbox" },
+    // Art. 18, c. 1 of Determinazione ACN 314287/2026, letters b) to e).
+    { name: "acn_codice_fiscale", label: t("taxCode"), type: "text" },
+    { name: "acn_paese_sede_legale", label: t("seatCountry"), type: "text", placeholder: "IT",
+      hint: t("seatCountryHint") },
+    { name: "acn_codici_cpv", label: t("cpvCodes"), type: "text", placeholder: "XXXXXXXX-Y, XXXXXXXX-Y",
+      hint: t("cpvHint"), full: true },
+    { name: "criterion_ict", label: t("criterionIct"), type: "checkbox", full: true },
+    { name: "criterion_non_fungible", label: t("criterionNonFungible"), type: "checkbox", full: true },
   ]
+
+  // The API stores the CPV codes and the relevance criteria as lists; the form
+  // shows the codes as comma-separated text and each criterion as a checkbox.
+  const toForm = (vendor: EntityValues): EntityValues => {
+    const cpv = (vendor.acn_codici_cpv as string[] | null | undefined) ?? []
+    const criteria = (vendor.acn_criteri_rilevanza as string[] | null | undefined) ?? []
+    return {
+      ...vendor,
+      acn_codici_cpv: cpv.join(", "),
+      criterion_ict: criteria.includes("fornitura_ict"),
+      criterion_non_fungible: criteria.includes("fornitura_non_fungibile"),
+    }
+  }
 
   const openCreate = () => { setEditing(null); setDialogOpen(true) }
   const openEdit = (vendor: any) => { setEditing(vendor); setDialogOpen(true) }
@@ -94,6 +115,14 @@ export default function VendorsPage() {
   const submit = async (values: EntityValues) => {
     // The select yields strings; criticality is an int in the API.
     if (values.criticality !== undefined) values.criticality = Number(values.criticality)
+    const criteria = [
+      values.criterion_ict ? "fornitura_ict" : null,
+      values.criterion_non_fungible ? "fornitura_non_fungibile" : null,
+    ].filter(Boolean)
+    delete values.criterion_ict
+    delete values.criterion_non_fungible
+    // On create, no criterion means none sent; on edit, unticking both clears them.
+    if (criteria.length || editing) values.acn_criteri_rilevanza = criteria
     try {
       if (editing) {
         await updateVendor.mutateAsync({ id: editing.id, data: values })
@@ -216,7 +245,7 @@ export default function VendorsPage() {
         title={editing ? t("editVendor") : t("addVendor")}
         description={t("formDescription")}
         fields={fields}
-        initialValues={editing ?? undefined}
+        initialValues={editing ? toForm(editing) : undefined}
         submitting={createVendor.isPending || updateVendor.isPending}
         onSubmit={submit}
       />

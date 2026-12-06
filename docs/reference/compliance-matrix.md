@@ -49,7 +49,7 @@ Alerts are dispatched through notification channels (email, webhook with HMAC-SH
 | Certification tracking (ISO 27001, SOC 2, CSA STAR) | Implemented |
 | Audit recency as a scoring factor | Implemented |
 | Relevant NIS supplier flag for the ACN list (Determinazione ACN 314287/2026, art. 18) | Implemented |
-| ACN-compatible JSON export | Implemented (preliminary schema — pending official ACN template) |
+| ACN-compatible JSON export | Implemented: suppliers carry the five fields of art. 18, c. 1; BIA is a preliminary schema |
 
 ---
 
@@ -65,7 +65,7 @@ Alerts are dispatched through notification channels (email, webhook with HMAC-SH
 | ACN compliance deadlines | Real-time countdowns: CSIRT referent (Dec 2026), 24h notification obligation (Jan 2027), baseline measures (Jul 2027) |
 | ACN-compatible export | `GET /acn-export/art18` (vendor inventory), `GET /acn-export/bia` (BIA) |
 
-The ACN supplier export is preliminary. Art. 18 of Determinazione ACN 314287/2026 asks, for each relevant NIS supplier, for the name, the tax code (codice fiscale), the country of the registered office, the CPV codes and the relevance criterion used. The current supplier export carries the name and the platform's own vendor fields, but not the tax code, the CPV codes or the relevance criterion, so it is not yet a complete art. 18 listing and stays marked preliminary. The model for categorising activities and services (Determinazione ACN 155238/2026) is a separate obligation that this export does not cover.
+The ACN supplier export carries the five fields that art. 18, c. 1 of Determinazione ACN 314287/2026 asks for each relevant NIS supplier: the name, the tax code (codice fiscale), the country of the registered office, the CPV codes and the relevance criterion used. It lists, per supplier, the ones still empty. The model for categorising activities and services (Determinazione ACN 155238/2026) is a separate obligation that this export does not cover.
 
 ---
 

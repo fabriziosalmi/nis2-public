@@ -10,7 +10,7 @@ This page documents the Italian national transposition module. The NIS2 Directiv
 | **Determinazione ACN 379907/2025** | Baseline security measures (annexes 1 and 2) and baseline significant incidents (annexes 3 and 4) | Supported |
 | **Determinazione ACN 127434/2026** | Deadlines for entities first listed in 2026 | Supported |
 | **Determinazione ACN 155238/2026** | Model for listing and categorising activities and services (art. 30 D.Lgs 138/2024) | Not covered |
-| **Determinazione ACN 314287/2026** | Art. 18: list of relevant NIS suppliers (replaced Determinazione 127437/2026 from 25 October 2026) | Implemented, preliminary export schema |
+| **Determinazione ACN 314287/2026** | Art. 18: list of relevant NIS suppliers (replaced Determinazione 127437/2026 from 25 October 2026) | Implemented: export with the five fields of art. 18, c. 1 |
 | **ACN BIA template** | Standardized Business Impact Analysis | Internal model in place; alignment to the official ACN model pending publication |
 
 ## Art. 21 mapping (NIS2; art. 24 D.Lgs 138/2024)
@@ -70,7 +70,7 @@ The platform exposes `GET /api/v1/deadlines` with the days remaining and an urge
 
 Art. 18 of Determinazione ACN 314287/2026, which replaced Determinazione 127437/2026 from 25 October 2026, asks NIS entities to list their relevant NIS suppliers during the annual information update.
 
-### Status: Implemented (preliminary export schema)
+### Status: Implemented
 
 The Vendor Risk Management module is live with the following features:
 
@@ -80,9 +80,14 @@ The Vendor Risk Management module is live with the following features:
 - Geographic location and data access level
 - Certification tracking (ISO 27001, SOC2, CSA STAR)
 - Relevant NIS supplier flag for the ACN list (Determinazione ACN 314287/2026, art. 18)
+- The art. 18 fields: tax code, country of the registered office, CPV codes, relevance criterion
 - ACN-compatible JSON export: `GET /api/v1/acn-export/art18`
 
-> **Schema status: preliminary.** The export response is tagged `"schema_version": "1.0-preliminary"`. Art. 18 of Determinazione ACN 314287/2026 asks, for each relevant NIS supplier, for the name, the tax code (codice fiscale), the country of the registered office, the CPV codes and the relevance criterion used. The current supplier export carries the name and the platform's own vendor fields, but not the tax code, the CPV codes or the relevance criterion, so it is not yet a complete art. 18 listing and stays marked preliminary. The model for categorising activities and services (Determinazione ACN 155238/2026) is a separate obligation that this export does not cover.
+> **Schema status.** The export response is tagged `"schema_version": "1.1"`. Art. 18, c. 1 of Determinazione ACN 314287/2026 asks, for each relevant NIS supplier, for a) the name, b) the tax code (codice fiscale), c) the country of the registered office, d) the CPV codes of the supplies and e) the relevance criterion used. The export carries all five (`nome_fornitore`, `codice_fiscale`, `paese_sede_legale`, `codici_cpv`, `criterio_rilevanza`), lists per supplier the ones still empty in `campi_art18_mancanti`, and counts incomplete suppliers in `summary.incomplete_for_art18`. The layout is this platform's own: the list is submitted through the annual information update on the ACN Portal (art. 16 and art. 18). The model for categorising activities and services (Determinazione ACN 155238/2026) is a separate obligation that this export does not cover.
+>
+> - CPV codes are checked for the shape of Commission Regulation (EC) No 213/2008, Annex I, point 2: eight digits, a hyphen and the check digit (`XXXXXXXX-Y`). The regulation does not say how the check digit is computed, so its value is not checked.
+> - The two relevance criteria are those defined at art. 1, c. 1, lett. nn): ICT supply (annex I, points 8 and 9, of D.Lgs 138/2024) and non-fungible supply. Art. 18, c. 1, lett. e) refers to lett. ll), which in the published text defines domain names.
+> - The country is a two-letter ISO 3166-1 code.
 
 The governance checklist also includes 2 items for Art. 21(2)(d) supply chain policy (G-13, G-14).
 

@@ -10,12 +10,13 @@
 // distinguishes this platform from a generic scanner in the market it is aimed
 // at, and no screen linked to either.
 //
-// The schema is labelled preliminary in the payload the API returns: the
-// supplier export does not yet carry the tax code, CPV codes and relevance
-// criterion that art. 18 of Determinazione ACN 314287/2026 asks for. The button
-// says so, because a customer who submits an export believing it is the
-// official format and finds out otherwise at the portal is a worse outcome
-// than one who was told.
+// Each button says what its file is. The supplier export carries the five
+// fields of art. 18 of Determinazione ACN 314287/2026 and names, per supplier,
+// the ones still missing; its layout is this platform's own, and the values go
+// into the annual update on the ACN Portal. The BIA export is still the
+// platform's internal model. A customer who believes a file is an official ACN
+// format and finds out otherwise at the portal is worse off than one who was
+// told.
 
 "use client"
 
@@ -34,6 +35,7 @@ interface Props {
 export function AcnExportButton({ kind, fetcher }: Props) {
   const t = useTranslations("acnExport")
   const [loading, setLoading] = useState(false)
+  const notice = t(kind === "art18" ? "art18Notice" : "biaNotice")
 
   const run = async () => {
     setLoading(true)
@@ -48,7 +50,7 @@ export function AcnExportButton({ kind, fetcher }: Props) {
       a.download = `acn-${kind}-${new Date().toISOString().slice(0, 10)}.json`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success(t("done"), { description: t("preliminaryNotice") })
+      toast.success(t("done"), { description: notice })
     } catch (err: unknown) {
       toast.error(t("failed"), { description: errorMessage(err) })
     } finally {
@@ -57,7 +59,7 @@ export function AcnExportButton({ kind, fetcher }: Props) {
   }
 
   return (
-    <Button variant="outline" onClick={run} disabled={loading} title={t("preliminaryNotice")}>
+    <Button variant="outline" onClick={run} disabled={loading} title={notice}>
       {loading ? (
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
       ) : (

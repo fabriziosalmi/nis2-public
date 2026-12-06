@@ -5,11 +5,10 @@
 ACN Export and Compliance Deadlines API.
 
 Endpoints:
-- /acn-export: Preliminary ACN-oriented JSON for the list of relevant NIS
+- /acn-export: ACN-oriented JSON for the list of relevant NIS
   suppliers (art. 18 of Determinazione ACN 314287/2026, which replaced
-  Determinazione 127437/2026 from 2026-10-25) and a BIA export. The supplier
-  export does not yet carry the tax code, CPV codes and relevance criterion
-  that art. 18 asks for, so it stays marked preliminary.
+  Determinazione 127437/2026 from 2026-10-25), with the five fields of its
+  comma 1 and the ones each supplier still lacks, and a BIA export.
 - /deadlines: Compliance timeline: the fixed dates for entities first listed in
   2026 and the annual windows of Determinazione ACN 314287/2026, each with its
   source.
@@ -28,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.dependencies import get_current_user_org, require_role
 from app.models.incident import Incident
+from app.routers.vendors import missing_art18_fields
 from app.routers.incident_monitor import (
     _EARLY_WARNING_WINDOW,
     _NOTIFICATION_WINDOW,
@@ -397,8 +397,14 @@ async def export_art18_vendors(
     org = org_result.scalar_one_or_none()
 
     export = {
-        "schema_version": "1.0-preliminary",
-        "schema_status": "preliminary: codice fiscale, codici CPV and criterio di rilevanza required by art. 18 of Determinazione ACN 314287/2026 are not exported yet",
+        "schema_version": "1.1",
+        "schema_status": (
+            "carries the five fields of art. 18, c. 1 of Determinazione ACN 314287/2026 "
+            "(denominazione as nome_fornitore, codice_fiscale, paese_sede_legale, "
+            "codici_cpv, criterio_rilevanza). The layout is this platform's own; the list is "
+            "submitted through the ACN Portal annual update (art. 16, art. 18). "
+            "campi_art18_mancanti names what each supplier still lacks."
+        ),
         "document_type": "acn_art18_vendor_inventory",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "generator": "NIS2 Compliance Platform (nis2-public)",
@@ -410,6 +416,11 @@ async def export_art18_vendors(
         "vendor_inventory": [
             {
                 "nome_fornitore": v.name,
+                "codice_fiscale": v.acn_codice_fiscale,
+                "paese_sede_legale": v.acn_paese_sede_legale,
+                "codici_cpv": v.acn_codici_cpv or [],
+                "criterio_rilevanza": v.acn_criteri_rilevanza or [],
+                "campi_art18_mancanti": missing_art18_fields(v),
                 "tipologia": v.vendor_type,
                 "livello_criticita": v.criticality,
                 "servizi_forniti": v.services_provided,
@@ -428,6 +439,7 @@ async def export_art18_vendors(
         ],
         "summary": {
             "total_vendors_art18": len(vendors),
+            "incomplete_for_art18": sum(1 for v in vendors if missing_art18_fields(v)),
             "critical_count": sum(1 for v in vendors if v.criticality == 1),
             "without_certification": sum(
                 1 for v in vendors if not v.has_security_certification

@@ -1236,7 +1236,7 @@
     "none": "Keine",
     "addVendor": "Lieferant hinzufügen",
     "editVendor": "Lieferant bearbeiten",
-    "formDescription": "Die Felder fließen in die Lieferanten-Bewertungsformel ein. Nur der Name ist erforderlich.",
+    "formDescription": "Die Bewertungsfelder speisen die Lieferantenbewertung; die ACN-Felder füllen den Export nach Art. 18. Nur der Name ist Pflicht.",
     "typeIctService": "IKT-Dienst",
     "typeCloud": "Cloud",
     "typeSoftware": "Software",
@@ -1262,7 +1262,14 @@
     "vendorCreateFailed": "Lieferant konnte nicht hinzugefügt werden",
     "vendorUpdateFailed": "Lieferant konnte nicht aktualisiert werden",
     "vendorDeleteFailed": "Lieferant konnte nicht entfernt werden",
-    "art18Badge": "ACN Art. 18"
+    "art18Badge": "ACN Art. 18",
+    "taxCode": "Steuernummer (codice fiscale)",
+    "seatCountry": "Land des eingetragenen Sitzes",
+    "seatCountryHint": "Zweistelliger ISO-Code, z. B. IT.",
+    "cpvCodes": "CPV-Codes",
+    "cpvHint": "Durch Kommas getrennt, im Format XXXXXXXX-Y (acht Ziffern und die Prüfziffer).",
+    "criterionIct": "Kriterium: IKT-Lieferung (Anhang I, Nummern 8 und 9, D.Lgs 138/2024)",
+    "criterionNonFungible": "Kriterium: nicht austauschbare Lieferung"
   },
   "bia": {
     "title": "Business Impact",
@@ -1321,6 +1328,7 @@
     "bia": "ACN-BIA-Export",
     "done": "Export heruntergeladen",
     "failed": "Export fehlgeschlagen",
-    "preliminaryNotice": "Vorläufiges Schema: Steuernummer, CPV-Codes und Relevanzkriterium nach Art. 18 der Determinazione ACN 314287/2026 werden noch nicht exportiert."
+    "art18Notice": "Die Datei enthält die fünf Felder aus Art. 18 der Determinazione ACN 314287/2026 und nennt je Lieferant die noch fehlenden. Das Format ist das dieser Plattform: Die Werte werden in der jährlichen Aktualisierung im ACN-Portal eingetragen.",
+    "biaNotice": "Vorläufiges Schema: internes Modell der Plattform, keine ACN-Vorlage."
   }
 }
