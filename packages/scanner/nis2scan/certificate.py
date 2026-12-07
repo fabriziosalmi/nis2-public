@@ -26,6 +26,9 @@ from typing import Any, Dict, List, Optional
 
 import aiohttp
 
+from . import chain as tls_chain
+from . import cvss
+
 logger = logging.getLogger("nis2scan.certificate")
 
 
@@ -436,9 +439,15 @@ class CertificateAnalyzer:
             reader, writer = await asyncio.wait_for(conn, timeout=self.timeout)
             ssl_obj = writer.get_extra_info("ssl_object")
             cert = ssl_obj.getpeercert()
-            writer.close()
-            await writer.wait_closed()
+            # The handshake verified the chain, so the answer is known here. It
+            # used to be recorded after the close, and a server that reset the
+            # connection on close turned a verified chain into an undetermined one.
             info.chain_valid = True
+            writer.close()
+            try:
+                await writer.wait_closed()
+            except OSError as exc:  # ConnectionResetError and ssl.SSLError included
+                logger.debug("Closing the chain check connection to %s: %s", info.domain, exc)
 
             # Build chain details from issuer
             chain = []
@@ -460,8 +469,11 @@ class CertificateAnalyzer:
 
         except ssl.SSLCertVerificationError as e:
             info.chain_valid = False
+            # The scan reports the same failure; both take the severity from
+            # one vector. This was CRITICAL with no vector behind it, while the
+            # scan said HIGH for the same certificate.
             info.findings.append({
-                "severity": "CRITICAL",
+                "severity": cvss.severity_band(cvss.score_for(tls_chain.UNTRUSTED_CHAIN_VECTOR)),
                 "message": f"Chain validation failed: {e}",
                 "remediation": "Install missing intermediate certificates. Check: https://whatsmychaincert.com/",
             })

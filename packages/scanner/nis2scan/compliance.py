@@ -678,7 +678,7 @@ class ComplianceEngine:
                     )
                 else:
                     f = ComplianceFinding(
-                        severity="HIGH",
+                        severity=cvss.severity_band(cvss.score_for(tls_chain.UNTRUSTED_CHAIN_VECTOR)),
                         category="ENCRYPTION",
                         message=f"TLS certificate chain does not validate on port {port}",
                         rationale=(
@@ -687,7 +687,7 @@ class ComplianceEngine:
                         ),
                         target=host.ip,
                         reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
-                        cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+                        cvss_vector=tls_chain.UNTRUSTED_CHAIN_VECTOR,
                         technical_detail=f"Verification (with SNI): {detail}",
                         remediation=(
                             "Renew or replace the certificate and serve the full "

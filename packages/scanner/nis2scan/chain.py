@@ -27,6 +27,12 @@ from __future__ import annotations
 import ssl
 from typing import Any, Dict, List, Optional
 
+# The CVSS v3.1 vector of a chain that does not validate: the scan's finding
+# and the certificates page both take their severity from it, so the same
+# failure is not HIGH in one place and CRITICAL in the other. It computes 7.4,
+# which is High in Table 14 of the CVSS v3.1 specification (7.0 to 8.9).
+UNTRUSTED_CHAIN_VECTOR = "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+
 
 def _to_der(cert: Any) -> Optional[bytes]:
     if isinstance(cert, (bytes, bytearray)):

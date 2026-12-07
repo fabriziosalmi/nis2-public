@@ -202,7 +202,7 @@ class TestChainValidityIsTriState:
     """`chain_valid` was a bool defaulting to False.
 
     The verification block has a correct narrow handler that sets it False and
-    raises a CRITICAL finding when verification genuinely fails. Everything else
+    raises a HIGH finding when verification genuinely fails. Everything else
     — a timeout, a reset connection, an unexpected parse error — fell into a bare
     `except Exception: pass`, and because the default was already False the
     analyser then reported `valid: false` to the API, the dashboard and the
