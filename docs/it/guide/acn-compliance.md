@@ -45,6 +45,8 @@ La piattaforma offre una verifica automatizzata e continua delle seguenti misure
 | Monitoraggio e rilevamento | Esposizione segreti, version disclosure, rilevamento WAF/CDN |
 | Protezione dati in transito | Enforcing TLS, probing protocolli deboli, certificate pinning |
 
+In entrambi gli allegati, otto misure chiedono l'approvazione degli organi di amministrazione e direttivi: GV.RR-02, GV.PO-01, ID.RA-05, ID.RA-06, ID.RA-08, ID.IM-04, PR.AT-01 e RS.MA-01. Il registro delle delibere (`/dashboard/board-decisions`) registra ogni approvazione con la sua data e mostra, per ciascuna delle otto, l'ultima delibera in vigore.
+
 ### Scadenze operative (D.Lgs 138/2024 + Determine ACN)
 
 Date fisse per i soggetti inseriti nell'elenco NIS nel corso del 2026 (D.Lgs 138/2024, art. 7, c. 3, lett. a):

@@ -14,6 +14,7 @@ from app.models.incident import Incident
 from app.models.bia import BusinessProcess
 from app.models.revoked_token import RevokedToken
 from app.models.password_reset_token import PasswordResetToken
+from app.models.board_decision import BoardDecision
 
 __all__ = [
     "User",
@@ -32,4 +33,5 @@ __all__ = [
     "BusinessProcess",
     "RevokedToken",
     "PasswordResetToken",
+    "BoardDecision",
 ]

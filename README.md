@@ -351,6 +351,7 @@ as a satisfied measure is worse than one that omits it.
 | `/api/v1/incidents` | 7 | CSIRT submission artefact (table `incident_reports`) |
 | `/api/v1/incident-monitor` | 6 | Art. 23 incident lifecycle — declare/revise/close, live 24h/72h/1-month countdowns |
 | `/api/v1/governance` | 10 | Art. 21 checklist, weighted score, `sync-risk` bridge, template sync, risk summary, by-subparagraph |
+| `/api/v1/board-decisions` | 4 | Append-only register of management-body decisions (D.Lgs 138/2024 art. 23), supersede to correct, coverage of the ACN measures that need approval |
 | `/api/v1/schedules` | 5 | Recurring scan schedules (cron-style, per asset set) |
 | `/api/v1/reports` | 3 | Report generation, status polling and download (PDF/A, CSV, JSON, Markdown, JUnit, HTML) |
 | `/api/v1/notifications` | 5 | Notification channels (email / signed webhook / Slack) with a per-channel test send |

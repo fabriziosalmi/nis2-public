@@ -53,7 +53,8 @@
     "support": "Supporto",
     "documentation": "Documentazione",
     "vendors": "Fornitori",
-    "bia": "Business Impact"
+    "bia": "Business Impact",
+    "boardDecisions": "Delibere"
   },
   "a11y": {
     "skipToContent": "Vai al contenuto principale",
@@ -727,6 +728,57 @@
     "templateUpdate": "Il modello della checklist ha {created} voci nuove e {updated} modificate. Applicandole restano stato, responsabili ed evidenze.",
     "templateApply": "Applica il modello",
     "templateSynced": "Checklist aggiornata: {created} aggiunte, {updated} aggiornate"
+  },
+  "boardDecisions": {
+    "title": "Registro delle delibere",
+    "subtitle": "Decisioni degli organi di amministrazione e direttivi sulla sicurezza informatica, con la loro data (D.Lgs 138/2024, art. 23).",
+    "appendOnlyNote": "Una delibera registrata non si modifica né si cancella. Per correggerla, registrane una nuova che la sostituisce: restano entrambe nel registro.",
+    "record": "Registra delibera",
+    "supersede": "Sostituisci",
+    "formDescription": "Registra la delibera come è stata presa, con la data della seduta.",
+    "supersedeDescription": "La nuova delibera sostituisce quella selezionata, che resta nel registro come sostituita.",
+    "decidedOn": "Data della delibera",
+    "kind": "Tipo",
+    "body": "Organo",
+    "bodyPlaceholder": "es. Consiglio di amministrazione",
+    "decisionTitle": "Titolo",
+    "text": "Testo della delibera",
+    "textHint": "Cosa è stato deciso, come risulta dal verbale.",
+    "minutesRef": "Riferimento al verbale",
+    "minutesRefHint": "es. verbale n. 12 della seduta.",
+    "governanceItems": "Voci della checklist",
+    "governanceItemsHint": "Voci della checklist di governance a cui si riferisce, es. G-03.",
+    "links": "Collegata a",
+    "status": "Stato",
+    "actions": "Azioni",
+    "statusSuperseded": "Sostituita",
+    "statusCorrection": "Correzione",
+    "statusInForce": "In vigore",
+    "coverageTitle": "Misure ACN approvate: {approved} su {total}",
+    "coverageDescription": "Misure della Determinazione ACN 379907/2025 che richiedono l'approvazione degli organi di amministrazione e direttivi, con la data dell'ultima delibera in vigore.",
+    "notRecorded": "Non registrata",
+    "empty": "Nessuna delibera registrata",
+    "emptyDescription": "Registra ogni approvazione degli organi con la sua data, per poterla mostrare all'autorità.",
+    "recorded": "Delibera registrata",
+    "superseded": "Delibera sostituita",
+    "recordFailed": "Registrazione della delibera non riuscita",
+    "kinds": {
+      "measures_approval": "Approvazione delle misure (art. 23, c. 1, lett. a)",
+      "oversight": "Supervisione dell'attuazione (art. 23, c. 1, lett. b)",
+      "training": "Formazione (art. 23, c. 2)",
+      "incident_briefing": "Informativa sugli incidenti (art. 23, c. 3)",
+      "other": "Altra delibera"
+    },
+    "measures": {
+      "GV_RR_02": "Ruoli e responsabilità di sicurezza",
+      "GV_PO_01": "Politiche di sicurezza",
+      "ID_RA_05": "Valutazione del rischio",
+      "ID_RA_06": "Piano di trattamento del rischio e rischio residuo accettato",
+      "ID_RA_08": "Piano di gestione delle vulnerabilità",
+      "ID_IM_04": "Piani di continuità operativa, disaster recovery e gestione delle crisi",
+      "PR_AT_01": "Piano di formazione",
+      "RS_MA_01": "Piano di gestione degli incidenti"
+    }
   },
   "reports": {
     "title": "Report",

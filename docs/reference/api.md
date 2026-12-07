@@ -159,6 +159,17 @@ Read-only endpoints under **scans / findings / assets** additionally accept a lo
 | GET | `/api/v1/governance/by-subparagraph` | Checklist items grouped by Art. 21(2) sub-paragraph | Yes |
 | GET | `/api/v1/governance/risk-summary` | Per-sub-paragraph risk signals derived from open findings | Yes |
 
+## Board decisions
+
+Decisions of the management bodies (D.Lgs 138/2024, art. 23; NIS2 Art. 20). The register is append-only: there is no PATCH and no DELETE, and the database role of the application has neither UPDATE nor DELETE on the table. A correction is a new decision whose `supersedes_id` names the one it replaces; both stay readable.
+
+| Method | Path | Description | Auth |
+|---|---|---|---|
+| GET | `/api/v1/board-decisions` | The register, newest first, with `superseded_by` on each replaced decision. Filters: `governance_item` (e.g. `G-03`), `acn_measure` (e.g. `GV.PO-01`) | Yes |
+| GET | `/api/v1/board-decisions/coverage` | For each of the eight ACN measures that require approval by the management bodies (Determinazione 379907/2025, annexes 1 and 2), the date of the latest decision in force | Yes |
+| GET | `/api/v1/board-decisions/{id}` | One decision | Yes |
+| POST | `/api/v1/board-decisions` | Record a decision: `decided_on` (not in the future), `body`, `kind`, `title`, `text`, optional `minutes_ref`, `governance_items`, `acn_measures`, `supersedes_id`. Superseding a decision that is already superseded returns 409 | Admin/Auditor |
+
 ## API Keys
 
 API keys are long-lived `Bearer` tokens (`nis2_*` prefix) for CI/CD pipelines and SDK consumers. The raw value is shown **exactly once** in the create response — store it securely; only the prefix and sha256 hash are kept server-side. Keys honor `expires_at` (the route flips `is_active=False` on first expired use, so the list view stays consistent without a sweeper cron). Successful authentications stamp `last_used_at`.

@@ -53,7 +53,8 @@
     "support": "Support",
     "documentation": "Documentation",
     "vendors": "Suppliers",
-    "bia": "Business Impact"
+    "bia": "Business Impact",
+    "boardDecisions": "Board Decisions"
   },
   "a11y": {
     "skipToContent": "Skip to main content",
@@ -727,6 +728,57 @@
     "templateUpdate": "The checklist template has {created} new and {updated} changed items. Applying them keeps your status, owners and evidence.",
     "templateApply": "Apply template",
     "templateSynced": "Checklist updated: {created} added, {updated} refreshed"
+  },
+  "boardDecisions": {
+    "title": "Board Decisions",
+    "subtitle": "Decisions of the management bodies on cybersecurity, with their date (D.Lgs 138/2024, art. 23).",
+    "appendOnlyNote": "A recorded decision cannot be edited or deleted. To correct one, record a new decision that supersedes it: both stay in the register.",
+    "record": "Record decision",
+    "supersede": "Supersede",
+    "formDescription": "Record the decision as it was taken, with the date of the meeting.",
+    "supersedeDescription": "The new decision replaces the selected one, which stays in the register marked as superseded.",
+    "decidedOn": "Date of decision",
+    "kind": "Type",
+    "body": "Body",
+    "bodyPlaceholder": "e.g. Board of directors",
+    "decisionTitle": "Title",
+    "text": "Text of the decision",
+    "textHint": "What was decided, as written in the minutes.",
+    "minutesRef": "Minutes reference",
+    "minutesRefHint": "e.g. minutes no. 12 of the meeting.",
+    "governanceItems": "Checklist items",
+    "governanceItemsHint": "Governance checklist items this decision covers, e.g. G-03.",
+    "links": "Linked to",
+    "status": "Status",
+    "actions": "Actions",
+    "statusSuperseded": "Superseded",
+    "statusCorrection": "Correction",
+    "statusInForce": "In force",
+    "coverageTitle": "ACN measures approved: {approved} of {total}",
+    "coverageDescription": "Measures of Determinazione ACN 379907/2025 that require approval by the management bodies, with the date of the latest decision in force.",
+    "notRecorded": "Not recorded",
+    "empty": "No decisions recorded",
+    "emptyDescription": "Record each approval by the management bodies with its date, so that it can be shown to the authority.",
+    "recorded": "Decision recorded",
+    "superseded": "Decision superseded",
+    "recordFailed": "Failed to record the decision",
+    "kinds": {
+      "measures_approval": "Approval of the measures (art. 23, c. 1, lett. a)",
+      "oversight": "Oversight of implementation (art. 23, c. 1, lett. b)",
+      "training": "Training (art. 23, c. 2)",
+      "incident_briefing": "Incident briefing (art. 23, c. 3)",
+      "other": "Other decision"
+    },
+    "measures": {
+      "GV_RR_02": "Security roles and responsibilities",
+      "GV_PO_01": "Security policies",
+      "ID_RA_05": "Risk assessment",
+      "ID_RA_06": "Risk treatment plan and accepted residual risk",
+      "ID_RA_08": "Vulnerability management plan",
+      "ID_IM_04": "Continuity, disaster recovery and crisis plans",
+      "PR_AT_01": "Training plan",
+      "RS_MA_01": "Incident management plan"
+    }
   },
   "reports": {
     "title": "Reports",

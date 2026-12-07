@@ -47,7 +47,7 @@ Senza queste misure, l'azienda è esposta legalmente o risulta priva di difese t
 
 - [ ] **Scoping Analysis**: conferma definitiva se l'azienda è un soggetto "Essenziale" o "Importante" ai sensi del D.Lgs 138/2024 (o del recepimento locale).
 - [ ] **Registrazione Portale ACN**: l'azienda si è registrata sul portale dell'Agenzia per la Cybersicurezza Nazionale? (Obbligo formale primario).
-- [ ] **Governance - Responsabilità del CdA**: gli organi di amministrazione approvano le modalità di implementazione delle misure di gestione dei rischi, ne sovrintendono l'attuazione e rispondono delle violazioni (NIS2 Art. 20(1); D.Lgs 138/2024, art. 23, c. 1)? Ogni approvazione è registrata con la sua data?
+- [ ] **Governance - Responsabilità del CdA**: gli organi di amministrazione approvano le modalità di implementazione delle misure di gestione dei rischi, ne sovrintendono l'attuazione e rispondono delle violazioni (NIS2 Art. 20(1); D.Lgs 138/2024, art. 23, c. 1)? Ogni approvazione è registrata con la sua data? Il registro delle delibere (`/dashboard/board-decisions`) le conserva.
 - [ ] **Governance - Formazione del Management**: i componenti degli organi di amministrazione seguono una formazione in materia di sicurezza informatica e ne promuovono una periodica per il personale (NIS2 Art. 20(2); D.Lgs 138/2024, art. 23, c. 2)?
 - [ ] **MFA (Multi-Factor Authentication)**: è attiva su tutti gli accessi remoti (VPN, Cloud) e sugli account privilegiati (Admin)?
 - [ ] **Backup Immutabili/Offline**: esiste una copia dei dati critici scollegata dalla rete o immutabile (protezione anti-ransomware)?
