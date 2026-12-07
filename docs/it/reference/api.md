@@ -210,6 +210,8 @@ Decisioni degli organi di amministrazione e direttivi (D.Lgs 138/2024, art. 23; 
 
 Campi post-quantum, come la voce di governance G-34 chiede che il contratto li indichi: `pqc_roadmap_received_on` (data, non futura; vuota se la roadmap non è arrivata), `pqc_contract_clause` (booleano, predefinito false), `pqc_migration_deadline` (la data a cui il fornitore si è impegnato) e `pqc_cost_bearer` (`supplier`, `customer` o `shared`). Non entrano nel punteggio di rischio del fornitore.
 
+`contract_expiry`, `last_audit_date` e `next_audit_date` sono timestamp. Un valore inviato senza fuso orario, come il giorno `2027-01-31` che invia il form web, vale come mezzanotte UTC.
+
 ## Analisi di Impatto Aziendale (BIA)
 
 | Metodo | Percorso | Descrizione | Auth |

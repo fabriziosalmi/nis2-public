@@ -216,6 +216,8 @@ Every state-changing action under organizations / api-keys / auth (and increasin
 
 Post-quantum fields, as governance item G-34 asks a supplier contract to state them: `pqc_roadmap_received_on` (date, not in the future; empty when no roadmap was received), `pqc_contract_clause` (boolean, default false), `pqc_migration_deadline` (the date the supplier committed to) and `pqc_cost_bearer` (`supplier`, `customer` or `shared`). They do not enter the vendor risk score.
 
+`contract_expiry`, `last_audit_date` and `next_audit_date` are timestamps. A value sent without a time zone, such as the plain day `2027-01-31` the web form sends, is read as UTC midnight.
+
 ## Business Impact Analysis (BIA)
 
 | Method | Path | Description | Auth |
