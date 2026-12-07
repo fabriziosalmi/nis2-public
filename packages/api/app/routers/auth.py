@@ -970,7 +970,8 @@ async def export_me(
     ]
 
     # API keys — metadata only.
-    kres = await db.execute(select(ApiKey).where(ApiKey.user_id == user_id))
+    # The model names the owner `created_by`; there is no ApiKey.user_id.
+    kres = await db.execute(select(ApiKey).where(ApiKey.created_by == user_id))
     api_keys = [
         {
             "id": str(k.id),
