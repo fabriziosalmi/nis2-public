@@ -1,6 +1,6 @@
 # Matrice di Conformità NIS2
 
-La piattaforma copre tutti e dieci i sotto-paragrafi (da a a j) dell'Art. 21 NIS2, il ciclo di vita della notifica degli incidenti dell'Art. 23 e i requisiti della supply chain dell'Art. 18.
+La piattaforma copre tutti e dieci i sotto-paragrafi (da a a j) dell'Art. 21 NIS2, il ciclo di vita della notifica degli incidenti dell'Art. 23 e i requisiti della supply chain dell'Art. 21(2)(d) e 21(3).
 
 **Legenda**:
 - **Implementato** — completamente automatizzato, nessun passaggio manuale richiesto lato piattaforma
@@ -16,7 +16,7 @@ La piattaforma copre tutti e dieci i sotto-paragrafi (da a a j) dell'Art. 21 NIS
 | (a) Politiche di analisi del rischio e sicurezza delle informazioni | Metodologia, aggiornamenti periodici, registro rischi | Parziale | Checklist di governance + `POST /governance/sync-risk` scala le voci della checklist quando sono aperti finding HIGH/CRITICAL; `GET /governance/risk-summary` restituisce il riepilogo rischi per articolo |
 | (b) Gestione degli incidenti | Rilevamento, risposta, contenimento, notifica CSIRT | Implementato | Modulo incidenti con ciclo di vita Art. 23; Celery Beat verifica ogni 15 min e invia alert alle soglie 24h/72h/1 mese con deduplicazione Redis |
 | (c) Continuità operativa | BCP, DRP, politica backup, test periodici | Implementato (verifica manuale) | Modulo BIA — RTO/RPO/MTPD per processo, scoring impatto (finanziario, operativo, reputazionale, regolatorio, sicurezza), mappatura dipendenze, rilevamento gap |
-| (d) Sicurezza della supply chain | Valutazione fornitori, contratti, diritti di audit | Implementato | Modulo Vendor Risk con formula di scoring 0–100 documentata (certificazioni, accesso ai dati, recenza audit, localizzazione geografica, clausole di sicurezza); formula accessibile agli auditor a `GET /vendors/score-formula`; flag rilevanza ACN Art. 18 |
+| (d) Sicurezza della supply chain | Valutazione fornitori, contratti, diritti di audit | Implementato | Modulo Vendor Risk con formula di scoring 0–100 documentata (certificazioni, accesso ai dati, recenza audit, localizzazione geografica, clausole di sicurezza); formula accessibile agli auditor a `GET /vendors/score-formula`; flag di fornitore rilevante NIS per l'elenco ACN |
 | (e) Acquisizione, sviluppo e manutenzione sicuri | SDLC, gestione vulnerabilità, revisione codice | Parziale | Engine di validazione tecnica (TLS, header HTTP, port scanning, rilevamento segreti) + checklist di governance per i controlli SDLC organizzativi |
 | (f) Valutazione dell'efficacia | Audit interni, KPI, penetration testing | Parziale | Confronto scansioni per analisi dei trend, punteggio di conformità nel tempo; checklist per i requisiti di audit formale |
 | (g) Igiene informatica e formazione | Programmi di sensibilizzazione, simulazione phishing | Manuale | Checklist di governance — verifica umana richiesta per design della direttiva |
@@ -38,7 +38,7 @@ Gli alert vengono inviati tramite canali di notifica (email, webhook con firma H
 
 ---
 
-## Art. 18 — Sicurezza della Supply Chain
+## Art. 21(2)(d) e 21(3): Sicurezza della Supply Chain
 
 | Funzionalità | Stato |
 |---|---|
@@ -48,7 +48,7 @@ Gli alert vengono inviati tramite canali di notifica (email, webhook con firma H
 | Localizzazione geografica e livello di accesso ai dati | Implementato |
 | Tracciamento certificazioni (ISO 27001, SOC 2, CSA STAR) | Implementato |
 | Recenza dell'audit come fattore di scoring | Implementato |
-| Flag rilevanza ACN Art. 18 (Italia) | Implementato |
+| Flag di fornitore rilevante NIS per l'elenco ACN (Determinazione ACN 314287/2026, art. 18) | Implementato |
 | Export JSON compatibile ACN | Implementato (schema preliminare — in attesa del template ufficiale ACN) |
 
 ---
@@ -58,12 +58,14 @@ Gli alert vengono inviati tramite canali di notifica (email, webhook con firma H
 | Riferimento | Copertura |
 |---|---|
 | D.Lgs 138/2024 | Riferimenti Art. 21 nella checklist di governance |
-| Determina ACN 127434/2026 | Riferimenti baseline tecnica nella matrice di conformità |
-| Determina ACN 127437/2026 | Inventario fornitori con campi specifici ACN |
+| Determinazione ACN 379907/2025 | Misure di sicurezza di base (allegato 1 per i soggetti importanti, allegato 2 per gli essenziali) e incidenti significativi di base (allegati 3 e 4) |
+| Determinazione ACN 127434/2026 | Termini per i soggetti inseriti nell'elenco nel 2026: misure di base entro il 31 luglio 2027, notifica degli incidenti significativi dal 1° gennaio 2027 |
+| Determinazione ACN 155238/2026 | Modello per l'elencazione e la categorizzazione delle attività e dei servizi (art. 30 D.Lgs 138/2024); non coperto dalla piattaforma |
+| Determinazione ACN 314287/2026 | Art. 18: elencazione dei fornitori rilevanti NIS. Ha sostituito la Determinazione 127437/2026 dal 25 ottobre 2026 |
 | Scadenze conformità ACN | Conto alla rovescia in tempo reale: referente CSIRT (dic 2026), obbligo notifica 24h (gen 2027), misure baseline (lug 2027) |
 | Export compatibile ACN | `GET /acn-export/art18` (inventario fornitori), `GET /acn-export/bia` (BIA) |
 
-Lo schema di export ACN è preliminare. Il *modello di categorizzazione* ufficiale annunciato da ACN non è stato pubblicato alla data della v2.5.11. L'export attuale è una mappatura strutturale best-effort basata sulla Determina 127437/2026 e verrà aggiornata una volta disponibile il template ufficiale.
+L'export ACN dei fornitori è preliminare. L'art. 18 della Determinazione ACN 314287/2026 chiede, per ogni fornitore rilevante NIS, la denominazione, il codice fiscale, il Paese della sede legale, i codici CPV e il criterio di rilevanza utilizzato. L'export attuale riporta la denominazione e i campi propri della piattaforma, ma non il codice fiscale, i codici CPV né il criterio di rilevanza: non è ancora un'elencazione completa ai sensi dell'art. 18 e resta marcato come preliminare. Il modello di categorizzazione delle attività e dei servizi (Determinazione ACN 155238/2026) è un obbligo distinto, non coperto da questo export.
 
 ---
 

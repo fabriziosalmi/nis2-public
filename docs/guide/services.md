@@ -11,7 +11,7 @@ Full gap analysis across all 10 sub-paragraphs (a)-(j) of Art. 21:
 - Risk assessment with CVSS-based severity scoring
 - Prioritized remediation roadmap with effort and cost estimates
 - Board-ready compliance posture presentation
-- Support for Determina ACN 127434 baseline measures (Italy)
+- Support for the ACN baseline security measures, Determinazione 379907/2025 (Italy)
 
 ### Private NIS2 Scan (white-label)
 

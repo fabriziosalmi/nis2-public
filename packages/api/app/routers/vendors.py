@@ -2,14 +2,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
 """
-Vendor Risk Management API — Art. 18 D.Lgs 138/2024.
+Vendor Risk Management API: supply chain security under NIS2 Art. 21(2)(d)
+and 21(3) (art. 24, c. 2, lett. d) and c. 3 of D.Lgs 138/2024).
 CRUD for supply chain vendor tracking and security assessment.
 
 Scoring formula (v1.0)
 ----------------------
 security_score is computed from five observable vendor attributes. Each
 factor carries a documented maximum weight; the total is always 0-100.
-The formula is intentionally deterministic and reproducible so an Art. 18
+The formula is intentionally deterministic and reproducible so a supply-chain
 auditor can verify any score by reading the vendor record and applying
 the weights below.
 
@@ -368,7 +369,7 @@ async def get_score_formula():
     """Return the vendor risk scoring formula used by this platform.
 
     This endpoint is intentionally unauthenticated-friendly (still requires
-    a valid session) so an Art. 18 auditor can retrieve and document the
+    a valid session) so a supply-chain auditor can retrieve and document the
     methodology without needing admin access.
 
     The formula version is included in every computed score response so

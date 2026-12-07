@@ -200,7 +200,7 @@ class SummaryGenerator:
 
         if "D.Lgs" in reference or "138/2024" in reference:
             # Link to Italian Official Gazette for D.Lgs 138/2024
-            url = "https://www.gazzettaufficiale.it/eli/id/2024/10/01/24G00157/sg"
+            url = "https://www.gazzettaufficiale.it/eli/id/2024/10/01/24G00155/sg"
         elif "GDPR" in reference:
             # Link to GDPR
             url = "https://eur-lex.europa.eu/eli/reg/2016/679/oj"

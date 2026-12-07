@@ -169,7 +169,7 @@ def render_home() -> str:
         "# NIS2 Compliance Platform",
         "",
         "Open-source NIS2 compliance platform: technical validation, governance",
-        "checklist, incident lifecycle under Art. 23, and vendor risk under Art. 18.",
+        "checklist, incident lifecycle under Art. 23, and vendor risk under Art. 21(2)(d).",
         "",
         "Every page below is generated from `docs/` in the repository. The wiki used",
         "to be maintained by hand and drifted far enough to document a deployment",

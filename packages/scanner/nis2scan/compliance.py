@@ -35,7 +35,7 @@ class ComplianceFinding:
     message: str
     rationale: str
     target: str
-    reference: str = "" # e.g. "D.Lgs 138/2024 Art. 21"
+    reference: str = "" # e.g. "D.Lgs 138/2024 Art. 24(2)(h)"
 
     # Report 2.0 Enhanced Fields
     #
@@ -113,7 +113,7 @@ class ComplianceEngine:
                     message=f"{name} Port ({port}) is EXPOSED",
                     rationale="Critical infrastructure services must not be exposed directly to the public internet.",
                     target=host.ip,
-                    reference="D.Lgs 138/2024 Art. 21.2.i (Access Control)",
+                    reference="D.Lgs 138/2024 Art. 24(2)(i) (Access Control)",
                     cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
                     technical_detail=f"Port {port} is open and accepting connections from public IP.",
                     remediation="Block access to this port immediately via Firewall/ACL. Use VPN for administrative access.",
@@ -131,7 +131,7 @@ class ComplianceEngine:
                 message="Telnet Port (23) is OPEN",
                 rationale="Use of insecure legacy protocols exposing cleartext credentials.",
                 target=host.ip,
-                reference="D.Lgs 138/2024 Art. 21.2.h (Cryptography)",
+                reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
                 cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
                 technical_detail="Telnet service detected. Credential sniffing possible.",
                 remediation="Disable Telnet and replace with SSH. Ensure port 23 is closed.",
@@ -148,7 +148,7 @@ class ComplianceEngine:
                 message="FTP Port (21) is OPEN",
                 rationale="Legacy protocol usage should be minimized. Ensure FTPS is enforced.",
                 target=host.ip,
-                reference="D.Lgs 138/2024 Art. 21.2.h (Cryptography)",
+                reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
                 cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
                 technical_detail="Unencrypted FTP service reachable.",
                 remediation="Migrate to SFTP/SCP or enforce FTPS (TLS).",
@@ -178,7 +178,7 @@ class ComplianceEngine:
                         message="Port 80 does not force redirect to HTTPS",
                         rationale="Data in transit must be encrypted.",
                         target=host.ip,
-                        reference="D.Lgs 138/2024 Art. 21.2.h (Cryptography)",
+                        reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
                         cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
                         technical_detail="HTTP response code 200 OK on port 80 without redirect location.",
                         remediation="Configure web server to Redirect (301) all HTTP traffic to HTTPS.",
@@ -334,7 +334,7 @@ class ComplianceEngine:
                     message=f"Obsolete TLS Version ({version}) Negotiated on port {port}",
                     rationale="Weak cryptography.",
                     target=host.ip,
-                    reference="D.Lgs 138/2024 Art. 21.2.h (Cryptography)",
+                    reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
                     cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
                     technical_detail=f"Server negotiated {version} which is deprecated.",
                     remediation="Disable support for TLS 1.0 and 1.1. Enforce TLS 1.2 or 1.3.",
@@ -420,7 +420,7 @@ class ComplianceEngine:
                             "assurance they are talking to this service."
                         ),
                         target=host.ip,
-                        reference="D.Lgs 138/2024 Art. 21.2.h (Cryptography)",
+                        reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
                         cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
                         technical_detail=f"Verification (with SNI): {detail}",
                         remediation="Install a certificate whose SAN list covers this hostname.",
@@ -438,7 +438,7 @@ class ComplianceEngine:
                             "self-signed, or missing an intermediate."
                         ),
                         target=host.ip,
-                        reference="D.Lgs 138/2024 Art. 21.2.h (Cryptography)",
+                        reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
                         cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
                         technical_detail=f"Verification (with SNI): {detail}",
                         remediation=(

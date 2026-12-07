@@ -145,15 +145,15 @@ const FEATURES = [
   },
   {
     icon: Building2,
-    label: 'Art. 18',
+    label: 'Art. 21(2)(d)',
     href: '/reference/api',
     en: {
       title: 'Supply Chain Risk',
-      body: 'Vendor inventory with 4-level criticality, security scoring, contract tracking (SLA, audit rights, security clauses), and ACN Art. 18 fields for Italian transposition.',
+      body: 'Vendor inventory with 4-level criticality, security scoring, contract tracking (SLA, audit rights, security clauses), and the fields for the ACN list of relevant NIS suppliers (Determinazione 314287/2026, art. 18).',
     },
     it: {
       title: 'Rischio Supply Chain',
-      body: "Inventario fornitori con criticità a 4 livelli, scoring di sicurezza, tracciamento dei contratti (SLA, diritti di audit, clausole di sicurezza) e i campi specifici per l'Art. 18 e l'ACN.",
+      body: "Inventario fornitori con criticità a 4 livelli, scoring di sicurezza, tracciamento dei contratti (SLA, diritti di audit, clausole di sicurezza) e i campi per l'elenco ACN dei fornitori rilevanti NIS (Determinazione 314287/2026, art. 18).",
     },
   },
   {
@@ -421,7 +421,7 @@ const AUDIENCES = [
                 <span v-if="lang === 'en' || lang === 'en-US'">NIS2 coverage</span>
                 <span v-else-if="lang === 'it'">copertura NIS2</span>
               </dt>
-              <dd class="mt-1 text-2xl font-bold tracking-tight">Art. 18 / 21 / 23</dd>
+              <dd class="mt-1 text-2xl font-bold tracking-tight">Art. 20 / 21 / 23</dd>
             </div>
             <div class="text-center">
               <dt class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">

@@ -11,7 +11,7 @@ Analisi completa dei gap su tutti i 10 sotto-paragrafi (a)-(j) dell'Art. 21:
 - Risk assessment con punteggio di gravità basato su CVSS
 - Roadmap di remediation priorizzata con stime di effort e costi
 - Presentazione della postura di conformità pronta per il CdA
-- Supporto per le misure di sicurezza di base (Determina ACN 127434)
+- Supporto per le misure di sicurezza di base (Determinazione ACN 379907/2025)
 
 ### Scansione NIS2 Privata (white-label)
 

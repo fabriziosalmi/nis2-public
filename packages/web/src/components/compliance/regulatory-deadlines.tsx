@@ -11,7 +11,7 @@
 // by someone reading the OpenAPI schema.
 //
 // The titles and descriptions come from the API in Italian, because they name
-// Italian regulatory instruments ("Determina ACN 127437/2026") that have no
+// Italian regulatory instruments ("Determinazione ACN 314287/2026") that have no
 // translation. Only the interface chrome around them is localised.
 
 "use client"

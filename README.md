@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/public/screenshot.png" alt="NIS2 Platform dashboard with the full NIS2 sidebar — Scans, Findings, Incidents (Art. 23), Compliance, Governance (Art. 21), Suppliers (Art. 18), Business Impact, Reports — plus KPI tiles and severity/score charts" width="900" />
+  <img src="docs/public/screenshot.png" alt="NIS2 Platform dashboard with the full NIS2 sidebar — Scans, Findings, Incidents (Art. 23), Compliance, Governance (Art. 21), Suppliers (Art. 21(2)(d)), Business Impact, Reports — plus KPI tiles and severity/score charts" width="900" />
 </p>
 
 <p align="center">
@@ -66,7 +66,7 @@ Read this before the feature tables below. Several modules exist as a working RE
 | Assets, Scans, Findings, Reports | full read + write | full |
 | Governance checklist (Art. 21) | full read + write | full |
 | Organizations, members, API keys, audit log | full read + write | full |
-| Vendors / supply chain (Art. 18) | full read + write | full CRUD |
+| Vendors / supply chain (Art. 21(2)(d)) | full read + write | full CRUD |
 | Business Impact Analysis | full read + write | full CRUD |
 | Incidents (Art. 23) | full read + write — declare, revise, close; the 24h/72h/1-month countdown runs from the recorded detection time | full CRUD (`/incident-monitor`) |
 | Notification channels | full read + write, with a test-send | `/notification-channels` |
@@ -105,7 +105,7 @@ The compliance matrix references all ten sub-paragraphs (a) through (j). Several
 | (a) Risk analysis policies | Methodology, periodic updates | **Partial** — automated bridge from scanner findings | Governance checklist + `POST /governance/sync-risk` automatically escalates checklist items when HIGH/CRITICAL scanner findings are open; risk summary via `GET /governance/risk-summary` |
 | (b) Incident handling | Detection, response, CSIRT notification | **Implemented** — end to end, dashboard included | Declare an incident and its 24 h / 72 h / 1-month clocks start from the recorded detection time; Celery beat checks every 15 min and dispatches to the notification channels you configure (email / signed webhook / Slack), with Redis-backed dedup and a test-send per channel. Submission to CSIRT Italia remains a manual step |
 | (c) Business continuity | BCP, DRP, backup, periodic testing | **Implemented** — manual verification | BIA module (RTO/RPO/MTPD), 5-dimension impact scoring, BCP/DRP gap detection, editable from the dashboard |
-| (d) Supply chain security | Vendor assessment, contracts, monitoring | **Implemented** — transparent scoring formula | Vendor Risk module (Art. 18), editable from the dashboard, with a documented 100-point scoring formula (certification, data access, audit recency, geography, security clauses) and an auditor-facing `GET /vendors/score-formula` |
+| (d) Supply chain security | Vendor assessment, contracts, monitoring | **Implemented** — transparent scoring formula | Vendor Risk module, editable from the dashboard, with a documented 100-point scoring formula (certification, data access, audit recency, geography, security clauses) and an auditor-facing `GET /vendors/score-formula` |
 | (e) Secure acquisition and development | SDLC, code review, vulnerability management | **Partial** — scanner automates surface checks | Technical validation engine (TLS, headers, secrets, ports) + governance checklist for organisational controls |
 | (f) Effectiveness assessment | Internal audits, KPIs, penetration testing | **Partial** — scan-driven | Technical validation engine + checklist |
 | (g) Cyber hygiene and training | Awareness, phishing simulation | **Manual** | Governance checklist (human verification required by design) |
@@ -142,7 +142,7 @@ Incident lifecycle aligned with the legal deadlines:
 >
 > **Submission to CSIRT Italia is a manual step** through `csirt.gov.it`. There is no automated push to the CSIRT portal.
 
-### Art. 18 — Supply chain (Vendor Risk Management)
+### Art. 21(2)(d): Supply chain (Vendor Risk Management)
 
 | Feature | Status |
 |---------|--------|
@@ -151,7 +151,7 @@ Incident lifecycle aligned with the legal deadlines:
 | Contract tracking (SLA, audit rights, security clauses) | Implemented |
 | Geographic location and data access level | Implemented |
 | Certification tracking (ISO 27001, SOC2, CSA STAR) | Implemented |
-| ACN Art. 18 relevance flagging (Italy) | Implemented |
+| Relevant NIS supplier flag for the ACN list (Determinazione ACN 314287/2026, art. 18) | Implemented |
 
 ### Business Impact Analysis (BIA)
 
@@ -175,13 +175,15 @@ The NIS2 Directive requires each EU member state to transpose it into national l
 | Reference | Coverage |
 |-----------|----------|
 | D.Lgs 138/2024 (Italian NIS2 transposition) | Art. 21 cross-reference in the governance checklist |
-| Determina ACN 127434/2026 | Technical baseline references in the compliance matrix |
-| Determina ACN 127437/2026 | Art. 18 vendor inventory with ACN-specific fields |
+| Determinazione ACN 379907/2025 | Baseline security measures (annex 1 for important entities, annex 2 for essential entities) and baseline significant incidents (annexes 3 and 4) |
+| Determinazione ACN 127434/2026 | Deadlines for entities first listed in 2026: baseline measures by 31 July 2027, significant-incident notification from 1 January 2027 |
+| Determinazione ACN 155238/2026 | Model for listing and categorising activities and services (art. 30 D.Lgs 138/2024); not covered by the platform |
+| Determinazione ACN 314287/2026 | Art. 18: list of relevant NIS suppliers. Replaced Determinazione 127437/2026 from 25 October 2026 |
 | ACN BIA template | Internal model in place; alignment to the official ACN model pending publication |
 | Compliance deadlines | Real countdowns: CSIRT referent (Dec 2026), 24h notification (Jan 2027), baseline measures (Jul 2027). Shown with urgency bands on the Compliance screen |
-| ACN-compatible JSON export | `/api/v1/acn-export/art18` and `/api/v1/acn-export/bia`, with export buttons on Suppliers and Business Impact. Schema is preliminary, pending the official ACN modello di categorizzazione |
+| ACN-compatible JSON export | `/api/v1/acn-export/art18` and `/api/v1/acn-export/bia`, with export buttons on Suppliers and Business Impact. Schema is preliminary: the supplier export does not yet carry the tax code, CPV codes and relevance criterion required by art. 18 of Determinazione ACN 314287/2026 |
 
-> **ACN export — preliminary schema.** The official *modello di categorizzazione* announced by ACN (publication expected May/June 2026 per the Tavolo NIS) has not been released yet. The current export is a best-effort structural mapping based on Determina 127437/2026; field names and shape will be re-validated and may change once the official template is published.
+> **ACN export: preliminary schema.** Art. 18 of Determinazione ACN 314287/2026 asks, for each relevant NIS supplier, for the name, the tax code (codice fiscale), the country of the registered office, the CPV codes and the relevance criterion used. The current supplier export carries the name and the platform's own vendor fields, but not the tax code, the CPV codes or the relevance criterion, so it is not yet a complete art. 18 listing and stays marked preliminary. The model for categorising activities and services (Determinazione ACN 155238/2026) is a separate obligation that this export does not cover. Field names and shape may change when the missing fields are added.
 
 ### Other EU member states (extensible)
 
@@ -344,7 +346,7 @@ as a satisfied measure is worse than one that omits it.
 | `/api/v1/api-keys` | 3 | Long-lived `nis2_*` Bearer tokens for CI/CD pipelines (raw value shown once) |
 | `/api/v1/audit-logs` | 1 | Read-only org-scoped audit trail (90-day retention) |
 | `/api/v1/organizations` | 8 | Org settings, members, role management, **self-serve org creation** |
-| `/api/v1/vendors` | 9 | Vendor risk management (Art. 18) |
+| `/api/v1/vendors` | 9 | Vendor risk management (Art. 21(2)(d)) |
 | `/api/v1/bia` | 6 | Business Impact Analysis |
 | `/api/v1/incidents` | 7 | CSIRT submission artefact (table `incident_reports`) |
 | `/api/v1/incident-monitor` | 6 | Art. 23 incident lifecycle — declare/revise/close, live 24h/72h/1-month countdowns |
@@ -425,7 +427,7 @@ Related tools: [CertMate](https://github.com/fabriziosalmi/certmate) | CertMate-
 
 ### Disclaimer — what the platform is *not*
 
-The 30-item Art. 21 governance checklist shipped with the platform is a **community-curated didactic heuristic**, not a verbatim reproduction of the official ACN framework. The Italian National Cybersecurity Agency (Agenzia per la Cybersicurezza Nazionale — ACN) has translated the ten NIS2 risk-management measures into a NIST-derived control set detailed across multiple Determinazioni (e.g. Determina 127434/2026, 127437/2026, and follow-ups). The checklist included here is a **starting point** that maps to the ten Art. 21(2) sub-paragraphs at a high level and references the relevant ACN determinazioni; it does not, and is not intended to, replace a formal ACN-grade audit, a `Modello di Categorizzazione` filing, or any other regulatory deliverable.
+The 30-item Art. 21 governance checklist shipped with the platform is a **community-curated didactic heuristic**, not a verbatim reproduction of the official ACN framework. The Italian National Cybersecurity Agency (Agenzia per la Cybersicurezza Nazionale — ACN) has translated the ten NIS2 risk-management measures into a NIST-derived control set detailed across multiple Determinazioni (e.g. Determinazione 379907/2025 and its annexes, 127434/2026 and 314287/2026). The checklist included here is a **starting point** that maps to the ten Art. 21(2) sub-paragraphs at a high level and references the relevant ACN determinazioni; it does not, and is not intended to, replace a formal ACN-grade audit, a `Modello di Categorizzazione` filing, or any other regulatory deliverable.
 
 The technical validation engine performs **automated checks on publicly-observable surface** (TLS, DNS, HTTP headers, port exposure, etc.) — these correspond to a subset of Art. 21(2)(h) "cryptography" and Art. 21(2)(e) "security in network and information systems acquisition" controls. They do **not** validate organisational controls (risk-management policies, incident-response procedures, supply-chain contracts, HR processes, training records, etc.) which by directive design require human verification.
 

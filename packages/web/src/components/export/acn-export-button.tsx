@@ -11,10 +11,11 @@
 // at, and no screen linked to either.
 //
 // The schema is labelled preliminary in the payload the API returns: the
-// official ACN modello di categorizzazione is expected from the Tavolo NIS, and
-// this shape will need re-validation against it. The button says so, because a
-// customer who submits an export believing it is the official format and finds
-// out otherwise at the portal is a worse outcome than one who was told.
+// supplier export does not yet carry the tax code, CPV codes and relevance
+// criterion that art. 18 of Determinazione ACN 314287/2026 asks for. The button
+// says so, because a customer who submits an export believing it is the
+// official format and finds out otherwise at the portal is a worse outcome
+// than one who was told.
 
 "use client"
 

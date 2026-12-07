@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
 """
-Tests for the vendor risk scoring formula (NIS2 Art. 18).
+Tests for the vendor risk scoring formula (NIS2 Art. 21(2)(d)).
 
 Exercises compute_vendor_score() as a pure function — no database or
 network required. Each test pins one factor at a time so a future

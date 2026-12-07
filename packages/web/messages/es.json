@@ -92,7 +92,7 @@
     "orientationIntro": "La Directiva NIS2 (UE 2022/2555) establece diez medidas de gestión de riesgos en el art. 21(2). Italia las transpuso en el art. 24(2) del D.Lgs 138/2024. Esta plataforma cubre ese ámbito con tres superficies complementarias:",
     "orientationScans": "<b>Escaneos</b> — controles automáticos sobre TLS, DNS, cabeceras HTTP, puertos, certificados y secretos en sus dominios e IPs. Cada hallazgo se asocia al sub-apartado del art. 21(2) (a–j) que debilita. Cubre aproximadamente el 30 % del art. 21 — la parte técnicamente observable.",
     "orientationGovernance": "<b>Checklist de Gobernanza</b> — 30 puntos que cubren las obligaciones humanas / organizativas que el escáner no puede validar (políticas de riesgo, procedimientos de incidente, formación, continuidad del negocio, procesos de RR. HH.). Heurística educativa mapeada al art. 21(2), <b>no</b> una reproducción literal del marco ACN.",
-    "orientationVendors": "<b>Proveedores / Cadena de suministro</b> — obligaciones del art. 18: inventario de proveedores con criticidad, scoring de seguridad, contratos, campos específicos ACN. Se rastrea por separado del art. 21.",
+    "orientationVendors": "<b>Proveedores / Cadena de suministro</b>: obligaciones del art. 21(2)(d) y 21(3): inventario de proveedores con criticidad, scoring de seguridad, contratos y los campos de la lista ACN de proveedores relevantes NIS.",
     "orientationCta": "Abrir la matriz",
     "orientationDismiss": "Entendido",
     "newScan": "Nuevo Escaneo",
@@ -531,7 +531,7 @@
     "impact_integrity": "Integridad",
     "impact_authenticity": "Autenticidad",
     "impactLevel": "Nivel de impacto (1-5)",
-    "supplyChain": "Impacto en la cadena de suministro (art. 18)",
+    "supplyChain": "Impacto en la cadena de suministro (art. 21(2)(d))",
     "markSubmitted": "Marcar como enviado",
     "csirtReferencePrompt": "Referencia CSIRT (opcional) — el identificador devuelto por el portal. Déjalo vacío para registrar el envío sin referencia.",
     "submissionRecorded": "Envío registrado. El monitor dejará de alertar sobre esta obligación.",
@@ -557,7 +557,8 @@
       "copyFailed": "No se pudo copiar al portapapeles",
       "openCsirt": "Abrir csirt.gov.it",
       "manualSubmission": "El envío es manual: CSIRT Italia no ofrece API. Una vez enviado, registra el envío en el incidente para detener las alertas de plazo."
-    }
+    },
+    "supplyChainBadge": "Cadena de suministro"
   },
   "governance": {
     "title": "Gobernanza",
@@ -1089,7 +1090,7 @@
       "ariaLabel": "Características de la plataforma",
       "checks": "comprobaciones automáticas",
       "languages": "idiomas UE",
-      "coverageValue": "Art. 18 / 21 / 23",
+      "coverageValue": "Art. 20 / 21 / 23",
       "coverage": "cobertura NIS2",
       "deps": "dependencias SaaS"
     },
@@ -1113,7 +1114,7 @@
       },
       "supply": {
         "title": "Riesgo de Cadena de Suministro",
-        "body": "Inventario de proveedores con criticidad en 4 niveles, scoring de seguridad, seguimiento de contratos (SLA, derechos de auditoría, cláusulas de seguridad) y campos específicos del Art. 18 / ACN."
+        "body": "Inventario de proveedores con criticidad en 4 niveles, scoring de seguridad, seguimiento de contratos (SLA, derechos de auditoría, cláusulas de seguridad) y los campos de la lista ACN de proveedores relevantes NIS (Determinazione 314287/2026, art. 18)."
       },
       "bia": {
         "title": "Análisis de Impacto (BIA)",
@@ -1211,9 +1212,9 @@
   },
   "vendors": {
     "title": "Proveedores",
-    "subtitle": "Riesgo de cadena de suministro Art. 18 — tu exposición a terceros",
+    "subtitle": "Riesgo de cadena de suministro (art. 21(2)(d)): tu exposición a terceros",
     "total": "Proveedores",
-    "art18": "Relevantes Art. 18",
+    "art18": "Proveedores relevantes NIS (ACN)",
     "withoutAudit": "Sin auditoría",
     "avgScore": "Puntuación media",
     "colName": "Proveedor",
@@ -1229,11 +1230,11 @@
     "crit3": "Medio",
     "crit4": "Bajo",
     "noVendors": "Sin proveedores",
-    "noVendorsDesc": "Aún no hay proveedores externos registrados. Mapea tu cadena ICT para seguir la exposición Art. 18.",
+    "noVendorsDesc": "Aún no hay proveedores externos registrados. Mapea tu cadena ICT para seguir tu exposición a proveedores.",
     "none": "Ninguno",
     "addVendor": "Añadir proveedor",
     "editVendor": "Editar proveedor",
-    "formDescription": "Los campos alimentan la fórmula de puntuación del art. 18. Solo el nombre es obligatorio.",
+    "formDescription": "Los campos alimentan la fórmula de puntuación de proveedores. Solo el nombre es obligatorio.",
     "typeIctService": "Servicio TIC",
     "typeCloud": "Nube",
     "typeSoftware": "Software",
@@ -1251,14 +1252,15 @@
     "nextAudit": "Próxima auditoría",
     "servicesProvided": "Servicios prestados",
     "riskNotes": "Notas de riesgo",
-    "acnRelevant": "Relevante para el art. 18 ACN",
+    "acnRelevant": "Proveedor relevante NIS (ACN, art. 18)",
     "scoreHint": "0-100. Déjalo vacío para que lo calcule la fórmula.",
     "vendorCreated": "Proveedor añadido",
     "vendorUpdated": "Proveedor actualizado",
     "vendorDeleted": "Proveedor eliminado",
     "vendorCreateFailed": "No se pudo añadir el proveedor",
     "vendorUpdateFailed": "No se pudo actualizar el proveedor",
-    "vendorDeleteFailed": "No se pudo eliminar el proveedor"
+    "vendorDeleteFailed": "No se pudo eliminar el proveedor",
+    "art18Badge": "ACN art. 18"
   },
   "bia": {
     "title": "Impacto de negocio",
@@ -1313,10 +1315,10 @@
     "processDeleteFailed": "No se pudo eliminar el proceso"
   },
   "acnExport": {
-    "art18": "Exportación ACN Art. 18",
+    "art18": "Exportación ACN de proveedores relevantes",
     "bia": "Exportación ACN BIA",
     "done": "Exportación descargada",
     "failed": "La exportación ha fallado",
-    "preliminaryNotice": "Esquema preliminar — pendiente de revalidación con el modelo de categorización oficial de la ACN cuando se publique."
+    "preliminaryNotice": "Esquema preliminar: el código fiscal, los códigos CPV y el criterio de relevancia que exige el art. 18 de la Determinazione ACN 314287/2026 aún no se exportan."
   }
 }

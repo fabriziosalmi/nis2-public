@@ -26,7 +26,7 @@ findings). This script layers on top of it the three story beats the
   3. NOTIFICATION channels (Slack + email) on the hero orgs — so the
      "alert dispatched" beat is backed by real configured channels.
 
-Plus VENDORS (Art. 18) and BIA processes on the hero orgs to make the
+Plus VENDORS (Art. 21(2)(d)) and BIA processes on the hero orgs to make the
 exported PDF report look full.
 
 LEGAL NOTE — every identifier here is fictitious, consistent with

@@ -188,7 +188,7 @@ Every state-changing action under organizations / api-keys / auth (and increasin
 |---|---|---|---|
 | GET | `/api/v1/audit-logs` | List audit entries for the organization (admin or auditor). Filterable by `action`, `resource_type`, `user_id`. Paginated. Hydrates actor (user) email + name in one batch query | Yes |
 
-## Vendors (Art. 18 Supply Chain)
+## Vendors (Art. 21(2)(d) Supply Chain)
 
 | Method | Path | Description | Auth |
 |---|---|---|---|
@@ -217,7 +217,7 @@ Every state-changing action under organizations / api-keys / auth (and increasin
 
 | Method | Path | Description | Auth |
 |---|---|---|---|
-| GET | `/api/v1/acn-export/art18` | Export Art. 18 vendor inventory in ACN-compatible JSON | Yes |
+| GET | `/api/v1/acn-export/art18` | Export the relevant NIS suppliers (ACN Determinazione 314287/2026, art. 18) as preliminary JSON | Yes |
 | GET | `/api/v1/acn-export/bia` | Export BIA data in ACN-compatible JSON | Yes |
 
 ## Compliance Deadlines

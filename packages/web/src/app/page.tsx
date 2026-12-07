@@ -96,7 +96,7 @@ const FEATURES = [
   { key: "governance", icon: ShieldCheck, href: "https://github.com/fabriziosalmi/nis2-public#nis2-directive-coverage", label: "Art. 21" },
   { key: "validation", icon: Radar, href: "https://github.com/fabriziosalmi/nis2-public#technical-validation-engine-30-checks", label: "Scanner" },
   { key: "incident", icon: AlertCircle, href: "https://github.com/fabriziosalmi/nis2-public#art-23--incident-reporting-csirt", label: "Art. 23" },
-  { key: "supply", icon: Building2, href: "https://github.com/fabriziosalmi/nis2-public#art-18--supply-chain-vendor-risk-management", label: "Art. 18" },
+  { key: "supply", icon: Building2, href: "https://github.com/fabriziosalmi/nis2-public#art-212d-supply-chain-vendor-risk-management", label: "Art. 21(2)(d)" },
   { key: "bia", icon: Activity, href: "https://github.com/fabriziosalmi/nis2-public#business-impact-analysis-bia", label: "BIA" },
   { key: "ai", icon: Bot, href: "https://github.com/fabriziosalmi/nis2-public#tech-stack", label: "MCP" },
 ] as const

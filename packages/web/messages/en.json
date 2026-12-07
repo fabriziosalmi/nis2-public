@@ -92,7 +92,7 @@
     "orientationIntro": "The NIS2 Directive (EU 2022/2555) sets ten risk-management measures at Art. 21(2). Italy transposed them at Art. 24(2) D.Lgs 138/2024. This platform helps you cover that ground with three complementary surfaces:",
     "orientationScans": "<b>Scans</b> — automated checks on TLS, DNS, HTTP headers, ports, certificates and secrets across your domains and IPs. Each finding is mapped to an Art. 21(2) sub-paragraph (a–j) it weakens. Covers ~30 % of Art. 21 — the technically-observable part.",
     "orientationGovernance": "<b>Governance checklist</b> — 30 items covering the human / organisational obligations the scanner cannot validate (risk policies, incident procedures, training, business continuity, HR processes). Educational heuristic mapped to Art. 21(2), <b>not</b> a verbatim ACN framework.",
-    "orientationVendors": "<b>Vendors / Supply chain</b> — Art. 18 obligations: vendor inventory with criticality, security scoring, contracts, ACN-specific fields. Tracked separately from Art. 21.",
+    "orientationVendors": "<b>Vendors / Supply chain</b>: Art. 21(2)(d) and 21(3) obligations: vendor inventory with criticality, security scoring, contracts, and the fields for the ACN list of relevant NIS suppliers.",
     "orientationCta": "Open the matrix",
     "orientationDismiss": "Got it",
     "newScan": "New Scan",
@@ -531,7 +531,7 @@
     "impact_integrity": "Integrity",
     "impact_authenticity": "Authenticity",
     "impactLevel": "Impact level (1-5)",
-    "supplyChain": "Supply-chain impact (Art. 18)",
+    "supplyChain": "Supply-chain impact (Art. 21(2)(d))",
     "markSubmitted": "Mark as submitted",
     "csirtReferencePrompt": "CSIRT reference (optional) — the identifier the portal returned. Leave empty to record the submission without one.",
     "submissionRecorded": "Submission recorded. The deadline monitor will stop alerting on this obligation.",
@@ -557,7 +557,8 @@
       "copyFailed": "Could not copy to clipboard",
       "openCsirt": "Open csirt.gov.it",
       "manualSubmission": "Submission is manual: CSIRT Italia offers no API. Once you have filed it, record the submission on the incident so the deadline alerts stop."
-    }
+    },
+    "supplyChainBadge": "Supply chain"
   },
   "governance": {
     "title": "Governance",
@@ -1089,7 +1090,7 @@
       "ariaLabel": "Platform highlights",
       "checks": "automated checks",
       "languages": "EU languages",
-      "coverageValue": "Art. 18 / 21 / 23",
+      "coverageValue": "Art. 20 / 21 / 23",
       "coverage": "NIS2 coverage",
       "deps": "SaaS dependencies"
     },
@@ -1113,7 +1114,7 @@
       },
       "supply": {
         "title": "Supply Chain Risk",
-        "body": "Vendor inventory with 4-level criticality, security scoring, contract tracking (SLA, audit rights, security clauses), and ACN Art. 18 fields for Italian transposition."
+        "body": "Vendor inventory with 4-level criticality, security scoring, contract tracking (SLA, audit rights, security clauses), and the fields for the ACN list of relevant NIS suppliers (Determinazione 314287/2026, art. 18)."
       },
       "bia": {
         "title": "Business Impact Analysis",
@@ -1211,9 +1212,9 @@
   },
   "vendors": {
     "title": "Suppliers",
-    "subtitle": "Art. 18 supply-chain risk — your third-party exposure",
+    "subtitle": "Art. 21(2)(d) supply-chain risk: your third-party exposure",
     "total": "Suppliers",
-    "art18": "Art. 18 relevant",
+    "art18": "Relevant NIS suppliers (ACN)",
     "withoutAudit": "Without audit",
     "avgScore": "Avg. security score",
     "colName": "Supplier",
@@ -1229,11 +1230,11 @@
     "crit3": "Medium",
     "crit4": "Low",
     "noVendors": "No suppliers",
-    "noVendorsDesc": "No third-party suppliers registered yet. Map your ICT supply chain to track Art. 18 exposure.",
+    "noVendorsDesc": "No third-party suppliers registered yet. Map your ICT supply chain to track your supplier exposure.",
     "none": "None",
     "addVendor": "Add supplier",
     "editVendor": "Edit supplier",
-    "formDescription": "Fields feed the Art. 18 scoring formula. Only the name is required.",
+    "formDescription": "Fields feed the vendor scoring formula. Only the name is required.",
     "typeIctService": "ICT service",
     "typeCloud": "Cloud",
     "typeSoftware": "Software",
@@ -1251,14 +1252,15 @@
     "nextAudit": "Next audit",
     "servicesProvided": "Services provided",
     "riskNotes": "Risk notes",
-    "acnRelevant": "Relevant for ACN Art. 18",
+    "acnRelevant": "Relevant NIS supplier (ACN, art. 18)",
     "scoreHint": "0-100. Leave empty to let the scoring formula compute it.",
     "vendorCreated": "Supplier added",
     "vendorUpdated": "Supplier updated",
     "vendorDeleted": "Supplier removed",
     "vendorCreateFailed": "Could not add the supplier",
     "vendorUpdateFailed": "Could not update the supplier",
-    "vendorDeleteFailed": "Could not remove the supplier"
+    "vendorDeleteFailed": "Could not remove the supplier",
+    "art18Badge": "ACN art. 18"
   },
   "bia": {
     "title": "Business Impact",
@@ -1313,10 +1315,10 @@
     "processDeleteFailed": "Could not remove the process"
   },
   "acnExport": {
-    "art18": "ACN Art. 18 export",
+    "art18": "ACN relevant suppliers export",
     "bia": "ACN BIA export",
     "done": "Export downloaded",
     "failed": "Export failed",
-    "preliminaryNotice": "Preliminary schema — to be re-validated against the official ACN modello di categorizzazione once published."
+    "preliminaryNotice": "Preliminary schema: the tax code, CPV codes and relevance criterion required by art. 18 of Determinazione ACN 314287/2026 are not exported yet."
   }
 }

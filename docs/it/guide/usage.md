@@ -126,7 +126,7 @@ I report esportano i dati della scansione in formato adatto a presentazioni al C
 1. Vai a **Report** e clicca su **Genera Report**.
 2. Seleziona una scansione completata.
 3. Scegli un formato:
-   - **PDF**: il dossier NIS2 completo, non solo la matrice di scansione. Dalla v2.6.0 include le sezioni governance (Art. 21), incidenti (Art. 23), filiera (Art. 18) e BIA, un donut del punteggio, una heatmap di copertura Art. 21 a-j e la distribuzione per severità. Prodotto in PDF/A-2b, taggato e accessibile, con font incorporato e localizzato in tutte le lingue supportate
+   - **PDF**: il dossier NIS2 completo, non solo la matrice di scansione. Dalla v2.6.0 include le sezioni governance (Art. 21), incidenti (Art. 23), filiera (Art. 21(2)(d)) e BIA, un donut del punteggio, una heatmap di copertura Art. 21 a-j e la distribuzione per severità. Prodotto in PDF/A-2b, taggato e accessibile, con font incorporato e localizzato in tutte le lingue supportate
    - **JSON**: leggibile da macchina, include dettaglio completo dei finding
    - **CSV**: esportazione tabellare dei finding per analisi su foglio di calcolo
    - **HTML**: pagina autonoma per archiviazione
@@ -217,7 +217,7 @@ Gli alert vengono inviati tramite canali di notifica configurati (email, webhook
 
 ---
 
-## Vendor Risk Management (Art. 18)
+## Vendor Risk Management (Art. 21(2)(d))
 
 Monitora i fornitori terzi e valuta la loro postura di sicurezza.
 
@@ -232,7 +232,7 @@ I campi opzionali influenzano il punteggio:
 - Certificazioni ISO 27001, SOC 2, CSA STAR
 - Recenza dell'audit
 - Clausole di sicurezza e SLA nel contratto
-- Flag di rilevanza Art. 18 ACN (Italia)
+- Flag di fornitore rilevante NIS per l'elenco ACN (Determinazione ACN 314287/2026, art. 18)
 
 ### Punteggio fornitore
 
@@ -248,7 +248,7 @@ Dalla v2.6.0 le funzioni che erano solo API hanno un'interfaccia completa. Nella
 |---|---|---|
 | Incidenti | `/dashboard/incidents` | Il monitor delle scadenze Art. 23, con conto alla rovescia per gli obblighi a 24 ore, 72 ore e 1 mese |
 | Governance | `/dashboard/governance` | La checklist Art. 21 da 30 voci, il punteggio pesato e un pulsante che esegue il ponte scanner-conformità in tempo reale |
-| Fornitori | `/dashboard/vendors` | Rischio di filiera Art. 18: criticità, accesso ai dati, punteggio di sicurezza |
+| Fornitori | `/dashboard/vendors` | Rischio di filiera (Art. 21(2)(d)): criticità, accesso ai dati, punteggio di sicurezza |
 | Impatto sul business | `/dashboard/bia` | La tabella di continuità: RTO, RPO, MTPD, BCP e DRP per processo |
 
 Tutte le pagine sono localizzate in tutte e cinque le lingue supportate.

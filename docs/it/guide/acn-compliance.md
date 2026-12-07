@@ -7,30 +7,32 @@ Questa pagina documenta il modulo di recepimento nazionale italiano. La Direttiv
 | Riferimento | Descrizione | Stato piattaforma |
 |-----------|-------------|----------------|
 | **D.Lgs 138/2024** | Recepimento italiano NIS2 | Supportato |
-| **Determina ACN 127434/2026** | Misure di sicurezza tecniche di base (scadenza: luglio 2027) | Supportato |
-| **Determina ACN 127437/2026** | Inventario fornitori rilevanti (Art. 18) | Implementato (schema preliminare — in attesa del *modello di categorizzazione* ufficiale ACN, previsto per maggio/giugno 2026) |
+| **Determinazione ACN 379907/2025** | Misure di sicurezza di base (allegati 1 e 2) e incidenti significativi di base (allegati 3 e 4) | Supportato |
+| **Determinazione ACN 127434/2026** | Termini per i soggetti inseriti nell'elenco nel 2026 | Supportato |
+| **Determinazione ACN 155238/2026** | Modello per l'elencazione e la categorizzazione delle attività e dei servizi (art. 30 D.Lgs 138/2024) | Non coperto |
+| **Determinazione ACN 314287/2026** | Art. 18: elencazione dei fornitori rilevanti NIS (ha sostituito la Determinazione 127437/2026 dal 25 ottobre 2026) | Implementato, schema di export preliminare |
 | **Template BIA ACN** | Business Impact Analysis standardizzata | Modello interno presente; l'allineamento al modello ufficiale ACN avverrà dopo la sua pubblicazione |
 
-## Mappatura Art. 21 (D.Lgs 138/2024)
+## Mappatura Art. 21 (NIS2; art. 24 D.Lgs 138/2024)
 
 La checklist di governance fa riferimento esplicitamente a tutti e 10 i sotto-paragrafi (a)-(j) dell'Art. 21 tramite un enum `subparagraph`. Ogni elemento porta il suo tag e l'API espone `/governance/by-subparagraph` per reportistica raggruppata. Diversi sotto-paragrafi sono fondamentalmente non automatizzabili (es. responsabilità del CdA, formazione, sicurezza HR) e vengono tracciati come *verifica manuale richiesta* nella checklist.
 
 | Sotto-paragrafo Art. 21 | Ambito | Elementi |
 |--------------------|-------|-------|
-| (a) Policy di analisi dei rischi | Metodologia di risk assessment, aggiornamenti periodici | 3 |
-| (b) Gestione incidenti | Rilevamento, risposta, notifica CSIRT, lesson learned | 3 |
-| (c) Continuità aziendale | BCP, DRP, backup, test periodici | 3 |
-| (d) Sicurezza della supply chain | Valutazione fornitori, contratti, monitoraggio fornitori | 3 |
+| (a) Policy di analisi dei rischi | Metodologia di risk assessment, aggiornamenti periodici | 2 |
+| (b) Gestione incidenti | Rilevamento, risposta, notifica CSIRT, lesson learned | 1 |
+| (c) Continuità aziendale | BCP, DRP, backup, test periodici | 4 |
+| (d) Sicurezza della supply chain | Valutazione fornitori, contratti, monitoraggio fornitori | 2 |
 | (e) Acquisizione e sviluppo sicuri | SDLC sicuro, code review, vulnerability management | 3 |
 | (f) Valutazione di efficacia | Audit interni, KPI di sicurezza, penetration testing | 3 |
-| (g) Igiene informatica e formazione | Awareness, simulazioni phishing, competenze team | 3 |
+| (g) Igiene informatica e formazione | Awareness, simulazioni phishing, competenze team | 1 |
 | (h) Crittografia | Policy crypto, gestione chiavi, algoritmi | 3 |
 | (i) Sicurezza delle risorse umane | Onboarding/offboarding, screening, accessi privilegiati | 3 |
-| (j) Autenticazione e controllo accessi | MFA, RBAC, PAM, SSO, log degli accessi | 3 |
+| (j) Autenticazione e controllo accessi | MFA, RBAC, PAM, SSO, log degli accessi | 2 |
 
-## Determina 127434/2026 -- Misure di sicurezza di base
+## Determinazione 379907/2025 -- Misure di sicurezza di base
 
-La Determina 127434 definisce le misure di sicurezza di base che i soggetti NIS2 devono implementare **entro luglio 2027**.
+La Determinazione ACN 379907/2025 stabilisce le misure di sicurezza di base nell'allegato 1 (soggetti importanti) e nell'allegato 2 (soggetti essenziali). Per i soggetti inseriti nell'elenco nel 2026, la Determinazione ACN 127434/2026 fissa il termine per adottarle al **31 luglio 2027**.
 
 La piattaforma offre una verifica automatizzata e continua delle seguenti misure tecniche:
 
@@ -55,9 +57,9 @@ La piattaforma offre una verifica automatizzata e continua delle seguenti misure
 
 La piattaforma espone `GET /api/v1/deadlines` con timer in tempo reale e flag di urgenza per ciascuna di queste date.
 
-## Determina 127437/2026 -- Fornitori rilevanti (Art. 18)
+## Determinazione 314287/2026, art. 18 -- Fornitori rilevanti NIS
 
-La Determina 127437 richiede l'inventario dei fornitori rilevanti per la sicurezza della supply chain.
+L'art. 18 della Determinazione ACN 314287/2026, che dal 25 ottobre 2026 ha sostituito la Determinazione 127437/2026, chiede ai soggetti NIS di elencare i fornitori rilevanti NIS durante l'aggiornamento annuale delle informazioni.
 
 ### Stato: Implementato (schema di esportazione preliminare)
 
@@ -68,12 +70,12 @@ Il modulo Vendor Risk Management è attivo con le seguenti funzionalità:
 - Tracciamento contratti (SLA, diritti di audit, clausole di sicurezza)
 - Posizione geografica e livello di accesso ai dati
 - Tracciamento certificazioni (ISO 27001, SOC2, CSA STAR)
-- Flag rilevanza Art. 18 ACN
+- Flag di fornitore rilevante NIS per l'elenco ACN (Determinazione ACN 314287/2026, art. 18)
 - Esportazione JSON compatibile ACN: `GET /api/v1/acn-export/art18`
 
-> **Stato dello schema: preliminare.** La risposta esportata presenta il tag `"schema_version": "1.0-preliminary"`. La pubblicazione ufficiale del *modello di categorizzazione* ACN da parte del Tavolo NIS è prevista per maggio/giugno 2026. L'esportazione attuale è una mappatura strutturale best-effort basata sulla Determina 127437/2026 e verrà ri-convalidata una volta rilasciato il template ufficiale.
+> **Stato dello schema: preliminare.** La risposta esportata presenta il tag `"schema_version": "1.0-preliminary"`. L'art. 18 della Determinazione ACN 314287/2026 chiede, per ogni fornitore rilevante NIS, la denominazione, il codice fiscale, il Paese della sede legale, i codici CPV e il criterio di rilevanza utilizzato. L'export attuale riporta la denominazione e i campi propri della piattaforma, ma non il codice fiscale, i codici CPV né il criterio di rilevanza: non è ancora un'elencazione completa ai sensi dell'art. 18 e resta marcato come preliminare. Il modello di categorizzazione delle attività e dei servizi (Determinazione ACN 155238/2026) è un obbligo distinto, non coperto da questo export.
 
-La checklist di governance include anche 3 elementi per la policy supply chain Art. 21(d).
+La checklist di governance include anche 2 elementi per la policy supply chain Art. 21(2)(d) (G-13, G-14).
 
 ## Business Impact Analysis (BIA)
 
