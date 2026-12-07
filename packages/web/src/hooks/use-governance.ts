@@ -48,6 +48,14 @@ export function useSeedGovernance() {
   })
 }
 
+export function useSyncGovernanceTemplate() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.syncGovernanceTemplate(),
+    onSuccess: () => invalidateGovernance(qc),
+  })
+}
+
 export function useUpdateGovernanceItem() {
   const qc = useQueryClient()
   return useMutation({

@@ -553,6 +553,12 @@ class ApiClient {
     return this.request<any>('/api/v1/governance/seed', { method: 'POST' })
   }
 
+  /** Add the template items this organization lacks and refresh the template
+   * text of the ones it has; status, owner and evidence are left alone. */
+  async syncGovernanceTemplate() {
+    return this.request<{ created: string[]; updated: string[] }>('/api/v1/governance/sync-template', { method: 'POST' })
+  }
+
   async syncRisk() {
     return this.request<any>('/api/v1/governance/sync-risk', { method: 'POST' })
   }

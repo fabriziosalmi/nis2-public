@@ -238,7 +238,7 @@ export default function CompliancePage() {
 
       {/*
         v2.5.0 legal-review disclaimer. The reviewer rightly observed
-        that the 30-item governance checklist + the 10-row Art. 21(2)
+        that the 34-item governance checklist + the 10-row Art. 21(2)
         matrix sit somewhere between "didactic heuristic" and
         "compliance verdict", and that the platform UI did not say
         which. Now it does — explicitly, in a yellow alert that the

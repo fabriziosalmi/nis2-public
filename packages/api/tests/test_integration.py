@@ -548,3 +548,62 @@ class TestVendorArt18Fields:
             "codice_fiscale", "paese_sede_legale", "codici_cpv", "criterio_rilevanza",
         ]
         assert body["summary"]["incomplete_for_art18"] == 1
+
+
+class TestGovernanceTemplateSync:
+    """An organization seeded before G-31 to G-34 existed receives them from
+    /governance/sync-template, keeps its own status, owner and evidence, and a
+    second sync changes nothing."""
+
+    def test_old_checklist_is_brought_up_to_the_template(self, fresh_client):
+        client = fresh_client
+        _register_org(client, "govsync")
+        r = client.post("/api/v1/governance/seed", headers=_csrf_headers(client))
+        assert r.status_code == 200, r.text
+        items = {i["item_id"]: i for i in client.get("/api/v1/governance").json()["items"]}
+        assert len(items) == 34
+
+        # Turn this into a checklist seeded from the old 30-item template:
+        # drop the four new items and put back the old G-24 text.
+        async def _age():
+            from app.routers.governance import GovernanceItem
+            async with async_session_factory() as session:
+                await session.execute(text("SELECT set_config('app.current_org_id', :o, false)"), {"o": items["G-01"]["organization_id"]})
+                for gid in ("G-31", "G-32", "G-33", "G-34"):
+                    await session.execute(
+                        text("DELETE FROM governance_items WHERE id = :i"), {"i": items[gid]["id"]}
+                    )
+                g24 = await session.get(GovernanceItem, uuid.UUID(items["G-24"]["id"]))
+                g24.description = "Keys managed securely and separated from data."
+                await session.commit()
+        _async_run(_age())
+
+        r = client.patch(
+            f"/api/v1/governance/{items['G-24']['id']}",
+            json={"status": "done", "assigned_to_name": "CISO", "evidence_notes": "Policy v3"},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 200, r.text
+
+        listed = client.get("/api/v1/governance").json()
+        assert listed["total"] == 30
+        assert listed["stats"]["template_new"] == 4
+        assert listed["stats"]["template_changed"] >= 1
+
+        r = client.post("/api/v1/governance/sync-template", headers=_csrf_headers(client))
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert sorted(body["created"]) == ["G-31", "G-32", "G-33", "G-34"]
+        assert "G-24" in body["updated"]
+
+        after = {i["item_id"]: i for i in client.get("/api/v1/governance").json()["items"]}
+        assert len(after) == 34
+        g24 = after["G-24"]
+        assert "cryptography policy (G-33)" in g24["description"]
+        assert (g24["status"], g24["assigned_to_name"], g24["evidence_notes"]) == ("done", "CISO", "Policy v3")
+        assert after["G-31"]["status"] == "not_started"
+
+        r = client.post("/api/v1/governance/sync-template", headers=_csrf_headers(client))
+        assert r.json() == {"created": [], "updated": []}
+        stats = client.get("/api/v1/governance").json()["stats"]
+        assert (stats["template_new"], stats["template_changed"]) == (0, 0)

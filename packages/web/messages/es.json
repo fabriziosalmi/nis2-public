@@ -91,7 +91,7 @@
     "orientationTitle": "Qué hace la plataforma — en 30 segundos",
     "orientationIntro": "La Directiva NIS2 (UE 2022/2555) establece diez medidas de gestión de riesgos en el art. 21(2). Italia las transpuso en el art. 24(2) del D.Lgs 138/2024. Esta plataforma cubre ese ámbito con tres superficies complementarias:",
     "orientationScans": "<b>Escaneos</b> — controles automáticos sobre TLS, DNS, cabeceras HTTP, puertos, certificados y secretos en sus dominios e IPs. Cada hallazgo se asocia al sub-apartado del art. 21(2) (a–j) que debilita. Cubre aproximadamente el 30 % del art. 21 — la parte técnicamente observable.",
-    "orientationGovernance": "<b>Checklist de Gobernanza</b> — 30 puntos que cubren las obligaciones humanas / organizativas que el escáner no puede validar (políticas de riesgo, procedimientos de incidente, formación, continuidad del negocio, procesos de RR. HH.). Heurística educativa mapeada al art. 21(2), <b>no</b> una reproducción literal del marco ACN.",
+    "orientationGovernance": "<b>Checklist de Gobernanza</b> — 34 puntos que cubren las obligaciones humanas / organizativas que el escáner no puede validar (políticas de riesgo, procedimientos de incidente, formación, continuidad del negocio, procesos de RR. HH.). Heurística educativa mapeada al art. 21(2), <b>no</b> una reproducción literal del marco ACN.",
     "orientationVendors": "<b>Proveedores / Cadena de suministro</b>: obligaciones del art. 21(2)(d) y 21(3): inventario de proveedores con criticidad, scoring de seguridad, contratos y los campos de la lista ACN de proveedores relevantes NIS.",
     "orientationCta": "Abrir la matriz",
     "orientationDismiss": "Entendido",
@@ -576,7 +576,7 @@
     "syncRiskDone": "{count} elementos de gobernanza actualizados desde los hallazgos del escáner",
     "syncRiskNone": "Sin hallazgos abiertos — checklist sin cambios",
     "initChecklist": "Inicializar checklist",
-    "initChecklistDesc": "Crea la checklist de gobernanza NIS2 (30 elementos) para esta organización.",
+    "initChecklistDesc": "Crea la checklist de gobernanza NIS2 (34 elementos) para esta organización.",
     "noItems": "Checklist no inicializada",
     "fromScan": "Del escaneo",
     "itemCol": "Elemento",
@@ -585,7 +585,148 @@
     "done": "Completado",
     "prCritical": "Crítico",
     "prHigh": "Alto",
-    "prMedium": "Medio"
+    "prMedium": "Medio",
+    "items": {
+      "G-01": {
+        "title": "Análisis de alcance",
+        "description": "Determinar si la entidad es esencial o importante según el D.Lgs 138/2024."
+      },
+      "G-02": {
+        "title": "Registro en el portal de la ACN",
+        "description": "Registrarse en el portal de la Agencia Nacional de Ciberseguridad."
+      },
+      "G-03": {
+        "title": "Responsabilidad de los órganos de dirección",
+        "description": "Los órganos de dirección aprueban cómo se aplican las medidas de gestión de riesgos, supervisan su aplicación y responden de los incumplimientos. Registrar cada aprobación con su fecha."
+      },
+      "G-04": {
+        "title": "Formación de los órganos de dirección",
+        "description": "Los miembros de los órganos de dirección siguen formación en ciberseguridad y promueven una formación periódica del personal."
+      },
+      "G-05": {
+        "title": "MFA en el acceso remoto",
+        "description": "MFA activa en todas las cuentas VPN, cloud y privilegiadas."
+      },
+      "G-06": {
+        "title": "Copias de seguridad inmutables o sin conexión",
+        "description": "Copia de los datos críticos desconectada o inmutable (anti-ransomware)."
+      },
+      "G-07": {
+        "title": "Procedimiento de notificación de incidentes",
+        "description": "Procedimiento escrito: quién notifica al CSIRT en 24 horas."
+      },
+      "G-08": {
+        "title": "Inventario de activos",
+        "description": "Lista actualizada de todos los activos de hardware, software y datos."
+      },
+      "G-09": {
+        "title": "Gestión de vulnerabilidades",
+        "description": "Parches críticos instalados en 48-72 horas desde su publicación."
+      },
+      "G-10": {
+        "title": "Presupuesto de ciberseguridad",
+        "description": "Presupuesto específico y suficiente para el cumplimiento de NIS2."
+      },
+      "G-11": {
+        "title": "Evaluación de riesgos",
+        "description": "Análisis formal del riesgo cibernético de todos los activos críticos."
+      },
+      "G-12": {
+        "title": "Política de seguridad de la información",
+        "description": "Documento principal aprobado que fija las normas de seguridad de la empresa."
+      },
+      "G-13": {
+        "title": "Mapa de proveedores",
+        "description": "Lista de proveedores críticos (MSP, software, cloud)."
+      },
+      "G-14": {
+        "title": "Seguridad de la cadena de suministro",
+        "description": "Requisitos de seguridad y cláusulas de notificación en los contratos con proveedores."
+      },
+      "G-15": {
+        "title": "Plan de respuesta a incidentes",
+        "description": "Plan técnico para contener y erradicar los ataques."
+      },
+      "G-16": {
+        "title": "Plan de continuidad de negocio",
+        "description": "Procedimientos para mantener la actividad si la informática no está disponible."
+      },
+      "G-17": {
+        "title": "Plan de recuperación ante desastres",
+        "description": "Restauración de los sistemas informáticos tras un desastre, definida y probada."
+      },
+      "G-18": {
+        "title": "Concienciación del personal",
+        "description": "Formación continua contra el phishing para todo el personal."
+      },
+      "G-19": {
+        "title": "Pruebas de copias de seguridad",
+        "description": "Prueba de restauración de datos al menos cada 6 meses."
+      },
+      "G-20": {
+        "title": "Control de acceso (mínimo privilegio)",
+        "description": "El personal tiene solo los permisos estrictamente necesarios."
+      },
+      "G-31": {
+        "title": "Inventario criptográfico",
+        "description": "Inventario de los algoritmos, tamaños de clave y curvas en uso: endpoints TLS, VPN, firmas, archivos y dispositivos. El análisis TLS cubre solo los endpoints públicos; el resto se registra a mano."
+      },
+      "G-32": {
+        "title": "Datos de confidencialidad a largo plazo",
+        "description": "Se identifican los datos que deben seguir siendo confidenciales 10 años o más. La hoja de ruta PQC de la UE los considera de alto riesgo cuántico, a proteger frente a ataques cuánticos antes de finales de 2030."
+      },
+      "G-21": {
+        "title": "Segmentación de red",
+        "description": "Red de producción/OT separada de la red de oficina e invitados."
+      },
+      "G-22": {
+        "title": "Altas y bajas de personal",
+        "description": "Revocación automática de accesos cuando un empleado se va."
+      },
+      "G-23": {
+        "title": "Cifrado de datos en reposo",
+        "description": "Datos sensibles cifrados cuando se almacenan."
+      },
+      "G-24": {
+        "title": "Gestión de claves criptográficas",
+        "description": "Claves gestionadas de forma segura y separadas de los datos: generación, almacenamiento, rotación, revocación y destrucción siguen la política criptográfica (G-33)."
+      },
+      "G-25": {
+        "title": "Registro y monitorización",
+        "description": "Registros del sistema recogidos de forma centralizada y analizados."
+      },
+      "G-26": {
+        "title": "Seguridad en las adquisiciones",
+        "description": "Requisitos de seguridad evaluados antes de comprar o desarrollar software."
+      },
+      "G-27": {
+        "title": "Comunicaciones de emergencia seguras",
+        "description": "Sistemas seguros para comunicaciones de emergencia si el correo no funciona."
+      },
+      "G-28": {
+        "title": "Auditorías internas",
+        "description": "Controles periódicos planificados del cumplimiento de los procedimientos."
+      },
+      "G-29": {
+        "title": "Análisis de vulnerabilidades / pentest",
+        "description": "Análisis técnico de vulnerabilidades al menos una vez al año."
+      },
+      "G-30": {
+        "title": "Cifrado de extremo a extremo",
+        "description": "Medidas avanzadas para proteger las comunicaciones confidenciales."
+      },
+      "G-33": {
+        "title": "Política de agilidad criptográfica",
+        "description": "La política criptográfica indica los algoritmos y tamaños de clave aprobados y cómo se sustituye cada uno, para poder cambiar un componente sin rediseñar el sistema. Cuando el endpoint lo admite, el intercambio de claves usa un grupo híbrido como X25519MLKEM768."
+      },
+      "G-34": {
+        "title": "Cláusulas poscuánticas con proveedores",
+        "description": "Los contratos con los proveedores relevantes indican los algoritmos admitidos, el calendario de la migración poscuántica y quién asume su coste y responsabilidad."
+      }
+    },
+    "templateUpdate": "La plantilla de la checklist tiene {created} elementos nuevos y {updated} modificados. Al aplicarlos se conservan estados, responsables y evidencias.",
+    "templateApply": "Aplicar plantilla",
+    "templateSynced": "Checklist actualizada: {created} añadidos, {updated} actualizados"
   },
   "reports": {
     "title": "Informes",
@@ -821,7 +962,7 @@
     "infoTitle": "Acerca de esta matriz",
     "infoBody": "Esta matriz mapea los requisitos del Art. 21(2) de la Directiva NIS2 (EU 2022/2555), transpuesta al derecho italiano como D.Lgs 138/2024 (Art. 24, apartado 2). Las comprobaciones automatizadas verifican TLS, DNS, cabeceras HTTP, cifrado y gestión de incidentes. Las entradas \"Verificación Manual\" requieren la atestación del equipo de cumplimiento.",
     "disclaimerTitle": "Heurística didáctica, no el marco ACN",
-    "disclaimerBody": "La checklist de 30 elementos y esta matriz de 10 filas son una heurística didáctica mantenida por la comunidad, mapeada a alto nivel sobre los diez sub-apartados del Art. 21(2). No son una reproducción literal del marco oficial de la ACN italiana (derivado de NIST, detallado en las Determinazioni 127434/2026 y siguientes). Para cualquier postura de cumplimiento en producción, refiérase directamente a las directrices ACN y contrate a un asesor cualificado.",
+    "disclaimerBody": "La checklist de 34 elementos y esta matriz de 10 filas son una heurística didáctica mantenida por la comunidad, mapeada a alto nivel sobre los diez sub-apartados del Art. 21(2). No son una reproducción literal del marco oficial de la ACN italiana (derivado de NIST, detallado en las Determinazioni 379907/2025 y siguientes). Para cualquier postura de cumplimiento en producción, refiérase directamente a las directrices ACN y contrate a un asesor cualificado.",
     "deadlines": {
       "title": "Plazos normativos",
       "subtitle": "Las fechas fijas se aplican a las entidades incluidas en la lista NIS en 2026; las ventanas anuales, a todas las entidades NIS. Cada fila cita su fuente.",
@@ -1104,7 +1245,7 @@
       "learnMoreAbout": "sobre {feature}",
       "governance": {
         "title": "Marco de Gobernanza",
-        "body": "Checklist de 30 puntos mapeada al Art. 21 NIS2 (a)–(j), con seguimiento de responsables, evidencias y cadencia de revisión. Referencias cruzadas con la transposición italiana D.Lgs 138/2024 y las determine ACN."
+        "body": "Checklist de 34 puntos mapeada al Art. 21 NIS2 (a)–(j), con seguimiento de responsables, evidencias y cadencia de revisión. Referencias cruzadas con la transposición italiana D.Lgs 138/2024 y las determine ACN."
       },
       "validation": {
         "title": "Validación Técnica",
@@ -1142,7 +1283,7 @@
       },
       "step2": {
         "title": "Mapea tu gobernanza",
-        "body": "Recorre la checklist de 30 puntos del Art. 21 con responsables y evidencias. Añade activos, proveedores y procesos. Genera el PDF ejecutivo para el consejo."
+        "body": "Recorre la checklist de 34 puntos del Art. 21 con responsables y evidencias. Añade activos, proveedores y procesos. Genera el PDF ejecutivo para el consejo."
       },
       "step3": {
         "title": "Lanza la sonda técnica",

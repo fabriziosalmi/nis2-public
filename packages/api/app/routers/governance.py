@@ -3,7 +3,14 @@
 # NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
 """
 NIS2 Governance Checklist API — DB-persisted, per-organization tracking
-of the 30-item checklist cross-referenced to NIS2 Art. 21 sub-paragraphs.
+of the checklist (CHECKLIST_TEMPLATE) cross-referenced to NIS2 Art. 21
+sub-paragraphs.
+
+The template changes over time. POST /governance/sync-template brings an
+organization's checklist up to the current template by item_id: it adds the
+items the organization lacks and refreshes the template-owned fields (priority,
+title, description, reference, sub-paragraph, order) of the ones it has. It
+never touches status, owner or evidence, which belong to the organization.
 
 The `subparagraph` field is a machine-readable enum carrying the
 sub-paragraph each item maps to. Items that do not derive from
@@ -165,16 +172,16 @@ CHECKLIST_TEMPLATE = [
         "G-03",
         "CRITICAL",
         "Board Responsibility",
-        "Board/Directors formally assume cybersecurity responsibility.",
-        "Art. 20, NIS2",
+        "The management bodies approve how the risk-management measures are implemented, oversee them and are liable for infringements. Record each approval with its date.",
+        "Art. 20(1), NIS2; art. 23, c. 1, D.Lgs 138/2024",
         "20",
     ),
     (
         "G-04",
         "CRITICAL",
         "Management Training",
-        "Governing bodies attend mandatory cybersecurity training.",
-        "Art. 20.2, NIS2",
+        "Members of the management bodies follow cybersecurity training and promote regular training for staff.",
+        "Art. 20(2), NIS2; art. 23, c. 2, D.Lgs 138/2024",
         "20",
     ),
     (
@@ -306,6 +313,22 @@ CHECKLIST_TEMPLATE = [
         "Art. 21.2.i, NIS2",
         "21.2.i",
     ),
+    (
+        "G-31",
+        "HIGH",
+        "Cryptographic Inventory",
+        "Inventory of the algorithms, key sizes and curves in use: TLS endpoints, VPNs, signatures, archives and devices. The TLS scan covers public endpoints only; the rest is recorded by hand.",
+        "Art. 21(2)(h), NIS2; art. 24, c. 2, lett. h), D.Lgs 138/2024",
+        "21.2.h",
+    ),
+    (
+        "G-32",
+        "HIGH",
+        "Long-Term Confidential Data",
+        "Data that must stay confidential for 10 years or more is identified. The EU PQC roadmap treats it as high quantum risk, to be protected against quantum attacks by the end of 2030.",
+        "Art. 21(2)(h), NIS2; EU PQC Coordinated Implementation Roadmap v1.1 (2025), sec. 4",
+        "21.2.h",
+    ),
     # MEDIUM
     (
         "G-21",
@@ -335,7 +358,7 @@ CHECKLIST_TEMPLATE = [
         "G-24",
         "MEDIUM",
         "Cryptographic Key Management",
-        "Keys managed securely and separated from data.",
+        "Keys managed securely and separated from data: generation, storage, rotation, revocation and destruction follow the cryptography policy (G-33).",
         "Art. 21.2.h, NIS2",
         "21.2.h",
     ),
@@ -387,6 +410,22 @@ CHECKLIST_TEMPLATE = [
         "Art. 21.2.h, NIS2",
         "21.2.h",
     ),
+    (
+        "G-33",
+        "MEDIUM",
+        "Cryptographic Agility Policy",
+        "The cryptography policy names the approved algorithms and key sizes and how each is replaced, so a component can be swapped without redesigning the system. Where the endpoint supports it, key exchange uses a hybrid group such as X25519MLKEM768.",
+        "Art. 21(2)(h), NIS2; art. 24, c. 2, lett. h), D.Lgs 138/2024",
+        "21.2.h",
+    ),
+    (
+        "G-34",
+        "MEDIUM",
+        "Post-Quantum Clauses with Suppliers",
+        "Contracts with relevant suppliers state the algorithms supported, the post-quantum migration timeline, and who bears its cost and liability.",
+        "Art. 21(2)(d) and 21(3), NIS2; art. 24, c. 2, lett. d) and c. 3, D.Lgs 138/2024",
+        "21.2.d",
+    ),
 ]
 
 # Fail at import time if anyone adds an item with an unknown subparagraph code.
@@ -397,6 +436,46 @@ for _row in CHECKLIST_TEMPLATE:
             f"governance: unknown subparagraph '{_sp}' on item {_row[0]}; "
             f"add it to SUBPARAGRAPHS or correct the tag."
         )
+
+if len({row[0] for row in CHECKLIST_TEMPLATE}) != len(CHECKLIST_TEMPLATE):
+    raise RuntimeError("governance: duplicate item_id in CHECKLIST_TEMPLATE")
+
+# The fields the template owns. Everything else on a GovernanceItem (status,
+# owner, evidence) is the organization's and is never overwritten by a sync.
+TEMPLATE_FIELDS = ("priority", "title", "description", "nis2_reference", "subparagraph", "sort_order")
+
+
+def template_rows() -> list[dict]:
+    """The template as dicts of the template-owned fields, keyed by item_id order."""
+    return [
+        {
+            "item_id": item_id,
+            "priority": priority,
+            "title": title,
+            "description": description,
+            "nis2_reference": ref,
+            "subparagraph": subpara,
+            "sort_order": idx,
+        }
+        for idx, (item_id, priority, title, description, ref, subpara) in enumerate(CHECKLIST_TEMPLATE)
+    ]
+
+
+def template_diff(items) -> tuple[list[dict], list[tuple]]:
+    """What a sync would do: (rows to create, (item, changed fields) to update)."""
+    by_id = {i.item_id: i for i in items}
+    to_create: list[dict] = []
+    to_update: list[tuple] = []
+    for row in template_rows():
+        item = by_id.get(row["item_id"])
+        if item is None:
+            to_create.append(row)
+            continue
+        changed = {f: row[f] for f in TEMPLATE_FIELDS if getattr(item, f) != row[f]}
+        if changed:
+            to_update.append((item, changed))
+    return to_create, to_update
+
 
 # --- Router ---
 
@@ -441,6 +520,12 @@ async def list_governance_items(
         "not_started": not_started,
         "completion_pct": round((done / total) * 100, 1) if total > 0 else 0,
     }
+    # Only meaningful once the checklist exists; a filtered list would count the
+    # filtered-out items as missing, so it is computed on the unfiltered case.
+    if total and not (priority or status_filter or subparagraph):
+        to_create, to_update = template_diff(items)
+        stats["template_new"] = len(to_create)
+        stats["template_changed"] = len(to_update)
     return GovernanceListResponse(
         items=[GovernanceItemResponse.model_validate(i) for i in items],
         total=total,
@@ -457,7 +542,7 @@ async def seed_governance(
     current_org: tuple[User, Membership] = Depends(get_current_org),
     db: AsyncSession = Depends(get_db, scope="function"),
 ) -> GovernanceSeedResponse:
-    """Initialize the 30-item governance checklist for this organization."""
+    """Initialize the governance checklist for this organization."""
     user, membership = current_org
     org_id = membership.organization_id
 
@@ -473,24 +558,50 @@ async def seed_governance(
             detail="Governance checklist already initialized. Use PATCH to update items.",
         )
 
-    for idx, (item_id, priority, title, description, ref, subpara) in enumerate(
-        CHECKLIST_TEMPLATE
-    ):
-        item = GovernanceItem(
-            organization_id=org_id,
-            item_id=item_id,
-            priority=priority,
-            title=title,
-            description=description,
-            nis2_reference=ref,
-            subparagraph=subpara,
-            status="not_started",
-            sort_order=idx,
-        )
-        db.add(item)
+    for row in template_rows():
+        db.add(GovernanceItem(organization_id=org_id, status="not_started", **row))
     await db.flush()
     return GovernanceSeedResponse(
-        created=len(CHECKLIST_TEMPLATE), message="30 governance items created"
+        created=len(CHECKLIST_TEMPLATE),
+        message=f"{len(CHECKLIST_TEMPLATE)} governance items created",
+    )
+
+
+class GovernanceTemplateSyncResponse(BaseModel):
+    created: list[str]
+    updated: list[str]
+
+
+@router.post(
+    "/sync-template",
+    response_model=GovernanceTemplateSyncResponse,
+    dependencies=[Depends(require_role("admin"))],
+)
+async def sync_governance_template(
+    current_org: tuple[User, Membership] = Depends(get_current_org),
+    db: AsyncSession = Depends(get_db, scope="function"),
+) -> GovernanceTemplateSyncResponse:
+    """Bring this organization's checklist up to the current template.
+
+    Adds the template items the organization lacks and refreshes the
+    template-owned fields of the ones it has. Status, owner and evidence are
+    left as they are. Running it twice changes nothing the second time.
+    """
+    user, membership = current_org
+    org_id = membership.organization_id
+    result = await db.execute(
+        select(GovernanceItem).where(GovernanceItem.organization_id == org_id)
+    )
+    to_create, to_update = template_diff(result.scalars().all())
+    for row in to_create:
+        db.add(GovernanceItem(organization_id=org_id, status="not_started", **row))
+    for item, changed in to_update:
+        for field, value in changed.items():
+            setattr(item, field, value)
+    await db.flush()
+    return GovernanceTemplateSyncResponse(
+        created=[r["item_id"] for r in to_create],
+        updated=[item.item_id for item, _ in to_update],
     )
 
 

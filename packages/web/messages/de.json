@@ -91,7 +91,7 @@
     "orientationTitle": "Was diese Plattform leistet — in 30 Sekunden",
     "orientationIntro": "Die NIS2-Richtlinie (EU 2022/2555) legt in Art. 21(2) zehn Risikomanagement-Maßnahmen fest. Italien hat sie in Art. 24(2) D.Lgs 138/2024 umgesetzt. Diese Plattform deckt diesen Bereich mit drei komplementären Oberflächen ab:",
     "orientationScans": "<b>Scans</b> — automatisierte Prüfungen auf TLS, DNS, HTTP-Header, Ports, Zertifikate und Secrets über Ihre Domains und IPs. Jedes Ergebnis ist dem Unterabsatz von Art. 21(2) (a–j) zugeordnet, den es schwächt. Deckt etwa 30 % von Art. 21 ab — den technisch beobachtbaren Teil.",
-    "orientationGovernance": "<b>Governance-Checkliste</b> — 30 Punkte zu menschlichen / organisatorischen Pflichten, die der Scanner nicht prüfen kann (Risikorichtlinien, Incident-Verfahren, Schulungen, Business Continuity, HR-Prozesse). Pädagogische Heuristik nach Art. 21(2), <b>keine</b> wortgetreue Wiedergabe des ACN-Frameworks.",
+    "orientationGovernance": "<b>Governance-Checkliste</b> — 34 Punkte zu menschlichen / organisatorischen Pflichten, die der Scanner nicht prüfen kann (Risikorichtlinien, Incident-Verfahren, Schulungen, Business Continuity, HR-Prozesse). Pädagogische Heuristik nach Art. 21(2), <b>keine</b> wortgetreue Wiedergabe des ACN-Frameworks.",
     "orientationVendors": "<b>Lieferanten / Supply Chain</b>: Pflichten aus Art. 21(2)(d) und 21(3): Lieferanteninventar mit Kritikalität, Security-Scoring, Verträge und die Felder der ACN-Liste relevanter NIS-Lieferanten.",
     "orientationCta": "Matrix öffnen",
     "orientationDismiss": "Verstanden",
@@ -576,7 +576,7 @@
     "syncRiskDone": "{count} Governance-Punkte aus Scanner-Ergebnissen aktualisiert",
     "syncRiskNone": "Keine offenen Ergebnisse — Checkliste unverändert",
     "initChecklist": "Checkliste initialisieren",
-    "initChecklistDesc": "Die 30-Punkte-NIS2-Governance-Checkliste für diese Organisation erstellen.",
+    "initChecklistDesc": "Die 34-Punkte-NIS2-Governance-Checkliste für diese Organisation erstellen.",
     "noItems": "Checkliste nicht initialisiert",
     "fromScan": "Aus Scan",
     "itemCol": "Punkt",
@@ -585,7 +585,148 @@
     "done": "Erledigt",
     "prCritical": "Kritisch",
     "prHigh": "Hoch",
-    "prMedium": "Mittel"
+    "prMedium": "Mittel",
+    "items": {
+      "G-01": {
+        "title": "Anwendungsbereich prüfen",
+        "description": "Feststellen, ob die Einrichtung nach D.Lgs 138/2024 wesentlich oder wichtig ist."
+      },
+      "G-02": {
+        "title": "Registrierung im ACN-Portal",
+        "description": "Registrierung im Portal der nationalen Cybersicherheitsagentur."
+      },
+      "G-03": {
+        "title": "Verantwortung der Leitungsorgane",
+        "description": "Die Leitungsorgane billigen die Umsetzung der Risikomanagementmaßnahmen, überwachen sie und haften für Verstöße. Jede Billigung mit Datum festhalten."
+      },
+      "G-04": {
+        "title": "Schulung der Leitungsorgane",
+        "description": "Die Mitglieder der Leitungsorgane nehmen an Cybersicherheitsschulungen teil und fördern regelmäßige Schulungen für die Beschäftigten."
+      },
+      "G-05": {
+        "title": "MFA für Fernzugriffe",
+        "description": "MFA aktiv für alle VPN-, Cloud- und privilegierten Konten."
+      },
+      "G-06": {
+        "title": "Unveränderliche oder Offline-Backups",
+        "description": "Kopie kritischer Daten getrennt oder unveränderlich (Schutz vor Ransomware)."
+      },
+      "G-07": {
+        "title": "Verfahren zur Meldung von Vorfällen",
+        "description": "Schriftliches Verfahren: wer das CSIRT innerhalb von 24 Stunden benachrichtigt."
+      },
+      "G-08": {
+        "title": "Inventar der Assets",
+        "description": "Aktuelle Liste aller Hardware-, Software- und Daten-Assets."
+      },
+      "G-09": {
+        "title": "Schwachstellenmanagement",
+        "description": "Kritische Patches innerhalb von 48 bis 72 Stunden nach Veröffentlichung installiert."
+      },
+      "G-10": {
+        "title": "Cybersicherheitsbudget",
+        "description": "Eigenes und angemessenes Budget für die NIS2-Konformität."
+      },
+      "G-11": {
+        "title": "Risikobewertung",
+        "description": "Formale Cyber-Risikoanalyse für alle kritischen Assets."
+      },
+      "G-12": {
+        "title": "Informationssicherheitsrichtlinie",
+        "description": "Genehmigtes Grundsatzdokument mit den Sicherheitsregeln des Unternehmens."
+      },
+      "G-13": {
+        "title": "Lieferantenübersicht",
+        "description": "Liste der kritischen Lieferanten (MSP, Software, Cloud)."
+      },
+      "G-14": {
+        "title": "Sicherheit der Lieferkette",
+        "description": "Sicherheitsanforderungen und Meldeklauseln in Lieferantenverträgen."
+      },
+      "G-15": {
+        "title": "Plan zur Reaktion auf Vorfälle",
+        "description": "Technischer Plan, um Angriffe einzudämmen und zu beseitigen."
+      },
+      "G-16": {
+        "title": "Plan zur Aufrechterhaltung des Betriebs",
+        "description": "Verfahren, um den Betrieb bei IT-Ausfall fortzuführen."
+      },
+      "G-17": {
+        "title": "Notfallwiederherstellungsplan",
+        "description": "Wiederherstellung der IT-Systeme nach einem Notfall, festgelegt und getestet."
+      },
+      "G-18": {
+        "title": "Sensibilisierung der Beschäftigten",
+        "description": "Laufende Anti-Phishing-Schulung für alle Beschäftigten."
+      },
+      "G-19": {
+        "title": "Backup-Tests",
+        "description": "Wiederherstellungstest der Daten mindestens alle 6 Monate."
+      },
+      "G-20": {
+        "title": "Zugriffskontrolle (geringste Rechte)",
+        "description": "Beschäftigte haben nur die unbedingt erforderlichen Berechtigungen."
+      },
+      "G-31": {
+        "title": "Kryptografisches Inventar",
+        "description": "Inventar der eingesetzten Algorithmen, Schlüssellängen und Kurven: TLS-Endpunkte, VPNs, Signaturen, Archive und Geräte. Der TLS-Scan erfasst nur öffentliche Endpunkte; der Rest wird manuell erfasst."
+      },
+      "G-32": {
+        "title": "Langfristig vertrauliche Daten",
+        "description": "Daten, die 10 Jahre oder länger vertraulich bleiben müssen, sind identifiziert. Die PQC-Roadmap der EU stuft sie als hohes Quantenrisiko ein; sie sind bis Ende 2030 gegen Quantenangriffe zu schützen."
+      },
+      "G-21": {
+        "title": "Netzwerksegmentierung",
+        "description": "Produktions-/OT-Netz vom Büro- und Gastnetz getrennt."
+      },
+      "G-22": {
+        "title": "Ein- und Austritt",
+        "description": "Automatischer Entzug der Zugriffe beim Ausscheiden von Beschäftigten."
+      },
+      "G-23": {
+        "title": "Verschlüsselung ruhender Daten",
+        "description": "Sensible Daten werden verschlüsselt gespeichert."
+      },
+      "G-24": {
+        "title": "Verwaltung kryptografischer Schlüssel",
+        "description": "Schlüssel sicher verwaltet und von den Daten getrennt: Erzeugung, Speicherung, Rotation, Widerruf und Vernichtung folgen der Kryptografierichtlinie (G-33)."
+      },
+      "G-25": {
+        "title": "Protokollierung und Überwachung",
+        "description": "Systemprotokolle zentral gesammelt und ausgewertet."
+      },
+      "G-26": {
+        "title": "Sicherheit bei der Beschaffung",
+        "description": "Sicherheitsanforderungen vor Kauf oder Entwicklung von Software bewertet."
+      },
+      "G-27": {
+        "title": "Sichere Notfallkommunikation",
+        "description": "Sichere Systeme für die Notfallkommunikation, wenn E-Mail ausfällt."
+      },
+      "G-28": {
+        "title": "Interne Audits",
+        "description": "Geplante regelmäßige Prüfungen der Einhaltung der Verfahren."
+      },
+      "G-29": {
+        "title": "Schwachstellenscan / Penetrationstest",
+        "description": "Technischer Schwachstellenscan mindestens einmal jährlich."
+      },
+      "G-30": {
+        "title": "Ende-zu-Ende-Verschlüsselung",
+        "description": "Erweiterte Maßnahmen zum Schutz vertraulicher Kommunikation."
+      },
+      "G-33": {
+        "title": "Richtlinie zur kryptografischen Agilität",
+        "description": "Die Kryptografierichtlinie nennt die zugelassenen Algorithmen und Schlüssellängen und wie jedes ersetzt wird, damit sich eine Komponente ohne Neuentwurf des Systems austauschen lässt. Wo der Endpunkt es unterstützt, nutzt der Schlüsselaustausch eine hybride Gruppe wie X25519MLKEM768."
+      },
+      "G-34": {
+        "title": "Post-Quanten-Klauseln mit Lieferanten",
+        "description": "Verträge mit relevanten Lieferanten nennen die unterstützten Algorithmen, den Zeitplan der Post-Quanten-Migration und wer deren Kosten und Haftung trägt."
+      }
+    },
+    "templateUpdate": "Die Checklisten-Vorlage hat {created} neue und {updated} geänderte Punkte. Beim Übernehmen bleiben Status, Verantwortliche und Nachweise erhalten.",
+    "templateApply": "Vorlage übernehmen",
+    "templateSynced": "Checkliste aktualisiert: {created} hinzugefügt, {updated} aktualisiert"
   },
   "reports": {
     "title": "Berichte",
@@ -821,7 +962,7 @@
     "infoTitle": "Über diese Matrix",
     "infoBody": "Diese Matrix bildet die Anforderungen von Art. 21(2) der NIS2-Richtlinie (EU 2022/2555) ab, die in Italien als D.Lgs 138/2024 (Art. 24, Absatz 2) umgesetzt wurde. Automatisierte Prüfungen umfassen TLS, DNS, HTTP-Security-Header, Verschlüsselung und Incident-Handling. \"Manuelle Prüfung\"-Einträge erfordern eine Bestätigung des Compliance-Teams.",
     "disclaimerTitle": "Pädagogische Heuristik, kein ACN-Rahmenwerk",
-    "disclaimerBody": "Die 30-Punkte-Checkliste und diese 10-zeilige Matrix sind eine von der Community gepflegte pädagogische Heuristik, die auf hoher Ebene auf die zehn Sub-Paragraphen von Art. 21(2) abgebildet ist. Sie sind keine wortgetreue Wiedergabe des offiziellen ACN-Rahmenwerks (NIST-abgeleitet, detailliert in Determinazioni 127434/2026 und nachfolgenden). Für eine produktive Compliance-Position beziehen Sie sich direkt auf ACN-Richtlinien und engagieren Sie einen qualifizierten Berater.",
+    "disclaimerBody": "Die 34-Punkte-Checkliste und diese 10-zeilige Matrix sind eine von der Community gepflegte pädagogische Heuristik, die auf hoher Ebene auf die zehn Sub-Paragraphen von Art. 21(2) abgebildet ist. Sie sind keine wortgetreue Wiedergabe des offiziellen ACN-Rahmenwerks (NIST-abgeleitet, detailliert in Determinazioni 379907/2025 und nachfolgenden). Für eine produktive Compliance-Position beziehen Sie sich direkt auf ACN-Richtlinien und engagieren Sie einen qualifizierten Berater.",
     "deadlines": {
       "title": "Regulatorische Fristen",
       "subtitle": "Feste Termine gelten für Einrichtungen, die 2026 erstmals in die NIS-Liste aufgenommen wurden; jährliche Zeitfenster gelten für alle NIS-Einrichtungen. Jede Zeile nennt ihre Quelle.",
@@ -1104,7 +1245,7 @@
       "learnMoreAbout": "über {feature}",
       "governance": {
         "title": "Governance-Framework",
-        "body": "30-Punkte-Checkliste, gemappt auf NIS2 Art. 21 (a)–(j), mit Tracking von Verantwortlichen, Nachweisen und Review-Kadenz. Querverweise auf die italienische Umsetzung D.Lgs 138/2024 und die ACN-Determine."
+        "body": "34-Punkte-Checkliste, gemappt auf NIS2 Art. 21 (a)–(j), mit Tracking von Verantwortlichen, Nachweisen und Review-Kadenz. Querverweise auf die italienische Umsetzung D.Lgs 138/2024 und die ACN-Determine."
       },
       "validation": {
         "title": "Technische Validierung",
@@ -1142,7 +1283,7 @@
       },
       "step2": {
         "title": "Ihre Governance kartieren",
-        "body": "Gehen Sie die 30 Punkte der Art.-21-Checkliste durch, mit Verantwortlichen und Nachweisen. Erfassen Sie Assets, Lieferanten und Prozesse. Erzeugen Sie das Executive-PDF für den Vorstand."
+        "body": "Gehen Sie die 34 Punkte der Art.-21-Checkliste durch, mit Verantwortlichen und Nachweisen. Erfassen Sie Assets, Lieferanten und Prozesse. Erzeugen Sie das Executive-PDF für den Vorstand."
       },
       "step3": {
         "title": "Die technische Sonde laufen lassen",

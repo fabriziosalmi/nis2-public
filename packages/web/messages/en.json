@@ -91,7 +91,7 @@
     "orientationTitle": "What this platform does — in 30 seconds",
     "orientationIntro": "The NIS2 Directive (EU 2022/2555) sets ten risk-management measures at Art. 21(2). Italy transposed them at Art. 24(2) D.Lgs 138/2024. This platform helps you cover that ground with three complementary surfaces:",
     "orientationScans": "<b>Scans</b> — automated checks on TLS, DNS, HTTP headers, ports, certificates and secrets across your domains and IPs. Each finding is mapped to an Art. 21(2) sub-paragraph (a–j) it weakens. Covers ~30 % of Art. 21 — the technically-observable part.",
-    "orientationGovernance": "<b>Governance checklist</b> — 30 items covering the human / organisational obligations the scanner cannot validate (risk policies, incident procedures, training, business continuity, HR processes). Educational heuristic mapped to Art. 21(2), <b>not</b> a verbatim ACN framework.",
+    "orientationGovernance": "<b>Governance checklist</b> — 34 items covering the human / organisational obligations the scanner cannot validate (risk policies, incident procedures, training, business continuity, HR processes). Educational heuristic mapped to Art. 21(2), <b>not</b> a verbatim ACN framework.",
     "orientationVendors": "<b>Vendors / Supply chain</b>: Art. 21(2)(d) and 21(3) obligations: vendor inventory with criticality, security scoring, contracts, and the fields for the ACN list of relevant NIS suppliers.",
     "orientationCta": "Open the matrix",
     "orientationDismiss": "Got it",
@@ -576,7 +576,7 @@
     "syncRiskDone": "{count} governance items updated from scanner findings",
     "syncRiskNone": "No open findings — checklist unchanged",
     "initChecklist": "Initialize checklist",
-    "initChecklistDesc": "Create the 30-item NIS2 governance checklist for this organization.",
+    "initChecklistDesc": "Create the 34-item NIS2 governance checklist for this organization.",
     "noItems": "Checklist not initialized",
     "fromScan": "From scan",
     "itemCol": "Item",
@@ -585,7 +585,148 @@
     "done": "Done",
     "prCritical": "Critical",
     "prHigh": "High",
-    "prMedium": "Medium"
+    "prMedium": "Medium",
+    "items": {
+      "G-01": {
+        "title": "Scoping Analysis",
+        "description": "Confirm if entity is Essential or Important under D.Lgs 138/2024."
+      },
+      "G-02": {
+        "title": "ACN Portal Registration",
+        "description": "Register on the National Cybersecurity Agency portal."
+      },
+      "G-03": {
+        "title": "Board Responsibility",
+        "description": "The management bodies approve how the risk-management measures are implemented, oversee them and are liable for infringements. Record each approval with its date."
+      },
+      "G-04": {
+        "title": "Management Training",
+        "description": "Members of the management bodies follow cybersecurity training and promote regular training for staff."
+      },
+      "G-05": {
+        "title": "MFA on Remote Access",
+        "description": "MFA active on all VPN, Cloud, and privileged accounts."
+      },
+      "G-06": {
+        "title": "Immutable/Offline Backups",
+        "description": "Critical data copy disconnected or immutable (anti-ransomware)."
+      },
+      "G-07": {
+        "title": "Incident Notification Procedure",
+        "description": "Written procedure: who notifies CSIRT within 24h."
+      },
+      "G-08": {
+        "title": "Asset Inventory",
+        "description": "Updated list of all hardware, software, and data assets."
+      },
+      "G-09": {
+        "title": "Vulnerability Management",
+        "description": "Critical patches installed within 48-72h from release."
+      },
+      "G-10": {
+        "title": "Cybersecurity Budget",
+        "description": "Specific and adequate budget allocated for NIS2 compliance."
+      },
+      "G-11": {
+        "title": "Risk Assessment",
+        "description": "Formal cyber risk analysis on all critical assets."
+      },
+      "G-12": {
+        "title": "Information Security Policy",
+        "description": "Approved master document dictating corporate security rules."
+      },
+      "G-13": {
+        "title": "Supplier Mapping",
+        "description": "List of critical suppliers (MSP, Software, Cloud)."
+      },
+      "G-14": {
+        "title": "Supply Chain Security",
+        "description": "Security requirements and notification clauses in supplier contracts."
+      },
+      "G-15": {
+        "title": "Incident Response Plan",
+        "description": "Technical plan to contain and eradicate attacks."
+      },
+      "G-16": {
+        "title": "Business Continuity Plan",
+        "description": "Procedures to continue operations if IT is down."
+      },
+      "G-17": {
+        "title": "Disaster Recovery Plan",
+        "description": "IT system restoration after disaster, defined and tested."
+      },
+      "G-18": {
+        "title": "Employee Awareness Training",
+        "description": "Continuous anti-phishing training for all staff."
+      },
+      "G-19": {
+        "title": "Backup Testing",
+        "description": "Data restoration test performed at least every 6 months."
+      },
+      "G-20": {
+        "title": "Access Control (Least Privilege)",
+        "description": "Employees have only permissions strictly necessary."
+      },
+      "G-31": {
+        "title": "Cryptographic Inventory",
+        "description": "Inventory of the algorithms, key sizes and curves in use: TLS endpoints, VPNs, signatures, archives and devices. The TLS scan covers public endpoints only; the rest is recorded by hand."
+      },
+      "G-32": {
+        "title": "Long-Term Confidential Data",
+        "description": "Data that must stay confidential for 10 years or more is identified. The EU PQC roadmap treats it as high quantum risk, to be protected against quantum attacks by the end of 2030."
+      },
+      "G-21": {
+        "title": "Network Segmentation",
+        "description": "Production/OT network separated from office/guest."
+      },
+      "G-22": {
+        "title": "Onboarding/Offboarding",
+        "description": "Automatic access revocation when employees leave."
+      },
+      "G-23": {
+        "title": "Encryption at Rest",
+        "description": "Sensitive data encrypted when stored."
+      },
+      "G-24": {
+        "title": "Cryptographic Key Management",
+        "description": "Keys managed securely and separated from data: generation, storage, rotation, revocation and destruction follow the cryptography policy (G-33)."
+      },
+      "G-25": {
+        "title": "Logging and Monitoring",
+        "description": "System logs collected centrally and analyzed."
+      },
+      "G-26": {
+        "title": "Security in Acquisition",
+        "description": "Security requirements evaluated before buying/developing software."
+      },
+      "G-27": {
+        "title": "Secure Emergency Communications",
+        "description": "Secure systems for emergency comms if email is down."
+      },
+      "G-28": {
+        "title": "Internal Audits",
+        "description": "Periodic checks planned to verify procedure compliance."
+      },
+      "G-29": {
+        "title": "VA/Pen Test",
+        "description": "Technical vulnerability scan performed at least annually."
+      },
+      "G-30": {
+        "title": "End-to-End Encryption",
+        "description": "Advanced measures for protecting confidential communications."
+      },
+      "G-33": {
+        "title": "Cryptographic Agility Policy",
+        "description": "The cryptography policy names the approved algorithms and key sizes and how each is replaced, so a component can be swapped without redesigning the system. Where the endpoint supports it, key exchange uses a hybrid group such as X25519MLKEM768."
+      },
+      "G-34": {
+        "title": "Post-Quantum Clauses with Suppliers",
+        "description": "Contracts with relevant suppliers state the algorithms supported, the post-quantum migration timeline, and who bears its cost and liability."
+      }
+    },
+    "templateUpdate": "The checklist template has {created} new and {updated} changed items. Applying them keeps your status, owners and evidence.",
+    "templateApply": "Apply template",
+    "templateSynced": "Checklist updated: {created} added, {updated} refreshed"
   },
   "reports": {
     "title": "Reports",
@@ -821,7 +962,7 @@
     "infoTitle": "About this matrix",
     "infoBody": "This matrix maps Art. 21(2) requirements of the NIS2 Directive (EU 2022/2555), transposed into Italian law as D.Lgs 138/2024 (Art. 24, comma 2). Automated checks verify TLS, DNS, HTTP security headers, encryption, and incident handling. \"Manual Review\" entries require attestation from the compliance team.",
     "disclaimerTitle": "Educational heuristic, not the ACN framework",
-    "disclaimerBody": "The 30-item governance checklist and this 10-row matrix are a community-curated educational heuristic mapped to the ten Art. 21(2) sub-paragraphs at a high level. They are not a verbatim reproduction of the official ACN framework (NIST-derived, detailed across Determinazioni 127434/2026 and follow-ups). For any production compliance posture, refer directly to ACN guidance and engage a qualified advisor.",
+    "disclaimerBody": "The 34-item governance checklist and this 10-row matrix are a community-curated educational heuristic mapped to the ten Art. 21(2) sub-paragraphs at a high level. They are not a verbatim reproduction of the official ACN framework (NIST-derived, detailed across Determinazioni 379907/2025 and follow-ups). For any production compliance posture, refer directly to ACN guidance and engage a qualified advisor.",
     "deadlines": {
       "title": "Regulatory deadlines",
       "subtitle": "Fixed dates bind entities first listed in 2026; annual windows bind every NIS entity. Each row cites its source.",
@@ -1104,7 +1245,7 @@
       "learnMoreAbout": "about {feature}",
       "governance": {
         "title": "Governance Framework",
-        "body": "30-item checklist mapped to NIS2 Art. 21 (a)–(j), with owner, evidence, and review-cadence tracking. Cross-referenced to the Italian D.Lgs 138/2024 transposition and ACN determine."
+        "body": "34-item checklist mapped to NIS2 Art. 21 (a)–(j), with owner, evidence, and review-cadence tracking. Cross-referenced to the Italian D.Lgs 138/2024 transposition and ACN determine."
       },
       "validation": {
         "title": "Technical Validation",
@@ -1142,7 +1283,7 @@
       },
       "step2": {
         "title": "Map your governance",
-        "body": "Walk the 30-item Art. 21 checklist with owners and evidence. Add assets, vendors, and processes. Generate the executive PDF for the board."
+        "body": "Walk the 34-item Art. 21 checklist with owners and evidence. Add assets, vendors, and processes. Generate the executive PDF for the board."
       },
       "step3": {
         "title": "Run the technical probe",

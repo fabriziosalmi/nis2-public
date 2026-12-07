@@ -8,7 +8,7 @@ Narrative enrichment for the LinkedIn demo video.
 findings). This script layers on top of it the three story beats the
 60-second demo needs and that the base seed does NOT create:
 
-  1. GOVERNANCE checklist (30 items) on every demo org — so the live
+  1. GOVERNANCE checklist (34 items) on every demo org — so the live
      `POST /governance/sync-risk` click has something to escalate on
      camera. Only the administrative items (scoping / ACN / board /
      training) are pre-marked done/in-progress; every Art. 21.2.x item
