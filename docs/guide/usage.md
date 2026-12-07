@@ -131,7 +131,7 @@ Reports export scan data in a format suitable for board presentations, auditor s
 1. Navigate to **Reports** and click **Generate Report**.
 2. Select a completed scan.
 3. Choose a format:
-   - **PDF**: the full NIS2 dossier, not just the scan matrix. Since v2.6.0 it carries the governance (Art. 21), incident (Art. 23), supply chain (Art. 21(2)(d)) and BIA sections, a score donut, an Art. 21 a-j coverage heatmap and a severity distribution. Produced as PDF/A-2b, tagged and accessible, with an embedded font, and localised into all supported languages
+   - **PDF**: the full NIS2 dossier, not just the scan matrix. Since v2.6.0 it carries the governance (Art. 21), incident (Art. 23), supply chain (Art. 21(2)(d)) and BIA sections, a score donut, an Art. 21 a-j coverage heatmap and a severity distribution. Produced as PDF/A-2b, tagged and accessible, with an embedded font, and localised into all supported languages. It also has a cryptographic readiness section: the TLS endpoints that accept the hybrid post-quantum group X25519MLKEM768, with their certificate chain keys; the suppliers without a post-quantum roadmap; the processes whose data must stay confidential for 10 years or more. Governance item titles appear in the report language
    - **JSON**: machine-readable, includes full finding detail
    - **CSV**: tabular findings export for spreadsheet analysis
    - **HTML**: self-contained page for archiving

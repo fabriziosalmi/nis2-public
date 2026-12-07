@@ -54,6 +54,7 @@ from celery.signals import task_postrun
 from app.tasks.celery_app import celery_app
 from app.utils import report_dedup
 from app.utils.report_i18n import t as _t, normalize_locale
+from app.tasks import report_crypto
 
 logger = logging.getLogger(__name__)
 
@@ -265,10 +266,12 @@ async def _generate_report(
                 select(BusinessProcess).where(BusinessProcess.organization_id == oid)
                 .order_by(BusinessProcess.criticality_level, BusinessProcess.name)
             )).scalars().all()
+            titles = report_crypto.governance_titles(normalize_locale(locale))
             nis2_ctx = {
                 "governance": [
-                    {"item_id": g.item_id, "title": g.title, "priority": g.priority,
-                     "status": g.status, "ref": g.nis2_reference} for g in gov
+                    {"item_id": g.item_id, "title": titles.get(g.item_id) or g.title,
+                     "priority": g.priority, "status": g.status, "ref": g.nis2_reference}
+                    for g in gov
                 ],
                 "incidents": [
                     {"title": i.title, "type": i.incident_type, "severity": i.severity,
@@ -278,13 +281,19 @@ async def _generate_report(
                 "vendors": [
                     {"name": v.name, "criticality": v.criticality, "type": v.vendor_type,
                      "access": v.data_access_level, "score": v.security_score,
-                     "art18": v.acn_rilevanza_art18} for v in vends
+                     "art18": v.acn_rilevanza_art18,
+                     "pqc_roadmap": v.pqc_roadmap_received_on,
+                     "pqc_clause": v.pqc_contract_clause,
+                     "pqc_deadline": v.pqc_migration_deadline,
+                     "pqc_cost": v.pqc_cost_bearer} for v in vends
                 ],
                 "bia": [
                     {"name": p.name, "crit": p.criticality_level, "rto": p.rto_hours,
                      "rpo": p.rpo_hours, "mtpd": p.mtpd_hours, "bcp": p.has_bcp,
-                     "drp": p.has_drp, "essential": p.acn_servizio_essenziale} for p in procs
+                     "drp": p.has_drp, "essential": p.acn_servizio_essenziale,
+                     "conf_years": p.confidentiality_years} for p in procs
                 ],
+                "tls_endpoints": report_crypto.tls_endpoints(results),
             }
 
     # Create the org-specific directory first to make sure it exists
@@ -1057,6 +1066,7 @@ def _nis2_sections_html(ctx: dict | None, locale: str) -> str:
             f'<th>{_h(_nl(locale, "h_mtpd"))}</th><th>{_h(_nl(locale, "h_continuity"))}</th></tr></thead><tbody>{rows}</tbody></table>'
         )
 
+    out += report_crypto.section_html(ctx, locale)
     return out
 
 

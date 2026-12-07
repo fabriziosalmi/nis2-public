@@ -754,3 +754,53 @@ class TestCryptoFields:
         stats = client.get("/api/v1/bia/matrix").json()["stats"]
         assert stats["high_quantum_risk"] == 1
         assert stats["confidentiality_not_assessed"] == 1
+
+
+class TestCryptoReadinessDossier:
+    """The HTML dossier built by the report worker from the real database:
+    governance titles in the report language and the cryptographic readiness
+    section, read through the application role under RLS."""
+
+    def test_the_dossier_reads_the_section_from_the_database(self, fresh_client, tmp_path, monkeypatch):
+        from datetime import datetime, timezone
+
+        from app.models.scan import Scan
+        from app.models.scan_result import ScanResult
+        from app.tasks import report_tasks
+
+        client = fresh_client
+        _register_org(client, "dossier")
+        client.post("/api/v1/governance/seed", headers=_csrf_headers(client))
+        org_id = client.get("/api/v1/governance").json()["items"][0]["organization_id"]
+        r = client.post("/api/v1/vendors", json={"name": "Senza Roadmap"}, headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+        r = client.post("/api/v1/bia", json={"name": "Archivio clinico", "confidentiality_years": 30},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+
+        async def _scan() -> str:
+            async with async_session_factory() as session:
+                await session.execute(text("SELECT set_config('app.current_org_id', :v, true)"),
+                                      {"v": org_id})
+                scan = Scan(organization_id=uuid.UUID(org_id), name="pqc", status="completed",
+                            total_score=80, completed_at=datetime.now(timezone.utc))
+                session.add(scan)
+                await session.flush()
+                session.add(ScanResult(
+                    scan_id=scan.id, target="www.example.it", ip="192.0.2.1", is_alive=True,
+                    open_ports=[443],
+                    tls_info={"443": {"handshake_ok": True, "version": "TLSv1.3", "group": "x25519",
+                                      "pq_hybrid": False}},
+                ))
+                await session.commit()
+                return str(scan.id)
+
+        scan_id = _async_run(_scan())
+        monkeypatch.setattr(report_tasks, "REPORTS_DIR", str(tmp_path))
+        out = _async_run(report_tasks._generate_report(scan_id, org_id, "html", "it"))
+        page = open(out["file_path"], encoding="utf-8").read()
+        assert "Prontezza crittografica" in page
+        assert "Clausole post-quantum con i fornitori" in page      # G-34, translated
+        assert "Fornitori senza una roadmap di migrazione post-quantum: 1 su 1." in page
+        assert "Archivio clinico" in page
+        assert "www.example.it:443" in page
