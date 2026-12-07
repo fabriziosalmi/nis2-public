@@ -1524,7 +1524,10 @@
     "processUpdateFailed": "No se pudo actualizar el proceso",
     "processDeleteFailed": "No se pudo eliminar el proceso",
     "confidentialityYears": "Duración de la confidencialidad (años)",
-    "confidentialityHint": "Tiempo durante el que los datos de este proceso deben seguir siendo confidenciales. La hoja de ruta PQC de la UE considera 10 años o más de alto riesgo cuántico."
+    "confidentialityHint": "Tiempo durante el que los datos de este proceso deben seguir siendo confidenciales. La hoja de ruta PQC de la UE considera 10 años o más de alto riesgo cuántico.",
+    "dependentAssets": "Activos de los que depende este proceso",
+    "dependentAssetsHint": "Si sus datos deben seguir siendo confidenciales 10 años o más, un escaneo indica en estos activos la falta de intercambio de claves híbrido poscuántico como MEDIUM en lugar de INFO.",
+    "dependentAssetsEmpty": "Aún no hay activos. Añádalos en Activos."
   },
   "acnExport": {
     "art18": "Exportación ACN de proveedores relevantes",

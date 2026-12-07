@@ -1524,7 +1524,10 @@
     "processUpdateFailed": "Prozess konnte nicht aktualisiert werden",
     "processDeleteFailed": "Prozess konnte nicht entfernt werden",
     "confidentialityYears": "Vertraulichkeitsdauer (Jahre)",
-    "confidentialityHint": "Wie lange die Daten dieses Prozesses vertraulich bleiben müssen. Die PQC-Roadmap der EU stuft 10 Jahre oder mehr als hohes Quantenrisiko ein."
+    "confidentialityHint": "Wie lange die Daten dieses Prozesses vertraulich bleiben müssen. Die PQC-Roadmap der EU stuft 10 Jahre oder mehr als hohes Quantenrisiko ein.",
+    "dependentAssets": "Assets, von denen dieser Prozess abhängt",
+    "dependentAssetsHint": "Müssen seine Daten 10 Jahre oder länger vertraulich bleiben, meldet ein Scan auf diesen Assets einen fehlenden hybriden Post-Quanten-Schlüsselaustausch als MEDIUM statt INFO.",
+    "dependentAssetsEmpty": "Noch keine Assets. Fügen Sie sie unter Assets hinzu."
   },
   "acnExport": {
     "art18": "ACN-Export relevanter Lieferanten",

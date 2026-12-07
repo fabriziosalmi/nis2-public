@@ -48,6 +48,7 @@ class ScanService:
             features=cfg.features,
             max_hosts=cfg.max_hosts,
             pinned_ips=cfg.pinned_ips,
+            pq_high_risk_targets=[e.model_dump() for e in cfg.pq_high_risk_targets],
         )
 
         logger.info(

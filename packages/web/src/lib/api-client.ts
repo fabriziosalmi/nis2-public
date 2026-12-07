@@ -637,8 +637,9 @@ class ApiClient {
   }
 
   // ------------------------------------------------------------------ Assets
-  async listAssets(page = 1) {
-    return this.request<any>(`/api/v1/assets?page=${page}`)
+  async listAssets(page = 1, pageSize?: number) {
+    const size = pageSize ? `&page_size=${pageSize}` : ""
+    return this.request<any>(`/api/v1/assets?page=${page}${size}`)
   }
 
   async createAsset(data: any) {

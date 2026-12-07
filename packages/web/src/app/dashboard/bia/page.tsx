@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button"
 import { EntityFormDialog, type FieldSpec, type EntityValues } from "@/components/forms/entity-form-dialog"
 import { useBia, useCreateBiaProcess, useUpdateBiaProcess, useDeleteBiaProcess } from "@/hooks/use-bia"
+import { useAssets } from "@/hooks/use-assets"
 import { useDocumentTitle } from "@/hooks/use-document-title"
 import { AcnExportButton } from "@/components/export/acn-export-button"
 import { api } from "@/lib/api-client"
@@ -46,6 +47,12 @@ export default function BiaPage() {
   const updateProcess = useUpdateBiaProcess()
   const deleteProcess = useDeleteBiaProcess()
   const items: any[] = data?.items ?? []
+  // One page of 100, the most the assets endpoint returns at once.
+  const { data: assetPage } = useAssets(1, 100)
+  const assetOptions = ((assetPage?.items ?? []) as { id: string; name: string; target_value: string }[]).map((a) => ({
+    value: String(a.id),
+    label: `${a.name} (${a.target_value})`,
+  }))
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<any | null>(null)
@@ -68,6 +75,10 @@ export default function BiaPage() {
     // Bounds as in ProcessCreate (app/routers/bia.py).
     { name: "confidentiality_years", label: t("confidentialityYears"), type: "number", min: 0, max: 100,
       hint: t("confidentialityHint") },
+    // Read by the scan: on these assets a process with 10 or more years of
+    // confidentiality raises the missing hybrid post-quantum key exchange to MEDIUM.
+    { name: "dependent_asset_ids", label: t("dependentAssets"), type: "multiselect", options: assetOptions,
+      hint: t("dependentAssetsHint"), emptyText: t("dependentAssetsEmpty") },
     { name: "impact_financial", label: t("impactFinancial"), type: "select", options: scale4("impact") },
     { name: "impact_operational", label: t("impactOperational"), type: "select", options: scale4("impact") },
     { name: "impact_reputational", label: t("impactReputational"), type: "select", options: scale4("impact") },

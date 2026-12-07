@@ -229,6 +229,8 @@ Post-quantum fields, as governance item G-34 asks a supplier contract to state t
 
 `confidentiality_years` (0 to 100, optional) records how long the data of a process must stay confidential. The matrix marks each process with `high_quantum_risk` at 10 years or more, as the EU PQC Coordinated Implementation Roadmap v1.1 (2025) counts it (sec. 4.2 and 5), and its stats count `high_quantum_risk` and `confidentiality_not_assessed` apart.
 
+`dependent_asset_ids` lists the assets a process depends on. Each must be an asset of the organization, or the request is refused with 422 naming the ones that are not; duplicates are dropped and an empty list clears the field. When a scan is created, manually or by a schedule, the assets of a process with 10 or more years of confidentiality are written into its `config_snapshot` as `pq_high_risk_targets` (target and years), and the scanner reports a refused hybrid post-quantum key exchange on them as MEDIUM instead of INFO.
+
 ## ACN Export (Italy)
 
 | Method | Path | Description | Auth |

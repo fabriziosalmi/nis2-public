@@ -5,11 +5,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api-client'
 import { useAuthStore } from '@/stores/auth-store'
 
-export function useAssets(page = 1) {
+export function useAssets(page = 1, pageSize?: number) {
   const user = useAuthStore((s) => s.user)
   return useQuery({
-    queryKey: ['assets', page],
-    queryFn: () => api.listAssets(page),
+    queryKey: ['assets', page, pageSize],
+    queryFn: () => api.listAssets(page, pageSize),
     enabled: !!user,
     staleTime: 30_000,
   })

@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Fabrizio Salmi <fabrizio.salmi@gmail.com>
 # SPDX-License-Identifier: AGPL-3.0-only
 # NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
+import ipaddress
 from dataclasses import dataclass, field
 from datetime import date
 from typing import List, Dict, Any, Optional, Sequence
@@ -440,6 +441,41 @@ class ComplianceEngine:
             ))
         return findings
 
+    def _pq_high_risk_years(self, host: ScanResult) -> Optional[int]:
+        """The longest confidentiality, in years, of the high quantum risk
+        targets this host matches: by name, by address, or by address inside a
+        range. None when it matches none."""
+        entries = getattr(self.config, 'pq_high_risk_targets', None) or []
+        name = (host.target or '').strip().rstrip('.').lower()
+        try:
+            address = ipaddress.ip_address(host.ip) if host.ip else None
+        except ValueError:
+            address = None
+        best: Optional[int] = None
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            target = str(entry.get('target') or '').strip().rstrip('.').lower()
+            years = entry.get('years')
+            if not target or not isinstance(years, int) or isinstance(years, bool):
+                continue
+            if '/' in target:
+                try:
+                    network = ipaddress.ip_network(target, strict=False)
+                except ValueError:
+                    continue
+                hit = address is not None and address in network
+            else:
+                try:
+                    wanted = ipaddress.ip_address(target)
+                except ValueError:  # a name, not an address
+                    hit = target == name
+                else:
+                    hit = address is not None and address == wanted
+            if hit and (best is None or years > best):
+                best = years
+        return best
+
     def _evaluate_pq_hybrid(self, host: ScanResult, port: Any,
                             info: Dict[str, Any]) -> List[ComplianceFinding]:
         """INFO when the server does not accept the hybrid post-quantum key
@@ -451,6 +487,10 @@ class ComplianceEngine:
         (2025) counts data that must stay confidential for 10 years or more as
         high quantum risk, to be protected by the end of 2030 (sec. 4.2 and 5);
         that judgement belongs to the business impact analysis.
+
+        So the refusal is MEDIUM on a host that matches one of the targets the
+        API lists in `config.pq_high_risk_targets`: the assets that the BIA links
+        to a process with such data. "Not assessed" stays INFO everywhere.
         """
         if not info.get('handshake_ok') or 'pq_hybrid' not in info:
             return []
@@ -465,8 +505,17 @@ class ComplianceEngine:
                 + (f"A default client negotiated {negotiated} ({info.get('version')})."
                    if negotiated else f"Negotiated protocol: {info.get('version')}.")
             )
+            # The business impact analysis decides how much this matters: data
+            # that must stay confidential for a long time is what "store now,
+            # decrypt later" threatens.
+            years = self._pq_high_risk_years(host)
+            if years is not None:
+                detail += (
+                    f" The business impact analysis links this asset to a process whose data "
+                    f"must stay confidential for {years} years: high quantum risk."
+                )
             return [ComplianceFinding(
-                severity="INFO",
+                severity="MEDIUM" if years is not None else "INFO",
                 category="ENCRYPTION",
                 message=f"Port {port} does not accept the hybrid post-quantum key exchange {group}",
                 rationale=(

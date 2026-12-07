@@ -223,6 +223,8 @@ Campi post-quantum, come la voce di governance G-34 chiede che il contratto li i
 
 `confidentiality_years` (da 0 a 100, facoltativo) indica per quanti anni i dati del processo devono restare riservati. La matrice segna ogni processo con `high_quantum_risk` da 10 anni in su, come li considera la EU PQC Coordinated Implementation Roadmap v1.1 (2025, sez. 4.2 e 5), e le sue statistiche contano a parte `high_quantum_risk` e `confidentiality_not_assessed`.
 
+`dependent_asset_ids` elenca gli asset da cui dipende un processo. Ognuno deve essere un asset dell'organizzazione, altrimenti la richiesta è rifiutata con 422 indicando quelli che non lo sono; i duplicati sono eliminati e una lista vuota svuota il campo. Quando si crea una scansione, a mano o da una pianificazione, gli asset di un processo con 10 o più anni di riservatezza sono scritti nel suo `config_snapshot` come `pq_high_risk_targets` (target e anni), e lo scanner segnala su di essi il rifiuto dello scambio di chiavi ibrido post-quantum come MEDIUM invece che INFO.
+
 ## Esportazione ACN (Italia)
 
 | Metodo | Percorso | Descrizione | Auth |

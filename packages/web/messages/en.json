@@ -1524,7 +1524,10 @@
     "processUpdateFailed": "Could not update the process",
     "processDeleteFailed": "Could not remove the process",
     "confidentialityYears": "Confidentiality period (years)",
-    "confidentialityHint": "How long the data of this process must stay confidential. The EU PQC roadmap treats 10 years or more as high quantum risk."
+    "confidentialityHint": "How long the data of this process must stay confidential. The EU PQC roadmap treats 10 years or more as high quantum risk.",
+    "dependentAssets": "Assets this process depends on",
+    "dependentAssetsHint": "When its data must stay confidential for 10 years or more, a scan reports a missing hybrid post-quantum key exchange on these assets as MEDIUM instead of INFO.",
+    "dependentAssetsEmpty": "No assets yet. Add them under Assets."
   },
   "acnExport": {
     "art18": "ACN relevant suppliers export",
