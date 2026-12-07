@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Fabrizio Salmi <fabrizio.salmi@gmail.com>
 # SPDX-License-Identifier: AGPL-3.0-only
 # NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
-"""The dossier's "Cryptographic readiness" section, and the translated
-governance item titles.
+"""The dossier's "Cryptographic readiness" section.
 
 The section brings together three sources the platform already holds:
 
@@ -24,51 +23,12 @@ rendered as entered, escaped.
 from __future__ import annotations
 
 import html
-import json
-import logging
-from functools import lru_cache
-from pathlib import Path
 from typing import Any, Iterable
 
 # Same threshold as the BIA matrix, defined once there.
 from app.routers.bia import HIGH_QUANTUM_RISK_YEARS
 
-logger = logging.getLogger(__name__)
-
 HYBRID_GROUP = "X25519MLKEM768"
-
-# The web app's catalogues: packages/web/messages in the repository, copied to
-# /app/packages/web/messages in the API image (packages/api/Dockerfile).
-_MESSAGE_DIRS = (
-    Path(__file__).resolve().parents[3] / "web" / "messages",
-    Path("/app/packages/web/messages"),
-)
-
-
-@lru_cache(maxsize=8)
-def governance_titles(locale: str) -> dict[str, str]:
-    """item_id -> translated title, from the web app's message catalogue.
-
-    Empty when the catalogue cannot be read, so the caller falls back to the
-    title stored with the item: a missing file degrades the language of a
-    title, it never drops the row.
-    """
-    for directory in _MESSAGE_DIRS:
-        path = directory / f"{locale}.json"
-        if not path.is_file():
-            continue
-        try:
-            items = json.loads(path.read_text(encoding="utf-8"))["governance"]["items"]
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            logger.warning("governance titles unreadable in %s: %s", path, exc)
-            return {}
-        return {
-            item_id: entry["title"]
-            for item_id, entry in items.items()
-            if isinstance(entry, dict) and entry.get("title")
-        }
-    logger.warning("no message catalogue for locale %s; governance titles stay as stored", locale)
-    return {}
 
 
 def _chain_text(entries: Any) -> str:

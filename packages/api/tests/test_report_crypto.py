@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Fabrizio Salmi <fabrizio.salmi@gmail.com>
 # SPDX-License-Identifier: AGPL-3.0-only
 # NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
-"""The dossier's "Cryptographic readiness" section and its translated
-governance titles.
+"""The dossier's "Cryptographic readiness" section.
 
 The TLS rows are read from stored `tls_info` JSON. The shapes below are the
 ones the scanner writes: `chain_keys` entries carry position, algorithm,
@@ -12,7 +11,6 @@ recorded before those fields existed must read "not assessed", never "no".
 """
 from __future__ import annotations
 
-import json
 import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -21,9 +19,9 @@ from types import SimpleNamespace
 import pytest
 
 from app.tasks import report_crypto, report_tasks
+from app.utils import web_messages
 
 LANGUAGES = ("en", "it", "fr", "de", "es")
-WEB_MESSAGES = Path(__file__).resolve().parents[2] / "web" / "messages"
 
 P256_CHAIN = [
     {"position": "leaf", "algorithm": "EC", "curve": "secp256r1", "bits": 256, "subject": "a.example"},
@@ -149,41 +147,13 @@ def test_the_section_is_part_of_the_dossier():
 
 
 # ---------------------------------------------------------------------------
-# Translated governance titles
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("lang", LANGUAGES)
-def test_governance_titles_come_from_the_web_catalogue(lang):
-    expected = json.loads((WEB_MESSAGES / f"{lang}.json").read_text())["governance"]["items"]
-    titles = report_crypto.governance_titles(lang)
-    assert titles["G-34"] == expected["G-34"]["title"]
-    assert len(titles) == len(expected)
-
-
-def test_a_missing_catalogue_falls_back_to_nothing(monkeypatch, tmp_path):
-    monkeypatch.setattr(report_crypto, "_MESSAGE_DIRS", (tmp_path,))
-    report_crypto.governance_titles.cache_clear()
-    try:
-        assert report_crypto.governance_titles("it") == {}
-    finally:
-        report_crypto.governance_titles.cache_clear()
-
-
-def test_the_image_copies_the_catalogues():
-    dockerfile = (Path(__file__).resolve().parents[1] / "Dockerfile").read_text()
-    assert "COPY packages/web/messages /app/packages/web/messages" in dockerfile
-    assert Path("/app/packages/web/messages") in report_crypto._MESSAGE_DIRS
-
-
-# ---------------------------------------------------------------------------
 # End to end through the HTML renderer
 # ---------------------------------------------------------------------------
 
 
 def test_the_html_dossier_carries_the_section_and_translated_titles(tmp_path, monkeypatch):
     monkeypatch.setattr(report_tasks, "REPORTS_DIR", str(tmp_path))
-    titles = report_crypto.governance_titles("it")
+    titles = web_messages.governance_titles("it")
     ctx = _ctx(
         governance=[{"item_id": "G-34", "title": titles["G-34"], "priority": "HIGH",
                      "status": "not_started", "ref": "Art. 21(2)(d)"}],

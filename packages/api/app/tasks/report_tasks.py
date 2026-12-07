@@ -54,7 +54,8 @@ from celery.signals import task_postrun
 from app.tasks.celery_app import celery_app
 from app.utils import report_dedup
 from app.utils.report_i18n import t as _t, normalize_locale
-from app.tasks import report_crypto
+from app.utils import web_messages
+from app.tasks import report_board, report_crypto
 
 logger = logging.getLogger(__name__)
 
@@ -248,6 +249,7 @@ async def _generate_report(
             from app.models.incident import Incident
             from app.models.vendor import Vendor
             from app.models.bia import BusinessProcess
+            from app.models.board_decision import BoardDecision
 
             oid = scan.organization_id
             gov = (await db.execute(
@@ -266,7 +268,10 @@ async def _generate_report(
                 select(BusinessProcess).where(BusinessProcess.organization_id == oid)
                 .order_by(BusinessProcess.criticality_level, BusinessProcess.name)
             )).scalars().all()
-            titles = report_crypto.governance_titles(normalize_locale(locale))
+            decisions = (await db.execute(
+                select(BoardDecision).where(BoardDecision.organization_id == oid)
+            )).scalars().all()
+            titles = web_messages.governance_titles(normalize_locale(locale))
             nis2_ctx = {
                 "governance": [
                     {"item_id": g.item_id, "title": titles.get(g.item_id) or g.title,
@@ -294,6 +299,7 @@ async def _generate_report(
                      "conf_years": p.confidentiality_years} for p in procs
                 ],
                 "tls_endpoints": report_crypto.tls_endpoints(results),
+                "board": report_board.board_context(list(decisions)),
             }
 
     # Create the org-specific directory first to make sure it exists
@@ -1004,6 +1010,8 @@ def _nis2_sections_html(ctx: dict | None, locale: str) -> str:
             f'<th>{_h(_nl(locale, "h_priority"))}</th><th>{_h(_nl(locale, "h_ref"))}</th>'
             f'<th>{_h(_nl(locale, "h_status"))}</th></tr></thead><tbody>{rows}</tbody></table>'
         )
+
+    out += report_board.section_html(ctx, locale)
 
     incs = ctx.get("incidents") or []
     if incs:
