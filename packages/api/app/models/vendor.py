@@ -8,10 +8,10 @@ Tracks critical suppliers and their security posture for supply chain risk.
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, false
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -95,3 +95,19 @@ class Vendor(TimestampMixin, Base):
     acn_criteri_rilevanza: Mapped[Optional[list]] = mapped_column(
         JSONB, nullable=True
     )  # subset of ["fornitura_ict", "fornitura_non_fungibile"]
+
+    # Post-quantum migration, as governance item G-34 asks a supplier contract
+    # to state it. Not part of the security_score formula, whose factors and
+    # weights stay as published. Validation lives in app/routers/vendors.py.
+    pqc_roadmap_received_on: Mapped[Optional[date]] = mapped_column(
+        Date, nullable=True
+    )  # when the supplier's migration roadmap was received; None = not received
+    pqc_contract_clause: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )  # the contract states algorithms, migration timeline, cost and liability
+    pqc_migration_deadline: Mapped[Optional[date]] = mapped_column(
+        Date, nullable=True
+    )  # the date the supplier committed to complete its migration
+    pqc_cost_bearer: Mapped[Optional[str]] = mapped_column(
+        String(20), nullable=True
+    )  # one of PQC_COST_BEARERS in app/routers/vendors.py

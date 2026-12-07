@@ -208,6 +208,8 @@ Decisioni degli organi di amministrazione e direttivi (D.Lgs 138/2024, art. 23; 
 | DELETE | `/api/v1/vendors/{vendor_id}` | Rimuove un fornitore | Sì |
 | GET | `/api/v1/vendors/score-formula` | La formula di punteggio del rischio fornitori applicata dalla piattaforma, pubblicata perché un punteggio possa essere verificato a mano | Sì |
 
+Campi post-quantum, come la voce di governance G-34 chiede che il contratto li indichi: `pqc_roadmap_received_on` (data, non futura; vuota se la roadmap non è arrivata), `pqc_contract_clause` (booleano, predefinito false), `pqc_migration_deadline` (la data a cui il fornitore si è impegnato) e `pqc_cost_bearer` (`supplier`, `customer` o `shared`). Non entrano nel punteggio di rischio del fornitore.
+
 ## Analisi di Impatto Aziendale (BIA)
 
 | Metodo | Percorso | Descrizione | Auth |
@@ -218,6 +220,8 @@ Decisioni degli organi di amministrazione e direttivi (D.Lgs 138/2024, art. 23; 
 | GET | `/api/v1/bia/{process_id}` | Dettagli del processo aziendale | Sì |
 | PATCH | `/api/v1/bia/{process_id}` | Aggiorna un processo aziendale (RTO / RPO / criticità / dipendenze) | Sì |
 | DELETE | `/api/v1/bia/{process_id}` | Rimuove un processo aziendale | Sì |
+
+`confidentiality_years` (da 0 a 100, facoltativo) indica per quanti anni i dati del processo devono restare riservati. La matrice segna ogni processo con `high_quantum_risk` da 10 anni in su, come li considera la EU PQC Coordinated Implementation Roadmap v1.1 (2025, sez. 4.2 e 5), e le sue statistiche contano a parte `high_quantum_risk` e `confidentiality_not_assessed`.
 
 ## Esportazione ACN (Italia)
 

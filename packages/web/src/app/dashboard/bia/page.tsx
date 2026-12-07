@@ -65,6 +65,9 @@ export default function BiaPage() {
     { name: "rto_hours", label: t("colRto"), type: "number", min: 0, hint: t("rtoHint") },
     { name: "rpo_hours", label: t("colRpo"), type: "number", min: 0, hint: t("rpoHint") },
     { name: "mtpd_hours", label: t("colMtpd"), type: "number", min: 0, hint: t("mtpdHint") },
+    // Bounds as in ProcessCreate (app/routers/bia.py).
+    { name: "confidentiality_years", label: t("confidentialityYears"), type: "number", min: 0, max: 100,
+      hint: t("confidentialityHint") },
     { name: "impact_financial", label: t("impactFinancial"), type: "select", options: scale4("impact") },
     { name: "impact_operational", label: t("impactOperational"), type: "select", options: scale4("impact") },
     { name: "impact_reputational", label: t("impactReputational"), type: "select", options: scale4("impact") },

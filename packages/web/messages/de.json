@@ -1462,7 +1462,15 @@
     "cpvCodes": "CPV-Codes",
     "cpvHint": "Durch Kommas getrennt, im Format XXXXXXXX-Y (acht Ziffern und die Prüfziffer).",
     "criterionIct": "Kriterium: IKT-Lieferung (Anhang I, Nummern 8 und 9, D.Lgs 138/2024)",
-    "criterionNonFungible": "Kriterium: nicht austauschbare Lieferung"
+    "criterionNonFungible": "Kriterium: nicht austauschbare Lieferung",
+    "pqcRoadmapReceivedOn": "Post-Quanten-Roadmap erhalten am",
+    "pqcRoadmapHint": "Leer lassen, wenn der Lieferant keine geschickt hat.",
+    "pqcContractClause": "Der Vertrag nennt die unterstützten Algorithmen, den Zeitplan der Post-Quanten-Migration und wer deren Kosten und Haftung trägt",
+    "pqcMigrationDeadline": "Migration zugesagt bis",
+    "pqcCostBearer": "Kosten der Migration trägt",
+    "costSupplier": "Der Lieferant",
+    "costCustomer": "Unsere Organisation",
+    "costShared": "Geteilt"
   },
   "bia": {
     "title": "Business Impact",
@@ -1514,7 +1522,9 @@
     "processDeleted": "Prozess entfernt",
     "processCreateFailed": "Prozess konnte nicht hinzugefügt werden",
     "processUpdateFailed": "Prozess konnte nicht aktualisiert werden",
-    "processDeleteFailed": "Prozess konnte nicht entfernt werden"
+    "processDeleteFailed": "Prozess konnte nicht entfernt werden",
+    "confidentialityYears": "Vertraulichkeitsdauer (Jahre)",
+    "confidentialityHint": "Wie lange die Daten dieses Prozesses vertraulich bleiben müssen. Die PQC-Roadmap der EU stuft 10 Jahre oder mehr als hohes Quantenrisiko ein."
   },
   "acnExport": {
     "art18": "ACN-Export relevanter Lieferanten",

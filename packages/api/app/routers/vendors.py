@@ -32,7 +32,7 @@ Call POST /vendors/{id}/score/apply to persist the computed score.
 
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -391,7 +391,40 @@ class Art18Fields(BaseModel):
         return normalise_criteria(v)
 
 
-class VendorCreate(Art18Fields):
+# Who pays for the supplier's post-quantum migration, as governance item G-34
+# asks the contract to state.
+PQC_COST_BEARERS = ("supplier", "customer", "shared")
+
+
+class PqcFields(BaseModel):
+    """Post-quantum migration fields. They do not enter compute_vendor_score."""
+
+    pqc_roadmap_received_on: Optional[date] = None
+    # Not Optional: the column is NOT NULL, and create passes every field.
+    # On update an unsent field is still left out by exclude_unset.
+    pqc_contract_clause: bool = False
+    pqc_migration_deadline: Optional[date] = None
+    pqc_cost_bearer: Optional[str] = None
+
+    @field_validator("pqc_roadmap_received_on")
+    @classmethod
+    def _received_not_in_future(cls, v):
+        # A roadmap cannot have been received on a day that has not come yet.
+        if v is not None and v > date.today():
+            raise ValueError("pqc_roadmap_received_on cannot be in the future")
+        return v
+
+    @field_validator("pqc_cost_bearer", mode="before")
+    @classmethod
+    def _cost_bearer(cls, v):
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        if v not in PQC_COST_BEARERS:
+            raise ValueError(f"pqc_cost_bearer must be one of {', '.join(PQC_COST_BEARERS)}")
+        return v
+
+
+class VendorCreate(PqcFields, Art18Fields):
     name: str
     vendor_type: str = "ict_service"
     criticality: int = Field(ge=1, le=4, default=2)
@@ -411,7 +444,7 @@ class VendorCreate(Art18Fields):
     acn_rilevanza_art18: bool = False
 
 
-class VendorUpdate(Art18Fields):
+class VendorUpdate(PqcFields, Art18Fields):
     name: Optional[str] = None
     vendor_type: Optional[str] = None
     criticality: Optional[int] = Field(None, ge=1, le=4)
@@ -451,6 +484,10 @@ class VendorOut(BaseModel):
     acn_paese_sede_legale: Optional[str] = None
     acn_codici_cpv: Optional[list[str]] = None
     acn_criteri_rilevanza: Optional[list[str]] = None
+    pqc_roadmap_received_on: Optional[date] = None
+    pqc_contract_clause: bool = False
+    pqc_migration_deadline: Optional[date] = None
+    pqc_cost_bearer: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
