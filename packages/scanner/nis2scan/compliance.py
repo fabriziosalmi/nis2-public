@@ -657,7 +657,13 @@ class ComplianceEngine:
             # and with no SNI it was frequently reading a different site's
             # certificate altogether. Now the probe validates for real, so
             # these are the first TLS trust findings the scanner can support.
-            if info.get('chain_valid') is False:
+            # An expired leaf stops verification with its own code and has its
+            # own finding below; reporting the chain as well counted it twice.
+            expired_is_the_cause = (
+                info.get('chain_verify_code') == tls_chain.VERIFY_CERT_HAS_EXPIRED
+                and info.get('expired') is True
+            )
+            if info.get('chain_valid') is False and not expired_is_the_cause:
                 detail = info.get('chain_error') or 'chain verification failed'
                 if info.get('hostname_match') is False:
                     # The same failed verification as an untrusted chain: one
@@ -745,7 +751,7 @@ class ComplianceEngine:
                     target=host.ip,
                     reference="NIS2 Directive Art. 21.2.h (Cryptography)",
                     cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:H",
-                    technical_detail="Certificate date is past 'notAfter' field.",
+                    technical_detail=f"Certificate notAfter: {info.get('not_after', 'unknown')}",
                     remediation="Renew the SSL certificate immediately.",
                     remediation_cost="Medium",
                     remediation_effort="Low",

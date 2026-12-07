@@ -11,6 +11,7 @@ import itertools
 import re
 from typing import List, Dict, Any
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
 import dns.resolver
 import dns.zone
@@ -493,6 +494,7 @@ class Scanner:
         except ssl.SSLCertVerificationError as exc:
             result['chain_valid'] = False
             result['chain_error'] = exc.verify_message or str(exc)
+            result['chain_verify_code'] = getattr(exc, 'verify_code', None)
             mismatch = self._classify_verification_failure(
                 getattr(exc, 'verify_code', None)
             )
@@ -521,6 +523,14 @@ class Scanner:
                     result['cipher'] = cipher_info[0]
                     result['cipher_bits'] = cipher_info[2]
                 served_chain = chain.read_chain(ssl_obj, verified=False)
+                # Expiry, from the certificate itself. The "SSL Certificate
+                # Expired" finding read `expired`, which nothing wrote, so an
+                # expired certificate surfaced only as a chain that does not
+                # validate. None when the certificate could not be read.
+                leaf = chain.leaf_fields(ssl_obj.getpeercert(binary_form=True))
+                if leaf:
+                    result['not_after'] = leaf['not_after'].isoformat()
+                    result['expired'] = leaf['not_after'] < datetime.now(timezone.utc)
                 if hasattr(ssl_obj, 'group'):
                     result['group'] = ssl_obj.group()
             result['handshake_ok'] = True

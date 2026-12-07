@@ -239,10 +239,19 @@ class CertificateAnalyzer:
         return info
 
     async def _get_certificate(self, info: CertificateInfo) -> None:
-        """Connect and extract certificate details."""
+        """Connect and extract certificate details.
+
+        The certificate is read without verifying it. This used CERT_OPTIONAL,
+        which in client mode means CERT_REQUIRED (Python ssl documentation),
+        so an expired, self-signed or untrusted certificate aborted the
+        handshake: the page showed "TLS handshake failed" and a score of 0 for
+        exactly the certificates it exists to report, and its expiry,
+        self-signed and chain findings could not fire. Trust is judged
+        separately, in _analyze_chain.
+        """
         context = ssl.create_default_context()
         context.check_hostname = False
-        context.verify_mode = ssl.CERT_OPTIONAL
+        context.verify_mode = ssl.CERT_NONE
 
         conn = asyncio.open_connection(
             info.connect_ip or info.domain,
@@ -253,12 +262,20 @@ class CertificateAnalyzer:
         reader, writer = await asyncio.wait_for(conn, timeout=self.timeout)
 
         ssl_obj = writer.get_extra_info("ssl_object")
-        cert = ssl_obj.getpeercert()
         cert_bin = ssl_obj.getpeercert(binary_form=True)
+        info.tls_version = ssl_obj.version() or ""
+        cipher = ssl_obj.cipher()
+        info.cipher_suite = cipher[0] if cipher else ""
 
         writer.close()
-        await writer.wait_closed()
+        try:
+            await writer.wait_closed()
+        except OSError as exc:  # a reset on close does not undo what was read
+            logger.debug("Closing the certificate connection to %s: %s", info.domain, exc)
 
+        # Without verification getpeercert() returns an empty dictionary, so
+        # every field is read from the DER.
+        cert = tls_chain.leaf_fields(cert_bin)
         if not cert:
             raise ValueError("No certificate returned")
 
@@ -272,43 +289,23 @@ class CertificateAnalyzer:
             except socket.gaierror:
                 pass
 
-        # Subject
-        for rdn in cert.get("subject", ()):
-            for attr, val in rdn:
-                info.subject[attr] = val
-
-        # Issuer
-        for rdn in cert.get("issuer", ()):
-            for attr, val in rdn:
-                info.issuer[attr] = val
-
-        # Serial
-        info.serial_number = str(cert.get("serialNumber", ""))
+        info.subject.update(cert["subject"])
+        info.issuer.update(cert["issuer"])
+        info.serial_number = cert["serial_number"]
 
         # Fingerprint
         info.fingerprint_sha256 = hashlib.sha256(cert_bin).hexdigest()
         info.der = cert_bin
 
-        # Validity
-        not_before = cert.get("notBefore")
-        not_after = cert.get("notAfter")
-        if not_before:
-            info.not_before = datetime.strptime(not_before, "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
-        if not_after:
-            info.not_after = datetime.strptime(not_after, "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+        info.not_before = cert["not_before"]
+        info.not_after = cert["not_after"]
 
         # SANs
-        for type_name, value in cert.get("subjectAltName", ()):
-            if type_name == "DNS":
-                info.sans.append(value)
-                if value.startswith("*."):
-                    info.is_wildcard = True
-                    info.wildcard_domains.append(value)
-
-        # TLS version & cipher
-        info.tls_version = ssl_obj.version() or ""
-        cipher = ssl_obj.cipher()
-        info.cipher_suite = cipher[0] if cipher else ""
+        for value in cert["dns_names"]:
+            info.sans.append(value)
+            if value.startswith("*."):
+                info.is_wildcard = True
+                info.wildcard_domains.append(value)
 
         # cipher[2] is the SYMMETRIC key length of the negotiated suite. It was
         # assigned to `key_size` and then compared against RSA thresholds, so a
@@ -469,6 +466,14 @@ class CertificateAnalyzer:
 
         except ssl.SSLCertVerificationError as e:
             info.chain_valid = False
+            # Verification stopped on a fault the page reports on its own: an
+            # expired leaf (_analyze_expiry) or a self-signed one
+            # (_detect_ca_type). A second finding would count it twice.
+            code = getattr(e, "verify_code", None)
+            if (code == tls_chain.VERIFY_CERT_HAS_EXPIRED and info.is_expired) or (
+                code == tls_chain.VERIFY_DEPTH_ZERO_SELF_SIGNED and info.subject == info.issuer
+            ):
+                return
             # The scan reports the same failure; both take the severity from
             # one vector. This was CRITICAL with no vector behind it, while the
             # scan said HIGH for the same certificate.

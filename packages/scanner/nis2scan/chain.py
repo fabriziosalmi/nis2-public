@@ -95,6 +95,67 @@ def _common_name(name: Any) -> str:
     return name.rfc4514_string()
 
 
+# OpenSSL's long names, the keys ssl.getpeercert() used, for the attributes a
+# server certificate carries. Anything else is keyed by its dotted OID.
+_NAME_KEYS = {
+    "2.5.4.3": "commonName",
+    "2.5.4.5": "serialNumber",
+    "2.5.4.6": "countryName",
+    "2.5.4.7": "localityName",
+    "2.5.4.8": "stateOrProvinceName",
+    "2.5.4.10": "organizationName",
+    "2.5.4.11": "organizationalUnitName",
+    "1.2.840.113549.1.9.1": "emailAddress",
+    "0.9.2342.19200300.100.1.25": "domainComponent",
+}
+
+# OpenSSL verify codes (include/openssl/x509_vfy.h) for a fault that has its
+# own finding: when verification stops on one of them, the generic "chain does
+# not validate" finding would report the same fault a second time.
+VERIFY_CERT_HAS_EXPIRED = 10
+VERIFY_DEPTH_ZERO_SELF_SIGNED = 18
+
+
+def leaf_fields(der: Optional[bytes]) -> Optional[Dict[str, Any]]:
+    """Subject, issuer, serial, validity and DNS names of one certificate.
+
+    Read from the DER, because ssl.getpeercert() returns its dictionary only
+    for a certificate that was verified: a connection that must also read an
+    expired, self-signed or untrusted certificate gets an empty one. None when
+    the bytes do not parse.
+    """
+    if not der:
+        return None
+    try:
+        from cryptography import x509
+
+        cert = x509.load_der_x509_certificate(der)
+
+        def _name(name: Any) -> Dict[str, str]:
+            out: Dict[str, str] = {}
+            for attr in name:
+                out[_NAME_KEYS.get(attr.oid.dotted_string, attr.oid.dotted_string)] = str(attr.value)
+            return out
+
+        try:
+            sans = cert.extensions.get_extension_for_class(
+                x509.SubjectAlternativeName).value.get_values_for_type(x509.DNSName)
+        except x509.ExtensionNotFound:
+            sans = []
+        serial = f"{cert.serial_number:X}"
+        return {
+            "subject": _name(cert.subject),
+            "issuer": _name(cert.issuer),
+            # Upper-case hex, even length, as getpeercert() printed it.
+            "serial_number": serial if len(serial) % 2 == 0 else "0" + serial,
+            "not_before": cert.not_valid_before_utc,
+            "not_after": cert.not_valid_after_utc,
+            "dns_names": list(sans),
+        }
+    except Exception:
+        return None
+
+
 def describe(ders: List[bytes]) -> List[Dict[str, Any]]:
     """One entry per certificate: position, key algorithm, size or curve, names.
 
