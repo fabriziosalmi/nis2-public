@@ -145,21 +145,10 @@ def test_the_certificates_page_reports_another_name_as_the_same_high(tmp_path, m
 
 
 # ---------------------------------------------------------------------------
-# Every scan finding with a vector: the label is the vector's band
+# Every scan finding with a vector: the label is the vector's band.
+# Six disagreed until 2026-12-07; each now follows its vector, or (domain
+# expiry) publishes no vector because it has no attack vector.
 # ---------------------------------------------------------------------------
-
-# Findings whose label disagrees with the band of their own vector, measured
-# on 2026-12-07. Each needs a decision (change the label or the vector), not
-# a silent fix here. The list may only shrink: a new disagreement fails.
-KNOWN_DISAGREEMENTS = {
-    "Weak TLS Versions Supported": ("HIGH", "MEDIUM"),
-    "DNS Zone Transfer (AXFR) Allowed": ("CRITICAL", "HIGH"),
-    "DNSSEC Not Enabled": ("MEDIUM", "LOW"),
-    "Domain Expiring Soon": ("HIGH", "MEDIUM"),
-    "Leaked Secret Detected": ("CRITICAL", "HIGH"),
-    "Sensitive File Exposed": ("CRITICAL", "HIGH"),
-}
-
 
 def _findings_with_a_vector():
     import ast
@@ -188,7 +177,7 @@ def _vector_of(expr):
 def test_every_scan_finding_is_labelled_with_the_band_of_its_vector():
     import ast
 
-    seen, wrong = set(), []
+    checked, wrong = 0, []
     for line, kw in _findings_with_a_vector():
         vector = _vector_of(kw["cvss_vector"])
         if not vector:
@@ -201,13 +190,10 @@ def test_every_scan_finding_is_labelled_with_the_band_of_its_vector():
             # Derived in place: it must be derived from the vector it publishes.
             expected = f"cvss.severity_band(cvss.score_for({ast.unparse(kw['cvss_vector'])}))"
             label = band if ast.unparse(sev) == expected else ast.unparse(sev)
-        message = ast.unparse(kw["message"])
-        known = [k for k in KNOWN_DISAGREEMENTS if k in message]
-        if known:
-            seen.add(known[0])
-            assert (label, band) == KNOWN_DISAGREEMENTS[known[0]], (line, message)
-            continue
+        checked += 1
         if label != band:
-            wrong.append((line, label, band, message[:70]))
+            wrong.append((line, label, band, ast.unparse(kw["message"])[:70]))
+    # 21 findings publish a vector (measured 2026-12-07); far fewer means the
+    # parse missed them and the check below proves nothing.
+    assert checked > 10, checked
     assert wrong == []
-    assert seen == set(KNOWN_DISAGREEMENTS), "a listed disagreement is gone: remove it from the list"

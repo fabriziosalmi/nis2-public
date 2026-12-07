@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Scan severities follow their CVSS vectors**: a scan finding that publishes a CVSS v3.1 vector is now labelled with that vector's band (Table 14 of the specification), and a test fails when a label and its vector disagree. Six findings change, and host scores change with them (CRITICAL -50, HIGH -20, MEDIUM -10, LOW -5):
+  - Weak TLS versions supported: HIGH to MEDIUM (5.9).
+  - DNS zone transfer (AXFR) allowed: CRITICAL to HIGH (8.6).
+  - DNSSEC not enabled: MEDIUM to LOW (3.7).
+  - Leaked secret detected: CRITICAL to HIGH (7.5).
+  - Sensitive file exposed: CRITICAL to HIGH (7.5).
+  - Domain expiring soon: stays HIGH and no longer publishes a CVSS vector or score, because an expiry date has no attack vector.
+
+  A host whose worst finding was one of these is no longer counted as a critical-risk host. Scans completed before the change keep their stored severities and scores.
+- **Certificate verification failures have one severity**: an untrusted chain and a certificate that does not cover the hostname are HIGH, from one CVSS vector (7.4), in the scan and on the certificates page, which reported CRITICAL.
+
 ## [2.6.23] - 2026-09-29
 
 ### Added
