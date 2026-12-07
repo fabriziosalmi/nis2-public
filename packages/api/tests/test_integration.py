@@ -550,6 +550,49 @@ class TestVendorArt18Fields:
         assert body["summary"]["incomplete_for_art18"] == 1
 
 
+class TestVendorContractAndAuditFields:
+    """The contract reference, contract expiry, audit dates and risk notes are
+    returned by the API after create and update, so the edit form opens them
+    with what was saved."""
+
+    def test_round_trip(self, fresh_client):
+        client = fresh_client
+        _register_org(client, "vendor-contract")
+        r = client.post(
+            "/api/v1/vendors",
+            json={
+                "name": "Fornitore Contratto",
+                "contract_ref": "CTR-2026-07",
+                "contract_expiry": "2027-01-31",
+                "last_audit_date": "2026-06-01",
+                "risk_notes": "Reviewed",
+            },
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 201, r.text
+        created = r.json()
+        assert created["contract_ref"] == "CTR-2026-07"
+        assert created["contract_expiry"].startswith("2027-01-31")
+        assert created["last_audit_date"].startswith("2026-06-01")
+        assert created["next_audit_date"] is None
+
+        r = client.patch(
+            f"/api/v1/vendors/{created['id']}",
+            json={"next_audit_date": "2027-06-01", "contract_ref": "CTR-2027-01"},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 200, r.text
+
+        items = {v["name"]: v for v in client.get("/api/v1/vendors").json()["items"]}
+        stored = items["Fornitore Contratto"]
+        assert stored["contract_ref"] == "CTR-2027-01"
+        assert stored["contract_expiry"].startswith("2027-01-31")
+        assert stored["last_audit_date"].startswith("2026-06-01")
+        assert stored["next_audit_date"].startswith("2027-06-01")
+        # The server prepends its own audit lines (the score computed at creation).
+        assert stored["risk_notes"].endswith("Reviewed")
+
+
 class TestGovernanceTemplateSync:
     """An organization seeded before G-31 to G-34 existed receives them from
     /governance/sync-template, keeps its own status, owner and evidence, and a

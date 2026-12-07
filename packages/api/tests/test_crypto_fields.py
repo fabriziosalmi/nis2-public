@@ -266,3 +266,39 @@ def test_the_pages_use_the_labels_and_send_the_api_field_names():
         assert f'value: "{bearer}"' in vendors, bearer
     assert 'name: "confidentiality_years"' in bia
     assert "max: 100" in bia.split('name: "confidentiality_years"')[1].split("}")[0]
+
+
+def test_vendor_out_returns_the_contract_audit_and_notes_fields_the_edit_form_shows():
+    expiry = datetime(2027, 1, 31, tzinfo=timezone.utc)
+    last = datetime(2026, 6, 1, tzinfo=timezone.utc)
+    nxt = datetime(2027, 6, 1, tzinfo=timezone.utc)
+    out = VendorOut.model_validate(_vendor(
+        contract_ref="CTR-2026-07", contract_expiry=expiry,
+        last_audit_date=last, next_audit_date=nxt, risk_notes="Reviewed",
+    )).model_dump()
+    assert out["contract_ref"] == "CTR-2026-07"
+    assert out["contract_expiry"] == expiry
+    assert out["last_audit_date"] == last
+    assert out["next_audit_date"] == nxt
+    assert out["risk_notes"] == "Reviewed"
+
+
+def test_vendor_out_leaves_the_contract_audit_and_notes_fields_empty_when_unset():
+    out = VendorOut.model_validate(_vendor(last_audit_date=None)).model_dump()
+    for key in ("contract_ref", "contract_expiry", "last_audit_date", "next_audit_date", "risk_notes"):
+        assert key in out and out[key] is None, key
+
+
+@pytest.mark.parametrize("model", [VendorCreate, VendorUpdate])
+@pytest.mark.parametrize("key", ["contract_expiry", "last_audit_date", "next_audit_date"])
+def test_a_plain_day_from_the_form_is_midnight_utc(model, key):
+    """Without a time zone asyncpg would read the value in the API process's
+    zone, and on a host set to Europe/Rome store the day before."""
+    v = model(name="x", **{key: "2027-01-31"})
+    assert getattr(v, key) == datetime(2027, 1, 31, tzinfo=timezone.utc)
+
+
+def test_a_date_with_its_own_offset_is_kept_as_sent():
+    v = VendorUpdate(contract_expiry="2027-01-31T00:00:00+02:00")
+    assert v.contract_expiry.utcoffset() == timedelta(hours=2)
+    assert VendorUpdate(contract_expiry=None).contract_expiry is None
