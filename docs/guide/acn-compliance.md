@@ -47,15 +47,24 @@ The platform provides continuous automated verification of the following technic
 
 ### Operational deadlines (D.Lgs 138/2024 + Determine ACN)
 
-| Deadline | Requirement |
-|----------|------------|
-| **31 December 2026** | Designation of the CSIRT referent for incident-reporting communications (Art. 23) |
-| **1 January 2027** | Start of the 24-hour Early Warning notification obligation (Art. 23) |
-| **July 2027** | Baseline security measures implementation (Determina 127434) |
-| **July 2027** | Vendor inventory completion + BIA + Risk Assessment |
-| **Continuous** | Periodic effectiveness verification |
+Fixed dates for entities first listed in the NIS list during 2026 (D.Lgs 138/2024, art. 7, c. 3, lett. a):
 
-The platform exposes `GET /api/v1/deadlines` with live countdown timers and urgency flags for each of these dates.
+| Deadline | Requirement | Source |
+|----------|-------------|--------|
+| **31 December 2026** | Designation of the CSIRT referent on the ACN Portal | Determinazione ACN 314287/2026, art. 7, c. 1 |
+| **From 1 January 2027** | Notification of significant incidents to CSIRT Italia, with the pre-notification within 24 hours | Determinazione ACN 127434/2026, art. 1, c. 2; D.Lgs 138/2024, art. 25, c. 5, lett. a) |
+| **31 July 2027** | Baseline security measures of annexes 1 and 2 of Determinazione ACN 379907/2025 | Determinazione ACN 127434/2026, art. 1, c. 1 |
+
+Entities listed in 2025 that remain on the list keep the terms of Determinazione ACN 379907/2025, art. 3: eighteen months for the baseline measures and nine months for incident notification, counted from receipt of the listing communication. The platform does not store that date, so it does not count these terms.
+
+Annual windows for every NIS entity:
+
+| Window | Requirement | Source |
+|--------|-------------|--------|
+| **15 April to 31 May** | Annual information update, including the list of relevant NIS suppliers | Determinazione ACN 314287/2026, art. 16, c. 1 and c. 3, lett. g); art. 18 |
+| **1 May to 30 June** | Listing and categorization of activities and services | Determinazione ACN 314287/2026, art. 20, c. 1 |
+
+The platform exposes `GET /api/v1/deadlines` with the days remaining and an urgency flag for each fixed date and for the close of the next open window.
 
 ## Determinazione 314287/2026, art. 18 -- Relevant NIS suppliers
 

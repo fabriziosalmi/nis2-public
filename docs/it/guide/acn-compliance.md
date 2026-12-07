@@ -47,15 +47,24 @@ La piattaforma offre una verifica automatizzata e continua delle seguenti misure
 
 ### Scadenze operative (D.Lgs 138/2024 + Determine ACN)
 
-| Scadenza | Requisito |
-|----------|------------|
-| **31 Dicembre 2026** | Designazione del referente CSIRT per comunicazioni e incident reporting (Art. 23) |
-| **1 Gennaio 2027** | Inizio obbligo notifica Early Warning entro 24 ore (Art. 23) |
-| **Luglio 2027** | Implementazione misure di sicurezza di base (Determina 127434) |
-| **Luglio 2027** | Completamento inventario fornitori + BIA + Risk Assessment |
-| **Continuo** | Verifica periodica dell'efficacia |
+Date fisse per i soggetti inseriti nell'elenco NIS nel corso del 2026 (D.Lgs 138/2024, art. 7, c. 3, lett. a):
 
-La piattaforma espone `GET /api/v1/deadlines` con timer in tempo reale e flag di urgenza per ciascuna di queste date.
+| Scadenza | Requisito | Fonte |
+|----------|-----------|-------|
+| **31 dicembre 2026** | Designazione del referente CSIRT sul Portale ACN | Determinazione ACN 314287/2026, art. 7, c. 1 |
+| **Dal 1° gennaio 2027** | Notifica degli incidenti significativi a CSIRT Italia, con pre-notifica entro 24 ore | Determinazione ACN 127434/2026, art. 1, c. 2; D.Lgs 138/2024, art. 25, c. 5, lett. a) |
+| **31 luglio 2027** | Misure di sicurezza di base degli allegati 1 e 2 della Determinazione ACN 379907/2025 | Determinazione ACN 127434/2026, art. 1, c. 1 |
+
+Per i soggetti inseriti nel 2025 che permangono nell'elenco restano i termini dell'art. 3 della Determinazione ACN 379907/2025: diciotto mesi per le misure di base e nove mesi per la notifica degli incidenti, dalla ricezione della comunicazione di inserimento. La piattaforma non conserva quella data, quindi non calcola questi termini.
+
+Finestre annuali per tutti i soggetti NIS:
+
+| Finestra | Requisito | Fonte |
+|----------|-----------|-------|
+| **Dal 15 aprile al 31 maggio** | Aggiornamento annuale delle informazioni, compreso l'elenco dei fornitori rilevanti NIS | Determinazione ACN 314287/2026, art. 16, c. 1 e c. 3, lett. g); art. 18 |
+| **Dal 1° maggio al 30 giugno** | Elencazione e categorizzazione delle attività e dei servizi | Determinazione ACN 314287/2026, art. 20, c. 1 |
+
+La piattaforma espone `GET /api/v1/deadlines` con i giorni rimanenti e un flag di urgenza per ogni data fissa e per la chiusura della prossima finestra annuale.
 
 ## Determinazione 314287/2026, art. 18 -- Fornitori rilevanti NIS
 

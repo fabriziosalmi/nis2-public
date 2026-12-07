@@ -824,7 +824,9 @@
     "disclaimerBody": "La checklist a 30 voci e questa matrice a 10 righe sono un'euristica didattica curata dalla community, mappata ad alto livello sui dieci sub-paragrafi dell'Art. 21(2). Non sono una riproduzione integrale del framework ACN ufficiale (NIST-derivato, dettagliato nelle Determinazioni 127434/2026 e successive). Per qualsiasi posizionamento di compliance in produzione fai riferimento direttamente alle linee guida ACN e ingaggia un consulente qualificato.",
     "deadlines": {
       "title": "Scadenze normative",
-      "subtitle": "Termini di legge dal D.Lgs 138/2024 e dalle determine ACN.",
+      "subtitle": "Le date fisse valgono per i soggetti inseriti nell'elenco NIS nel 2026; le finestre annuali per tutti i soggetti NIS. Ogni riga cita la sua fonte.",
+      "cohort2025": "Per i soggetti inseriti nel 2025 restano i termini dell'art. 3 della Determinazione ACN 379907/2025: 18 mesi per le misure di base e 9 mesi per la notifica degli incidenti, dalla ricezione della comunicazione di inserimento.",
+      "windowOpens": "La finestra apre il {date}",
       "overdueCount": "{count} scadute",
       "daysRemaining": "{count} giorni rimasti",
       "daysOverdue": "{count} giorni di ritardo",

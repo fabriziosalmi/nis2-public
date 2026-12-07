@@ -13,6 +13,10 @@
 // The titles and descriptions come from the API in Italian, because they name
 // Italian regulatory instruments ("Determinazione ACN 314287/2026") that have no
 // translation. Only the interface chrome around them is localised.
+//
+// Fixed dates bind entities first listed in 2026. Entities listed in 2025 count
+// their terms from the date they received the listing communication, which the
+// platform does not store, so the card states that instead of guessing a date.
 
 "use client"
 
@@ -32,6 +36,8 @@ interface RegulatoryDeadline {
   description: string
   article?: string
   deadline: string
+  /** First day of an annual window (Determinazione ACN 314287/2026); null for a fixed date. */
+  window_opens?: string | null
   days_remaining: number
   urgency: string
 }
@@ -92,6 +98,7 @@ export function RegulatoryDeadlines() {
           )}
         </div>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+        <p className="text-xs text-muted-foreground">{t("cohort2025")}</p>
       </CardHeader>
       <CardContent>
         <ul className="space-y-3">
@@ -115,6 +122,11 @@ export function RegulatoryDeadlines() {
                   <p className="mt-1 font-mono text-sm tabular-nums">
                     {new Date(d.deadline).toLocaleDateString()}
                   </p>
+                  {d.window_opens && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("windowOpens", { date: new Date(d.window_opens).toLocaleDateString() })}
+                    </p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     {d.days_remaining < 0
                       ? t("daysOverdue", { count: Math.abs(d.days_remaining) })

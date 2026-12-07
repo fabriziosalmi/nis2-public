@@ -10,12 +10,14 @@ Endpoints:
   Determinazione 127437/2026 from 2026-10-25) and a BIA export. The supplier
   export does not yet carry the tax code, CPV codes and relevance criterion
   that art. 18 asks for, so it stays marked preliminary.
-- /deadlines: Compliance timeline with real NIS2 D.Lgs 138/2024 deadlines.
+- /deadlines: Compliance timeline: the fixed dates for entities first listed in
+  2026 and the annual windows of Determinazione ACN 314287/2026, each with its
+  source.
 - /csirt/emergency: "Red Button" — declares the incident and returns the Art. 23
   Early Warning payload, ready for manual submission to csirt.gov.it.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends
@@ -36,101 +38,169 @@ router = APIRouter(tags=["acn"])
 
 
 # -------------------------------------------------------------------------
-# Compliance Deadlines — "Timeline della Morte"
+# Compliance Deadlines
 # -------------------------------------------------------------------------
 
-# Real NIS2 D.Lgs 138/2024 deadlines
-NIS2_DEADLINES = [
+# Two kinds of date, each with the text that sets it.
+#
+# Fixed dates hold for entities first listed in the NIS list during 2026
+# (D.Lgs 138/2024, art. 7, c. 3, lett. a). Entities listed in 2025 that stay on
+# the list keep the relative terms of Determinazione ACN 379907/2025, art. 3:
+# eighteen months for the baseline measures and nine months for incident
+# notification, counted from receipt of the listing communication. The
+# platform does not store that date, so it cannot count those terms for them.
+#
+# Annual windows recur every year for every NIS entity (Determinazione ACN
+# 314287/2026, in force from 2026-10-25). Their deadline is the close of the
+# next window that has not closed yet.
+#
+# Titles and descriptions stay in Italian: they name Italian instruments.
+
+COHORT_2026 = "Soggetti inseriti nell'elenco NIS nel 2026 (art. 7, c. 3, lett. a), D.Lgs 138/2024)"
+ALL_NIS_ENTITIES = "Tutti i soggetti NIS, ogni anno"
+
+FIXED_DEADLINES = [
     {
         "id": "csirt_referent",
-        "title": "Nomina Referente CSIRT",
-        "description": "Obbligo di designazione del referente per le comunicazioni con CSIRT Italia.",
+        "title": "Designazione del referente CSIRT",
+        "description": (
+            "Il punto di contatto designa il referente CSIRT sul Portale ACN entro il "
+            "31 dicembre dell'anno di inserimento nell'elenco NIS."
+        ),
         "deadline": "2026-12-31",
-        "article": "Art. 23 D.Lgs 138/2024",
+        "article": "Determinazione ACN 314287/2026, art. 7, c. 1",
         "category": "governance",
+        "applies_to": COHORT_2026,
     },
     {
-        "id": "notification_24h",
-        "title": "Obbligo notifica incidenti 24h",
-        "description": "Inizio obbligo di Early Warning entro 24 ore dal rilevamento di incidente significativo.",
+        "id": "incident_notification",
+        "title": "Obbligo di notifica degli incidenti significativi",
+        "description": (
+            "Decorre l'obbligo di notifica a CSIRT Italia: pre-notifica entro 24 ore da "
+            "quando si viene a conoscenza dell'incidente significativo."
+        ),
         "deadline": "2027-01-01",
-        "article": "Art. 23 D.Lgs 138/2024",
+        "article": (
+            "Determinazione ACN 127434/2026, art. 1, c. 2; "
+            "D.Lgs 138/2024, art. 25, c. 5, lett. a)"
+        ),
         "category": "incident_response",
+        "applies_to": COHORT_2026,
     },
     {
         "id": "security_measures_base",
-        "title": "Misure di sicurezza di base",
-        "description": "Implementazione completa delle misure di sicurezza di base definite dalla Determina ACN 127434/2026.",
-        "deadline": "2027-07-01",
-        "article": "Determina ACN 127434/2026",
+        "title": "Adozione delle misure di sicurezza di base",
+        "description": (
+            "Termine per adottare le misure di sicurezza degli allegati 1 e 2 della "
+            "Determinazione ACN 379907/2025."
+        ),
+        "deadline": "2027-07-31",
+        "article": "Determinazione ACN 127434/2026, art. 1, c. 1",
         "category": "technical",
-    },
-    {
-        "id": "vendor_inventory",
-        "title": "Inventario fornitori rilevanti",
-        "description": "Elencazione completa dei fornitori rilevanti per la sicurezza (Art. 18).",
-        "deadline": "2027-07-01",
-        "article": "Determina ACN 127437/2026, Art. 18",
-        "category": "supply_chain",
-    },
-    {
-        "id": "bia_completion",
-        "title": "Business Impact Analysis",
-        "description": "Completamento BIA secondo il modello standardizzato ACN.",
-        "deadline": "2027-07-01",
-        "article": "Art. 21(c) D.Lgs 138/2024",
-        "category": "governance",
-    },
-    {
-        "id": "risk_assessment",
-        "title": "Risk Assessment completo",
-        "description": "Analisi dei rischi aggiornata secondo Art. 21(a) con metodologia documentata.",
-        "deadline": "2027-07-01",
-        "article": "Art. 21(a) D.Lgs 138/2024",
-        "category": "governance",
+        "applies_to": COHORT_2026,
     },
 ]
+
+ANNUAL_WINDOWS = [
+    {
+        "id": "annual_update",
+        "title": "Aggiornamento annuale delle informazioni, con l'elenco dei fornitori rilevanti NIS",
+        "description": (
+            "Finestra dal 15 aprile al 31 maggio. Comprende l'elenco dei fornitori "
+            "rilevanti NIS con denominazione, codice fiscale, Paese della sede legale, "
+            "codici CPV e criterio di rilevanza."
+        ),
+        "opens": (4, 15),
+        "closes": (5, 31),
+        "article": "Determinazione ACN 314287/2026, art. 16, c. 1 e c. 3, lett. g); art. 18",
+        "category": "supply_chain",
+        "applies_to": ALL_NIS_ENTITIES,
+    },
+    {
+        "id": "activity_categorization",
+        "title": "Elencazione e categorizzazione delle attività e dei servizi",
+        "description": (
+            "Finestra dal 1° maggio al 30 giugno, con le categorie di rilevanza del "
+            "modello ACN."
+        ),
+        "opens": (5, 1),
+        "closes": (6, 30),
+        "article": "Determinazione ACN 314287/2026, art. 20, c. 1",
+        "category": "governance",
+        "applies_to": ALL_NIS_ENTITIES,
+    },
+]
+
+
+def _next_window(today: date, opens: tuple, closes: tuple) -> tuple:
+    """The (opens, closes) dates of the first window whose close is today or later."""
+    year = today.year
+    if date(year, *closes) < today:
+        year += 1
+    return date(year, *opens), date(year, *closes)
+
+
+def _urgency(days_remaining: int) -> str:
+    if days_remaining < 0:
+        return "overdue"
+    if days_remaining <= 90:
+        return "critical"
+    if days_remaining <= 180:
+        return "urgent"
+    if days_remaining <= 365:
+        return "warning"
+    return "on_track"
+
+
+def build_deadlines(today: date) -> list:
+    """Every deadline as of `today`, soonest first.
+
+    A deadline is met on its own day ("entro il 31 dicembre"), so it is overdue
+    only from the day after.
+    """
+    rows = []
+    for d in FIXED_DEADLINES:
+        rows.append({**d, "window_opens": None})
+    for w in ANNUAL_WINDOWS:
+        opens, closes = _next_window(today, w["opens"], w["closes"])
+        row = {k: v for k, v in w.items() if k not in ("opens", "closes")}
+        rows.append({**row, "deadline": closes.isoformat(), "window_opens": opens.isoformat()})
+
+    enriched = []
+    for d in rows:
+        days_remaining = (date.fromisoformat(d["deadline"]) - today).days
+        enriched.append(
+            {
+                **d,
+                "days_remaining": days_remaining,
+                "urgency": _urgency(days_remaining),
+                "months_remaining": round(days_remaining / 30.44, 1),
+            }
+        )
+    enriched.sort(key=lambda x: x["days_remaining"])
+    return enriched
 
 
 @router.get("/deadlines")
 async def get_deadlines():
     """
     NIS2 compliance timeline with countdown.
-    Returns real deadlines from D.Lgs 138/2024 and Determine ACN,
-    with days remaining and urgency classification.
+
+    Fixed dates for entities first listed in 2026 and the annual windows of
+    Determinazione ACN 314287/2026, each with the article that sets it, days
+    remaining and an urgency band.
     """
     now = datetime.now(timezone.utc)
-    enriched = []
-
-    for d in NIS2_DEADLINES:
-        deadline_dt = datetime.fromisoformat(d["deadline"]).replace(tzinfo=timezone.utc)
-        delta = deadline_dt - now
-        days_remaining = delta.days
-
-        if days_remaining < 0:
-            urgency = "overdue"
-        elif days_remaining <= 90:
-            urgency = "critical"
-        elif days_remaining <= 180:
-            urgency = "urgent"
-        elif days_remaining <= 365:
-            urgency = "warning"
-        else:
-            urgency = "on_track"
-
-        enriched.append(
-            {
-                **d,
-                "days_remaining": days_remaining,
-                "urgency": urgency,
-                "months_remaining": round(days_remaining / 30.44, 1),
-            }
-        )
-
-    enriched.sort(key=lambda x: x["days_remaining"])
-
+    enriched = build_deadlines(now.date())
     return {
         "reference_date": now.isoformat(),
+        "cohort_note": (
+            "Le date fisse valgono per i soggetti inseriti nell'elenco NIS nel 2026. "
+            "Per i soggetti inseriti nel 2025 restano i termini dell'art. 3 della "
+            "Determinazione ACN 379907/2025: diciotto mesi per le misure di base e nove "
+            "mesi per la notifica degli incidenti, dalla ricezione della comunicazione "
+            "di inserimento."
+        ),
         "deadlines": enriched,
         "overdue_count": sum(1 for d in enriched if d["urgency"] == "overdue"),
         "critical_count": sum(1 for d in enriched if d["urgency"] == "critical"),
@@ -400,7 +470,7 @@ async def export_bia(
         "document_type": "acn_bia_export",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "generator": "NIS2 Compliance Platform (nis2-public)",
-        "reference": "Art. 21(c) D.Lgs 138/2024 — Business Continuity",
+        "reference": "NIS2 Art. 21(2)(c); D.Lgs 138/2024, art. 24, c. 2, lett. c) (continuità operativa)",
         "reporting_entity": {
             "organization_name": org.name if org else "Unknown",
             "organization_id": str(org_id),

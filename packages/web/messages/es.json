@@ -824,7 +824,9 @@
     "disclaimerBody": "La checklist de 30 elementos y esta matriz de 10 filas son una heurística didáctica mantenida por la comunidad, mapeada a alto nivel sobre los diez sub-apartados del Art. 21(2). No son una reproducción literal del marco oficial de la ACN italiana (derivado de NIST, detallado en las Determinazioni 127434/2026 y siguientes). Para cualquier postura de cumplimiento en producción, refiérase directamente a las directrices ACN y contrate a un asesor cualificado.",
     "deadlines": {
       "title": "Plazos normativos",
-      "subtitle": "Fechas legales del D.Lgs 138/2024 y de las determinaciones de la ACN.",
+      "subtitle": "Las fechas fijas se aplican a las entidades incluidas en la lista NIS en 2026; las ventanas anuales, a todas las entidades NIS. Cada fila cita su fuente.",
+      "cohort2025": "Las entidades incluidas en 2025 mantienen los plazos del art. 3 de la Determinazione ACN 379907/2025: 18 meses para las medidas básicas y 9 meses para la notificación de incidentes, desde la recepción de la comunicación de inclusión.",
+      "windowOpens": "La ventana se abre el {date}",
       "overdueCount": "{count} vencidos",
       "daysRemaining": "{count} días restantes",
       "daysOverdue": "{count} días de retraso",
