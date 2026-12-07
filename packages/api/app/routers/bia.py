@@ -21,6 +21,14 @@ from app.models.bia import BusinessProcess
 
 router = APIRouter(prefix="/bia", tags=["bia"])
 
+# The EU PQC Coordinated Implementation Roadmap v1.1 (2025) counts data that
+# must stay confidential for 10 years or more as high quantum risk, to be
+# protected by the end of 2030 (sec. 4.2 and 5).
+HIGH_QUANTUM_RISK_YEARS = 10
+# An upper bound so a typo (a year such as 2035 in place of a duration) is
+# refused instead of stored.
+MAX_CONFIDENTIALITY_YEARS = 100
+
 
 # --- Schemas ---
 
@@ -34,6 +42,7 @@ class ProcessCreate(BaseModel):
     rto_hours: Optional[int] = None
     rpo_hours: Optional[int] = None
     mtpd_hours: Optional[int] = None
+    confidentiality_years: Optional[int] = Field(None, ge=0, le=MAX_CONFIDENTIALITY_YEARS)
     impact_financial: int = Field(ge=1, le=4, default=1)
     impact_operational: int = Field(ge=1, le=4, default=1)
     impact_reputational: int = Field(ge=1, le=4, default=1)
@@ -67,6 +76,7 @@ class ProcessUpdate(BaseModel):
     rto_hours: Optional[int] = None
     rpo_hours: Optional[int] = None
     mtpd_hours: Optional[int] = None
+    confidentiality_years: Optional[int] = Field(None, ge=0, le=MAX_CONFIDENTIALITY_YEARS)
     impact_financial: Optional[int] = Field(None, ge=1, le=4)
     impact_operational: Optional[int] = Field(None, ge=1, le=4)
     impact_reputational: Optional[int] = Field(None, ge=1, le=4)
@@ -92,6 +102,7 @@ class ProcessOut(BaseModel):
     rto_hours: Optional[int]
     rpo_hours: Optional[int]
     mtpd_hours: Optional[int]
+    confidentiality_years: Optional[int] = None
     impact_financial: int
     impact_operational: int
     impact_reputational: int
@@ -108,6 +119,14 @@ class ProcessOut(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+def _high_quantum_risk(process) -> bool:
+    """True when the process's data must stay confidential for
+    HIGH_QUANTUM_RISK_YEARS or more. Not assessed (None) is not high risk:
+    the matrix counts it apart, so it is not read as low risk either."""
+    years = process.confidentiality_years
+    return years is not None and years >= HIGH_QUANTUM_RISK_YEARS
 
 
 # --- Endpoints ---
@@ -180,6 +199,8 @@ async def bia_matrix(
                 "rto_hours": p.rto_hours,
                 "rpo_hours": p.rpo_hours,
                 "max_impact_score": max_impact,
+                "confidentiality_years": p.confidentiality_years,
+                "high_quantum_risk": _high_quantum_risk(p),
                 "has_bcp": p.has_bcp,
                 "has_drp": p.has_drp,
                 "acn_servizio_essenziale": p.acn_servizio_essenziale,
@@ -205,6 +226,10 @@ async def bia_matrix(
         "without_bcp": sum(1 for p in processes if not p.has_bcp),
         "without_drp": sum(1 for p in processes if not p.has_drp),
         "essential_services": sum(1 for p in processes if p.acn_servizio_essenziale),
+        "high_quantum_risk": sum(1 for p in processes if _high_quantum_risk(p)),
+        "confidentiality_not_assessed": sum(
+            1 for p in processes if p.confidentiality_years is None
+        ),
     }
 
     return {"matrix": matrix, "stats": stats}

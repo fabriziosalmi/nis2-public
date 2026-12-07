@@ -94,6 +94,17 @@ export default function VendorsPage() {
       hint: t("cpvHint"), full: true },
     { name: "criterion_ict", label: t("criterionIct"), type: "checkbox", full: true },
     { name: "criterion_non_fungible", label: t("criterionNonFungible"), type: "checkbox", full: true },
+    // Post-quantum migration, as governance item G-34 asks the contract to
+    // state it. These do not enter the security score.
+    { name: "pqc_roadmap_received_on", label: t("pqcRoadmapReceivedOn"), type: "date",
+      hint: t("pqcRoadmapHint") },
+    { name: "pqc_migration_deadline", label: t("pqcMigrationDeadline"), type: "date" },
+    { name: "pqc_cost_bearer", label: t("pqcCostBearer"), type: "select", options: [
+      { value: "supplier", label: t("costSupplier") },
+      { value: "customer", label: t("costCustomer") },
+      { value: "shared", label: t("costShared") },
+    ] },
+    { name: "pqc_contract_clause", label: t("pqcContractClause"), type: "checkbox", full: true },
   ]
 
   // The API stores the CPV codes and the relevance criteria as lists; the form

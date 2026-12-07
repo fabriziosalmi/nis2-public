@@ -49,6 +49,14 @@ class BusinessProcess(TimestampMixin, Base):
         Integer, nullable=True
     )  # Maximum Tolerable Period of Disruption (hours)
 
+    # How many years the data of this process must stay confidential. The EU
+    # PQC Coordinated Implementation Roadmap v1.1 (2025) counts 10 or more as
+    # high quantum risk, to be protected by the end of 2030 (sec. 4.2 and 5).
+    # None = not assessed yet.
+    confidentiality_years: Mapped[Optional[int]] = mapped_column(
+        Integer, nullable=True
+    )
+
     # Impact dimensions (1-4 scale for each)
     impact_financial: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     impact_operational: Mapped[int] = mapped_column(Integer, nullable=False, default=1)

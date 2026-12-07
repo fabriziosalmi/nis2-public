@@ -1462,7 +1462,15 @@
     "cpvCodes": "Codes CPV",
     "cpvHint": "Séparés par des virgules, au format XXXXXXXX-Y (huit chiffres et le chiffre de contrôle).",
     "criterionIct": "Critère : fourniture TIC (annexe I, points 8 et 9, D.Lgs 138/2024)",
-    "criterionNonFungible": "Critère : fourniture non fongible"
+    "criterionNonFungible": "Critère : fourniture non fongible",
+    "pqcRoadmapReceivedOn": "Feuille de route post-quantique reçue le",
+    "pqcRoadmapHint": "Laisser vide si le fournisseur n'en a pas envoyé.",
+    "pqcContractClause": "Le contrat précise les algorithmes pris en charge, le calendrier de migration post-quantique et qui en supporte le coût et la responsabilité",
+    "pqcMigrationDeadline": "Migration promise d'ici le",
+    "pqcCostBearer": "Coût de la migration à la charge de",
+    "costSupplier": "Le fournisseur",
+    "costCustomer": "Notre organisation",
+    "costShared": "Partagé"
   },
   "bia": {
     "title": "Impact métier",
@@ -1514,7 +1522,9 @@
     "processDeleted": "Processus supprimé",
     "processCreateFailed": "Impossible d'ajouter le processus",
     "processUpdateFailed": "Impossible de mettre à jour le processus",
-    "processDeleteFailed": "Impossible de supprimer le processus"
+    "processDeleteFailed": "Impossible de supprimer le processus",
+    "confidentialityYears": "Durée de confidentialité (années)",
+    "confidentialityHint": "Durée pendant laquelle les données de ce processus doivent rester confidentielles. La feuille de route PQC de l'UE classe 10 ans ou plus à risque quantique élevé."
   },
   "acnExport": {
     "art18": "Export ACN fournisseurs pertinents",

@@ -1462,7 +1462,15 @@
     "cpvCodes": "Códigos CPV",
     "cpvHint": "Separados por comas, con el formato XXXXXXXX-Y (ocho dígitos y el dígito de control).",
     "criterionIct": "Criterio: suministro TIC (anexo I, puntos 8 y 9, D.Lgs 138/2024)",
-    "criterionNonFungible": "Criterio: suministro no fungible"
+    "criterionNonFungible": "Criterio: suministro no fungible",
+    "pqcRoadmapReceivedOn": "Hoja de ruta poscuántica recibida el",
+    "pqcRoadmapHint": "Déjalo vacío si el proveedor no la ha enviado.",
+    "pqcContractClause": "El contrato indica los algoritmos admitidos, el calendario de la migración poscuántica y quién asume su coste y responsabilidad",
+    "pqcMigrationDeadline": "Migración comprometida para el",
+    "pqcCostBearer": "Coste de la migración a cargo de",
+    "costSupplier": "El proveedor",
+    "costCustomer": "Nuestra organización",
+    "costShared": "Compartido"
   },
   "bia": {
     "title": "Impacto de negocio",
@@ -1514,7 +1522,9 @@
     "processDeleted": "Proceso eliminado",
     "processCreateFailed": "No se pudo añadir el proceso",
     "processUpdateFailed": "No se pudo actualizar el proceso",
-    "processDeleteFailed": "No se pudo eliminar el proceso"
+    "processDeleteFailed": "No se pudo eliminar el proceso",
+    "confidentialityYears": "Duración de la confidencialidad (años)",
+    "confidentialityHint": "Tiempo durante el que los datos de este proceso deben seguir siendo confidenciales. La hoja de ruta PQC de la UE considera 10 años o más de alto riesgo cuántico."
   },
   "acnExport": {
     "art18": "Exportación ACN de proveedores relevantes",

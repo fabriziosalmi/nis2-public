@@ -214,6 +214,8 @@ Every state-changing action under organizations / api-keys / auth (and increasin
 | PATCH | `/api/v1/vendors/{vendor_id}` | Update vendor details, status, or security assessment | Yes |
 | DELETE | `/api/v1/vendors/{vendor_id}` | Remove a vendor | Yes |
 
+Post-quantum fields, as governance item G-34 asks a supplier contract to state them: `pqc_roadmap_received_on` (date, not in the future; empty when no roadmap was received), `pqc_contract_clause` (boolean, default false), `pqc_migration_deadline` (the date the supplier committed to) and `pqc_cost_bearer` (`supplier`, `customer` or `shared`). They do not enter the vendor risk score.
+
 ## Business Impact Analysis (BIA)
 
 | Method | Path | Description | Auth |
@@ -224,6 +226,8 @@ Every state-changing action under organizations / api-keys / auth (and increasin
 | GET | `/api/v1/bia/{process_id}` | Get business process details | Yes |
 | PATCH | `/api/v1/bia/{process_id}` | Update a business process (RTO / RPO / criticality / dependencies) | Yes |
 | DELETE | `/api/v1/bia/{process_id}` | Remove a business process | Yes |
+
+`confidentiality_years` (0 to 100, optional) records how long the data of a process must stay confidential. The matrix marks each process with `high_quantum_risk` at 10 years or more, as the EU PQC Coordinated Implementation Roadmap v1.1 (2025) counts it (sec. 4.2 and 5), and its stats count `high_quantum_risk` and `confidentiality_not_assessed` apart.
 
 ## ACN Export (Italy)
 

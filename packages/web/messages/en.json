@@ -1462,7 +1462,15 @@
     "cpvCodes": "CPV codes",
     "cpvHint": "Comma-separated, in the form XXXXXXXX-Y (eight digits and the check digit).",
     "criterionIct": "Criterion: ICT supply (annex I, points 8 and 9, D.Lgs 138/2024)",
-    "criterionNonFungible": "Criterion: non-fungible supply"
+    "criterionNonFungible": "Criterion: non-fungible supply",
+    "pqcRoadmapReceivedOn": "Post-quantum roadmap received on",
+    "pqcRoadmapHint": "Leave empty if the supplier has not sent one.",
+    "pqcContractClause": "The contract states the algorithms supported, the post-quantum migration timeline, and who bears its cost and liability",
+    "pqcMigrationDeadline": "Migration committed by",
+    "pqcCostBearer": "Migration cost borne by",
+    "costSupplier": "The supplier",
+    "costCustomer": "Our organization",
+    "costShared": "Shared"
   },
   "bia": {
     "title": "Business Impact",
@@ -1514,7 +1522,9 @@
     "processDeleted": "Process removed",
     "processCreateFailed": "Could not add the process",
     "processUpdateFailed": "Could not update the process",
-    "processDeleteFailed": "Could not remove the process"
+    "processDeleteFailed": "Could not remove the process",
+    "confidentialityYears": "Confidentiality period (years)",
+    "confidentialityHint": "How long the data of this process must stay confidential. The EU PQC roadmap treats 10 years or more as high quantum risk."
   },
   "acnExport": {
     "art18": "ACN relevant suppliers export",

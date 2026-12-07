@@ -706,3 +706,51 @@ class TestBoardDecisionRegister:
         delete = _async_run(_try("DELETE FROM board_decisions WHERE id = :i"))
         assert "permission denied" in update.lower(), update
         assert "permission denied" in delete.lower(), delete
+
+
+class TestCryptoFields:
+    """Post-quantum supplier fields and BIA confidentiality years through the
+    real stack: stored, returned, validated, and counted by the BIA matrix."""
+
+    def test_supplier_and_process_round_trip(self, fresh_client):
+        client = fresh_client
+        _register_org(client, "pqc")
+        r = client.post(
+            "/api/v1/vendors",
+            json={"name": "Fornitore PQC", "pqc_roadmap_received_on": "2026-11-30",
+                  "pqc_contract_clause": True, "pqc_migration_deadline": "2030-12-31",
+                  "pqc_cost_bearer": "shared"},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 201, r.text
+        vendor = r.json()
+        assert (vendor["pqc_roadmap_received_on"], vendor["pqc_contract_clause"],
+                vendor["pqc_migration_deadline"], vendor["pqc_cost_bearer"]) == (
+            "2026-11-30", True, "2030-12-31", "shared")
+
+        r = client.post("/api/v1/vendors", json={"name": "Senza Roadmap"},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+        assert r.json()["pqc_contract_clause"] is False
+
+        r = client.patch(f"/api/v1/vendors/{vendor['id']}", json={"pqc_cost_bearer": "nobody"},
+                         headers=_csrf_headers(client))
+        assert r.status_code == 422, r.text
+        r = client.patch(f"/api/v1/vendors/{vendor['id']}", json={"name": "Rinominato"},
+                         headers=_csrf_headers(client))
+        assert r.status_code == 200, r.text
+        assert r.json()["pqc_contract_clause"] is True  # untouched by a partial update
+
+        for name, years in (("Archivio clinico", 30), ("Sito vetrina", 1), ("Da valutare", None)):
+            payload = {"name": name}
+            if years is not None:
+                payload["confidentiality_years"] = years
+            r = client.post("/api/v1/bia", json=payload, headers=_csrf_headers(client))
+            assert r.status_code == 201, r.text
+        r = client.post("/api/v1/bia", json={"name": "Errore", "confidentiality_years": 2035},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 422, r.text
+
+        stats = client.get("/api/v1/bia/matrix").json()["stats"]
+        assert stats["high_quantum_risk"] == 1
+        assert stats["confidentiality_not_assessed"] == 1
