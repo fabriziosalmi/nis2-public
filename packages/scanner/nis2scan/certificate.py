@@ -624,9 +624,9 @@ class CertificateAnalyzer:
         except Exception:
             pass
 
-    # Cipher string for the obsolete-protocol probe. Debian bookworm, the base
-    # image this ships on, sets OpenSSL's default security level to 2, which
-    # refuses TLS 1.0/1.1 CLIENT-side regardless of minimum_version — the
+    # Cipher string for the obsolete-protocol probe. Debian (bookworm, and
+    # trixie, the base image now) sets OpenSSL's default security level to 2,
+    # which refuses TLS 1.0/1.1 CLIENT-side regardless of minimum_version — the
     # handshake dies locally with NO_CIPHERS_AVAILABLE before a byte reaches the
     # target. Without this the probe below could never succeed against any host
     # on earth, and its bare `except` annotated "Protocol not supported — good"

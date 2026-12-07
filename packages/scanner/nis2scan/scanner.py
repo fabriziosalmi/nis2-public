@@ -324,9 +324,11 @@ class Scanner:
 
     # A probe that cannot fail is worse than no probe: it reports "clean".
     #
-    # Debian bookworm — the base image this ships on — sets OpenSSL's default
-    # security level to 2, which refuses TLS 1.0/1.1 CLIENT-side regardless of
-    # `minimum_version`. Verified inside the running container: the handshake
+    # Debian sets OpenSSL's default security level to 2, which refuses TLS
+    # 1.0/1.1 CLIENT-side regardless of `minimum_version`. True of bookworm, and
+    # still true of trixie (OpenSSL 3.5), the base image now: without the line
+    # below the TLS 1.0 test fails there too. Verified inside the running
+    # bookworm container: the handshake
     # dies with NO_CIPHERS_AVAILABLE before a single byte reaches the target, the
     # `except` below swallowed it, and `weak_versions` came back empty for every
     # host on earth — including ones genuinely serving TLS 1.0.
