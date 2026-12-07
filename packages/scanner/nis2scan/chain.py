@@ -34,6 +34,11 @@ from typing import Any, Dict, List, Optional
 # which is High in Table 14 of the CVSS v3.1 specification (7.0 to 8.9).
 UNTRUSTED_CHAIN_VECTOR = "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
 
+# The CVSS v3.1 vector of an expired leaf certificate, shared the same way by
+# the scan and the certificate analysis. It computes 8.2, High; the analysis
+# labelled the same certificate CRITICAL.
+EXPIRED_LEAF_VECTOR = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:H"
+
 
 def _to_der(cert: Any) -> Optional[bytes]:
     if isinstance(cert, (bytes, bytearray)):

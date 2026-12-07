@@ -323,16 +323,21 @@ class CertificateAnalyzer:
         info.days_remaining = max(0, delta.days)
         info.is_expired = delta.total_seconds() < 0
 
+        # The expired certificate takes the scan's vector (8.2, HIGH); it was
+        # CRITICAL here and HIGH in the scan. A certificate that still works
+        # cannot rank above one that has expired, so the 7-day warning, which
+        # was CRITICAL, is HIGH as well.
         if info.is_expired:
             info.expiry_risk = "EXPIRED"
             info.findings.append({
-                "severity": "CRITICAL", "message": f"Certificate EXPIRED {abs(delta.days)} days ago",
+                "severity": cvss.severity_band(cvss.score_for(tls_chain.EXPIRED_LEAF_VECTOR)),
+                "message": f"Certificate EXPIRED {abs(delta.days)} days ago",
                 "remediation": "Renew immediately with certbot or your CA portal",
             })
         elif info.days_remaining <= 7:
             info.expiry_risk = "CRITICAL_7D"
             info.findings.append({
-                "severity": "CRITICAL", "message": f"Certificate expires in {info.days_remaining} days",
+                "severity": "HIGH", "message": f"Certificate expires in {info.days_remaining} days",
                 "remediation": "Renew immediately: certbot renew --force-renewal",
             })
         elif info.days_remaining <= 30:

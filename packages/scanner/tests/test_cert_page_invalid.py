@@ -27,6 +27,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 from nis2scan import chain as tls_chain
+from nis2scan import cvss
 from nis2scan.certificate import CertificateAnalyzer
 from nis2scan.compliance import ComplianceEngine
 from nis2scan.config import Config, Targets
@@ -89,6 +90,9 @@ def build(tmp: Path, kind: str) -> dict:
     served = []
     if kind == "valid":
         served = [_cert(HOST, leaf_key, "Test Root", root_key, ca=False, before=NOW - DAY, after=NOW + 90 * DAY)]
+    elif kind == "expiring":
+        served = [_cert(HOST, leaf_key, "Test Root", root_key, ca=False, before=NOW - 80 * DAY,
+                        after=NOW + 3 * DAY + datetime.timedelta(hours=1))]
     elif kind == "expired":
         served = [_cert(HOST, leaf_key, "Test Root", root_key, ca=False, before=NOW - 100 * DAY, after=NOW - 5 * DAY)]
     elif kind == "selfsigned":
@@ -167,9 +171,9 @@ def test_an_expired_certificate_is_read_and_reported_once(tmp_path, trusted):
     assert info.errors == []
     assert info.chain_valid is False
     assert info.is_expired is True
-    assert [s for s, _ in page_findings(info)] == ["CRITICAL"]
+    assert [s for s, _ in page_findings(info)] == ["HIGH"]
     assert "EXPIRED" in info.findings[0]["message"]
-    assert info.score == 60
+    assert info.score == 80
 
 
 def test_a_self_signed_certificate_is_read_and_reported_once(tmp_path, trusted):
@@ -263,3 +267,31 @@ def test_leaf_fields_match_getpeercert(tmp_path, trusted):
 def test_leaf_fields_of_nothing_is_none():
     assert tls_chain.leaf_fields(None) is None
     assert tls_chain.leaf_fields(b"not a certificate") is None
+
+
+# ---------------------------------------------------------------------------
+# An expired certificate has one severity, from one vector
+# ---------------------------------------------------------------------------
+
+
+def test_an_expired_certificate_has_the_same_severity_in_the_analysis_and_the_scan(tmp_path, trusted):
+    files = build(tmp_path, "expired")
+    trusted(files["root"])
+    on_page = [f["severity"] for f in page(files).findings if "EXPIRED" in f["message"]]
+    _, found = scan(files)
+    in_scan = [sev for sev, msg in found if msg == "SSL Certificate Expired"]
+    band = cvss.severity_band(cvss.score_for(tls_chain.EXPIRED_LEAF_VECTOR))
+    assert band == "HIGH" and cvss.score_for(tls_chain.EXPIRED_LEAF_VECTOR) == 8.2
+    assert on_page == in_scan == [band]
+
+
+def test_a_certificate_that_still_works_does_not_rank_above_an_expired_one(tmp_path, trusted):
+    order = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    files = build(tmp_path, "expiring")
+    trusted(files["root"])
+    info = page(files)
+    assert info.expiry_risk == "CRITICAL_7D"
+    soon = [f["severity"] for f in info.findings if "expires in" in f["message"]]
+    expired = cvss.severity_band(cvss.score_for(tls_chain.EXPIRED_LEAF_VECTOR))
+    assert len(soon) == 1 and order.index(soon[0]) <= order.index(expired)
+    assert info.score == 85
