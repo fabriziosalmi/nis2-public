@@ -126,7 +126,7 @@ I report esportano i dati della scansione in formato adatto a presentazioni al C
 1. Vai a **Report** e clicca su **Genera Report**.
 2. Seleziona una scansione completata.
 3. Scegli un formato:
-   - **PDF**: il dossier NIS2 completo, non solo la matrice di scansione. Dalla v2.6.0 include le sezioni governance (Art. 21), incidenti (Art. 23), filiera (Art. 21(2)(d)) e BIA, un donut del punteggio, una heatmap di copertura Art. 21 a-j e la distribuzione per severità. Prodotto in PDF/A-2b, taggato e accessibile, con font incorporato e localizzato in tutte le lingue supportate
+   - **PDF**: il dossier NIS2 completo, non solo la matrice di scansione. Dalla v2.6.0 include le sezioni governance (Art. 21), incidenti (Art. 23), filiera (Art. 21(2)(d)) e BIA, un donut del punteggio, una heatmap di copertura Art. 21 a-j e la distribuzione per severità. Prodotto in PDF/A-2b, taggato e accessibile, con font incorporato e localizzato in tutte le lingue supportate. Ha anche una sezione sulla prontezza crittografica: gli endpoint TLS che accettano il gruppo ibrido post-quantum X25519MLKEM768, con le chiavi della loro catena di certificati; i fornitori senza roadmap post-quantum; i processi i cui dati devono restare riservati per 10 anni o più. I titoli delle voci di governance compaiono nella lingua del report
    - **JSON**: leggibile da macchina, include dettaglio completo dei finding
    - **CSV**: esportazione tabellare dei finding per analisi su foglio di calcolo
    - **HTML**: pagina autonoma per archiviazione

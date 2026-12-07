@@ -88,6 +88,10 @@ RUN pip install /app/packages/scanner
 COPY packages/api /app/packages/api
 RUN pip install /app/packages/api
 
+# The web app's message catalogues, read by the report renderer for the
+# translated governance item titles: one source for the UI and the dossier.
+COPY packages/web/messages /app/packages/web/messages
+
 # Drop privileges. /app is owned by the api user so volume-mounted source
 # in the dev compose remains readable to the container process.
 #
