@@ -205,10 +205,21 @@ jobs:
           --health-retries 10
     env:
       ENVIRONMENT: development
+      # The API serves the suite as nis2_app (NOSUPERUSER NOBYPASSRLS), as in
+      # production. It used to connect as the bootstrap superuser, which
+      # Postgres exempts from row level security, so every request of the
+      # suite ran with tenant isolation switched off and a route that relied
+      # on a missing grant or on bypassing a policy still passed here.
       # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
-      DATABASE_URL: postgresql+asyncpg://nis2:nis2secret@localhost:5432/nis2_e2e
+      DATABASE_URL: postgresql+asyncpg://nis2_app:apppwd@localhost:5432/nis2_e2e
       # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
-      DATABASE_URL_SYNC: postgresql://nis2:nis2secret@localhost:5432/nis2_e2e
+      DATABASE_URL_SYNC: postgresql://nis2_app:apppwd@localhost:5432/nis2_e2e
+      # The bootstrap user owns the schema: Alembic and the boot-time RLS setup
+      # run through these, nis2_app has DML only.
+      # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://nis2:nis2secret@localhost:5432/nis2_e2e
+      # l0git: ignore creds_in_url reason: throwaway CI service database, runner only
+      MIGRATION_DATABASE_URL_SYNC: postgresql://nis2:nis2secret@localhost:5432/nis2_e2e
       REDIS_URL: redis://localhost:6379/0
       CELERY_BROKER_URL: redis://localhost:6379/1
       CELERY_RESULT_BACKEND: redis://localhost:6379/2
@@ -234,6 +245,31 @@ jobs:
           pip install -e packages/scanner
           pip install -e packages/api
           pip install pytest pytest-asyncio httpx slowapi uvicorn[standard] alembic
+
+      - name: Provision non-superuser app role (RLS-bound)
+        # Same role and DML-only grants as the integration job and
+        # infra/docker/initdb/sql/01-create-app-role.sql. Created before the
+        # migrations, so the default privileges cover every table they make.
+        env:
+          PGPASSWORD: nis2secret
+        run: |
+          psql -h localhost -U nis2 -d nis2_e2e -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE nis2_app WITH LOGIN PASSWORD 'apppwd' NOSUPERUSER NOBYPASSRLS;
+          GRANT USAGE ON SCHEMA public TO nis2_app;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO nis2_app;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO nis2_app;
+          SQL
+
+      - name: The API connects as a role bound by row level security
+        # Fails the job if DATABASE_URL_SYNC is pointed back at a superuser or
+        # at a role with BYPASSRLS: the suite would pass with isolation off.
+        run: |
+          ROLE=$(psql "$DATABASE_URL_SYNC" -tAc "SELECT rolname || ' ' || rolsuper || ' ' || rolbypassrls FROM pg_roles WHERE rolname = current_user")
+          echo "runtime role: $ROLE"
+          case "$ROLE" in
+            *" false false") ;;
+            *) echo "ERROR: the API would connect as a role that bypasses row level security"; exit 1 ;;
+          esac
 
       - name: Run Alembic migrations
         run: cd packages/api && alembic upgrade head
