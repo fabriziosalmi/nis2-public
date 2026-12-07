@@ -38,22 +38,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { buildPayload, missingRequired, type EntityValues, type FieldKind } from "@/lib/entity-form"
 
 export type FieldSpec = {
   name: string
   label: string
-  type: "text" | "email" | "number" | "textarea" | "date" | "select" | "checkbox"
+  type: FieldKind
   required?: boolean
   placeholder?: string
   hint?: string
   options?: { value: string; label: string }[]
   min?: number
   max?: number
+  /** For a multiselect with no options: what to say instead of an empty box. */
+  emptyText?: string
   /** Render this field on its own row rather than sharing the two-column grid. */
   full?: boolean
 }
 
-export type EntityValues = Record<string, unknown>
+export type { EntityValues }
 
 interface Props {
   open: boolean
@@ -68,6 +71,7 @@ interface Props {
 
 function emptyFor(field: FieldSpec): unknown {
   if (field.type === "checkbox") return false
+  if (field.type === "multiselect") return []
   if (field.type === "number") return ""
   return ""
 }
@@ -106,28 +110,12 @@ export function EntityFormDialog({
     setValues((prev) => ({ ...prev, [name]: value }))
 
   const submit = async () => {
-    const blank = fields
-      .filter((f) => f.required)
-      .filter((f) => {
-        const v = values[f.name]
-        return v === "" || v === undefined || v === null
-      })
-      .map((f) => f.name)
+    const blank = missingRequired(fields, values)
     if (blank.length) {
       setMissing(blank)
       return
     }
-
-    // Strip empties so PATCH sends only what the user actually filled, and
-    // coerce numeric fields — an <input type="number"> yields a string, and the
-    // API rejects "3" where it wants 3.
-    const payload: EntityValues = {}
-    for (const f of fields) {
-      const v = values[f.name]
-      if (v === "" || v === undefined || v === null) continue
-      payload[f.name] = f.type === "number" ? Number(v) : v
-    }
-    await onSubmit(payload)
+    await onSubmit(buildPayload(fields, values))
   }
 
   return (
@@ -145,9 +133,9 @@ export function EntityFormDialog({
             return (
               <div
                 key={f.name}
-                className={`space-y-2 ${f.full || f.type === "textarea" ? "sm:col-span-2" : ""}`}
+                className={`space-y-2 ${f.full || f.type === "textarea" || f.type === "multiselect" ? "sm:col-span-2" : ""}`}
               >
-                {f.type !== "checkbox" && (
+                {f.type !== "checkbox" && f.type !== "multiselect" && (
                   <Label htmlFor={id}>
                     {f.label}
                     {f.required && <span aria-hidden className="ml-1 text-destructive">*</span>}
@@ -179,6 +167,47 @@ export function EntityFormDialog({
                       ))}
                     </SelectContent>
                   </Select>
+                ) : f.type === "multiselect" ? (
+                  <fieldset
+                    id={id}
+                    aria-invalid={invalid}
+                    aria-describedby={f.hint ? `${id}-hint` : undefined}
+                    className="space-y-2"
+                  >
+                    <legend className="text-sm font-medium leading-none">
+                      {f.label}
+                      {f.required && <span aria-hidden className="ml-1 text-destructive">*</span>}
+                    </legend>
+                    {f.options?.length ? (
+                      <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-input p-2">
+                        {f.options.map((o) => {
+                          const selected = Array.isArray(values[f.name]) ? (values[f.name] as string[]) : []
+                          const optionId = `${id}-${o.value}`
+                          return (
+                            <label key={o.value} htmlFor={optionId} className="flex items-center gap-2 text-sm">
+                              <input
+                                id={optionId}
+                                type="checkbox"
+                                className="h-4 w-4 rounded border-input"
+                                checked={selected.includes(o.value)}
+                                onChange={(e) =>
+                                  set(
+                                    f.name,
+                                    e.target.checked
+                                      ? [...selected, o.value]
+                                      : selected.filter((x) => x !== o.value),
+                                  )
+                                }
+                              />
+                              {o.label}
+                            </label>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">{f.emptyText}</p>
+                    )}
+                  </fieldset>
                 ) : f.type === "checkbox" ? (
                   <label htmlFor={id} className="flex items-center gap-2 pt-6 text-sm">
                     <input

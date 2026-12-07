@@ -80,6 +80,15 @@ class ScanResultListResponse(BaseModel):
     page_size: int
 
 
+class PqHighRiskTarget(BaseModel):
+    """A scanned target the business impact analysis puts at high quantum risk:
+    an asset linked to a process whose data must stay confidential for
+    HIGH_QUANTUM_RISK_YEARS or more (app.routers.bia)."""
+
+    target: str = Field(..., min_length=1, max_length=512)
+    years: int = Field(..., ge=0, le=100)
+
+
 class ScanConfigSnapshot(BaseModel):
     """The frozen scan configuration, validated on the way in AND on the way out.
 
@@ -120,6 +129,10 @@ class ScanConfigSnapshot(BaseModel):
     concurrency: int = Field(default=20, ge=1, le=200)
     scan_timeout: int = Field(default=10, ge=1, le=120)
     max_hosts: int = Field(default=0, ge=0, le=100000)
+    # Written when the scan is created, from the BIA as it stood then, so the
+    # snapshot records what the scan was evaluated against. Absent in snapshots
+    # written before it existed: those scans keep the finding at INFO.
+    pq_high_risk_targets: list[PqHighRiskTarget] = Field(default_factory=list)
 
     model_config = {"extra": "ignore"}
 

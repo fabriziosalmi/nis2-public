@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.dependencies import get_current_user_org, require_role
+from app.models.asset import Asset
 from app.models.bia import BusinessProcess
 
 router = APIRouter(prefix="/bia", tags=["bia"])
@@ -28,6 +29,53 @@ HIGH_QUANTUM_RISK_YEARS = 10
 # An upper bound so a typo (a year such as 2035 in place of a duration) is
 # refused instead of stored.
 MAX_CONFIDENTIALITY_YEARS = 100
+
+
+async def _org_asset_ids(db: AsyncSession, org_id: uuid.UUID, ids: Optional[list]) -> Optional[list[str]]:
+    """The dependent assets as stored: strings, each an asset of this
+    organization. 422 names the ones that are not."""
+    if ids is None:
+        return None
+    wanted = list(dict.fromkeys(ids))
+    if not wanted:
+        return []
+    found = set(
+        (await db.execute(
+            select(Asset.id).where(Asset.organization_id == org_id, Asset.id.in_(wanted))
+        )).scalars().all()
+    )
+    unknown = [str(i) for i in wanted if i not in found]
+    if unknown:
+        raise HTTPException(
+            status_code=422,
+            detail=f"dependent_asset_ids: not an asset of this organization: {', '.join(unknown)}",
+        )
+    return [str(i) for i in wanted]
+
+
+async def pq_high_risk_targets(db: AsyncSession, org_id: uuid.UUID, assets: list) -> list[dict]:
+    """The scanned assets the BIA puts at high quantum risk, for the scan
+    configuration: each asset a process depends on whose data must stay
+    confidential for HIGH_QUANTUM_RISK_YEARS or more, with the longest such
+    duration. One query for the organization's processes."""
+    rows = (await db.execute(
+        select(BusinessProcess.dependent_asset_ids, BusinessProcess.confidentiality_years).where(
+            BusinessProcess.organization_id == org_id,
+            BusinessProcess.confidentiality_years >= HIGH_QUANTUM_RISK_YEARS,
+        )
+    )).all()
+    years_by_asset: dict[uuid.UUID, int] = {}
+    for ids, years in rows:
+        for raw in ids or []:
+            try:
+                asset_id = uuid.UUID(str(raw))
+            except ValueError:
+                continue
+            years_by_asset[asset_id] = max(years_by_asset.get(asset_id, 0), years)
+    return sorted(
+        ({"target": a.target_value, "years": years_by_asset[a.id]} for a in assets if a.id in years_by_asset),
+        key=lambda e: e["target"],
+    )
 
 
 # --- Schemas ---
@@ -48,7 +96,7 @@ class ProcessCreate(BaseModel):
     impact_reputational: int = Field(ge=1, le=4, default=1)
     impact_regulatory: int = Field(ge=1, le=4, default=1)
     impact_safety: int = Field(ge=1, le=4, default=1)
-    dependent_asset_ids: Optional[list] = None
+    dependent_asset_ids: Optional[list[uuid.UUID]] = Field(None, max_length=500)
     dependent_vendor_ids: Optional[list] = None
     acn_servizio_essenziale: bool = False
     acn_codice_servizio: Optional[str] = None
@@ -82,7 +130,7 @@ class ProcessUpdate(BaseModel):
     impact_reputational: Optional[int] = Field(None, ge=1, le=4)
     impact_regulatory: Optional[int] = Field(None, ge=1, le=4)
     impact_safety: Optional[int] = Field(None, ge=1, le=4)
-    dependent_asset_ids: Optional[list] = None
+    dependent_asset_ids: Optional[list[uuid.UUID]] = Field(None, max_length=500)
     dependent_vendor_ids: Optional[list] = None
     acn_servizio_essenziale: Optional[bool] = None
     acn_codice_servizio: Optional[str] = None
@@ -161,7 +209,9 @@ async def create_process(
 ):
     """Register a business process for BIA."""
     user, org_id = auth
-    process = BusinessProcess(organization_id=org_id, **data.model_dump())
+    values = data.model_dump()
+    values["dependent_asset_ids"] = await _org_asset_ids(db, org_id, data.dependent_asset_ids)
+    process = BusinessProcess(organization_id=org_id, **values)
     db.add(process)
     await db.flush()
     await db.refresh(process)
@@ -276,7 +326,10 @@ async def update_process(
     if not process:
         raise HTTPException(status_code=404, detail="Process not found")
 
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    changes = payload.model_dump(exclude_unset=True)
+    if "dependent_asset_ids" in changes:
+        changes["dependent_asset_ids"] = await _org_asset_ids(db, org_id, payload.dependent_asset_ids)
+    for field, value in changes.items():
         setattr(process, field, value)
     await db.flush()
     await db.refresh(process)

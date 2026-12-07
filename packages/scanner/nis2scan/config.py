@@ -28,6 +28,13 @@ class Config:
     # falls back to live DNS lookup.
     pinned_ips: dict = field(default_factory=dict)
     allow_private_ips: bool = False
+    # Targets whose data must stay confidential long enough to be at high
+    # quantum risk, as the API's business impact analysis judges them:
+    # [{"target": "www.example.it" | "192.0.2.10" | "192.0.2.0/24", "years": 30}].
+    # On a matching host the finding about the hybrid post-quantum key exchange
+    # is MEDIUM instead of INFO. The API decides which targets qualify; the
+    # scanner only matches hosts against the list. Not read from YAML.
+    pq_high_risk_targets: list = field(default_factory=list)
 
     # Keys this loader understands. An unknown key is a typo, and silently
     # ignoring it was the defect: `concurrancy: 200` in a YAML file was accepted

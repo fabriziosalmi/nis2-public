@@ -1524,7 +1524,10 @@
     "processUpdateFailed": "Impossibile aggiornare il processo",
     "processDeleteFailed": "Impossibile rimuovere il processo",
     "confidentialityYears": "Durata della riservatezza (anni)",
-    "confidentialityHint": "Per quanto tempo i dati del processo devono restare riservati. La roadmap UE PQC considera 10 anni o più ad alto rischio quantistico."
+    "confidentialityHint": "Per quanto tempo i dati del processo devono restare riservati. La roadmap UE PQC considera 10 anni o più ad alto rischio quantistico.",
+    "dependentAssets": "Asset da cui dipende il processo",
+    "dependentAssetsHint": "Se i dati devono restare riservati per 10 anni o più, una scansione segnala su questi asset l'assenza dello scambio di chiavi ibrido post-quantum come MEDIUM invece che INFO.",
+    "dependentAssetsEmpty": "Nessun asset. Aggiungili in Asset."
   },
   "acnExport": {
     "art18": "Export fornitori rilevanti ACN",

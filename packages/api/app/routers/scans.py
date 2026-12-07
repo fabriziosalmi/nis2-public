@@ -20,6 +20,7 @@ from app.models.scan_result import ScanResult
 from pydantic import ValidationError
 
 from app.models.user import User
+from app.routers.bia import pq_high_risk_targets
 from app.schemas.finding import FindingListResponse, FindingResponse
 from app.schemas.scan import (
     ScanConfigSnapshot,
@@ -163,6 +164,9 @@ async def create_scan(
         "concurrency": payload.concurrency or 20,
         "scan_timeout": payload.scan_timeout or 10,
         "max_hosts": payload.max_hosts or 0,  # 0 = unlimited
+        # The BIA as it stands now: on these targets the scanner raises a refused
+        # hybrid post-quantum key exchange from INFO to MEDIUM.
+        "pq_high_risk_targets": await pq_high_risk_targets(db, org_id, assets),
     }
 
     try:

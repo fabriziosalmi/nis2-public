@@ -236,6 +236,7 @@ async def _run_scheduled_scan(schedule_id: str, org_id: str | None = None):
         domains = []
         ip_ranges = []
         pinned_ips: dict[str, str] = {}
+        scanned_assets = []
         if asset_ids:
             from sqlalchemy import select
 
@@ -274,9 +275,17 @@ async def _run_scheduled_scan(schedule_id: str, org_id: str | None = None):
                         pinned_ips[asset.target_value] = asset.pinned_ip
                 elif asset.target_type in ("ip", "cidr"):
                     ip_ranges.append(asset.target_value)
+                else:
+                    continue
+                scanned_assets.append(asset)
 
         if not domains and not ip_ranges:
             return
+
+        # Read from the BIA at each run, so a schedule follows later changes.
+        from app.routers.bia import pq_high_risk_targets
+
+        high_risk = await pq_high_risk_targets(db, schedule.organization_id, scanned_assets)
 
         # Create scan record
         scan = Scan(
@@ -293,6 +302,7 @@ async def _run_scheduled_scan(schedule_id: str, org_id: str | None = None):
                 "concurrency": config.get("concurrency", 20),
                 "scan_timeout": config.get("scan_timeout", 10),
                 "max_hosts": config.get("max_hosts", 0),
+                "pq_high_risk_targets": high_risk,
             },
             status="pending",
         )

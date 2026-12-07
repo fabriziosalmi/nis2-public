@@ -862,3 +862,86 @@ class TestBoardDecisionsDossier:
         assert "Non registrata" in roles  # only the superseded decision approved it
         assert "Verbale 4/2026" in page and "Verbale 9/2026" in page
         assert "Sostituita" in page and "Correzione" in page
+
+
+class TestPqHighRiskTargets:
+    """The BIA decides which scan targets are at high quantum risk: the scan
+    configuration, manual and scheduled, carries the assets a process with 10
+    or more years of confidentiality depends on."""
+
+    STATEMENT = "Integration test attesting authority over this address."
+
+    def _asset(self, client, ip: str) -> str:
+        r = client.post("/api/v1/assets", json={"name": ip, "target_type": "ip", "target_value": ip},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+        asset_id = r.json()["id"]
+        r = client.post(f"/api/v1/assets/{asset_id}/attest", json={"statement": self.STATEMENT},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 200, r.text
+        return asset_id
+
+    def _process(self, client, name: str, years: int, assets: list[str]):
+        r = client.post("/api/v1/bia", json={"name": name, "confidentiality_years": years,
+                                             "dependent_asset_ids": assets},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+        return r.json()
+
+    def test_manual_and_scheduled_scans_carry_the_high_risk_targets(self, fresh_client, monkeypatch):
+        from types import SimpleNamespace
+
+        from app.tasks import scan_tasks
+
+        client = fresh_client
+        _register_org(client, "pq-targets")
+        archive, site = self._asset(client, "93.184.216.34"), self._asset(client, "93.184.216.35")
+        self._process(client, "Archivio clinico", 30, [archive])
+        self._process(client, "Contabilita", 10, [archive, site])  # exactly the threshold
+        self._process(client, "Sito", 9, [site])  # below the threshold: no effect
+
+        monkeypatch.setattr(scan_tasks.run_scan_task, "delay", lambda *a, **k: SimpleNamespace(id="t"))
+        r = client.post("/api/v1/scans", json={"name": "pq", "asset_ids": [archive, site]},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+        assert r.json()["config_snapshot"]["pq_high_risk_targets"] == [
+            {"target": "93.184.216.34", "years": 30},
+            {"target": "93.184.216.35", "years": 10},
+        ]
+        org_id = r.json()["organization_id"]
+
+        r = client.post("/api/v1/schedules", json={"name": "weekly-pq", "cron_expression": "0 9 * * 1",
+                                                   "asset_ids": [site]},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+        schedule_id = r.json()["id"]
+
+        async def _no_run(*_a, **_k):
+            return None
+
+        monkeypatch.setattr(scan_tasks, "_run_scan", _no_run)
+        _async_run(scan_tasks._run_scheduled_scan(schedule_id, org_id))
+        scans = client.get("/api/v1/scans").json()["items"]
+        [scheduled] = [s for s in scans if s["name"].startswith("weekly-pq")]
+        detail = client.get(f"/api/v1/scans/{scheduled['id']}").json()
+        assert detail["config_snapshot"]["pq_high_risk_targets"] == [{"target": "93.184.216.35", "years": 10}]
+
+    def test_a_process_can_depend_only_on_the_organizations_own_assets(self, fresh_client):
+        other = _new_client()
+        _register_org(other, "pq-other")
+        foreign = self._asset(other, "93.184.216.36")
+
+        client = fresh_client
+        _register_org(client, "pq-own")
+        own = self._asset(client, "93.184.216.34")
+        r = client.post("/api/v1/bia", json={"name": "p", "dependent_asset_ids": [own, foreign]},
+                        headers=_csrf_headers(client))
+        assert r.status_code == 422, r.text
+        assert foreign in r.text and own not in r.json()["detail"]
+
+        created = self._process(client, "p", 30, [own, own])
+        assert created["dependent_asset_ids"] == [own]  # duplicates collapse
+        r = client.patch(f"/api/v1/bia/{created['id']}", json={"dependent_asset_ids": []},
+                         headers=_csrf_headers(client))
+        assert r.status_code == 200, r.text
+        assert r.json()["dependent_asset_ids"] == []
