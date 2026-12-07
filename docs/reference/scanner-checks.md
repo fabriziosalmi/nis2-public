@@ -2,6 +2,10 @@
 
 The scanner runs automated checks against each target. Checks are grouped by category and mapped to NIS2 Art. 21 articles.
 
+## Severity
+
+A finding that publishes a CVSS v3.1 vector is labelled with the band of that vector, as Table 14 of the specification defines it: Low 0.1 to 3.9, Medium 4.0 to 6.9, High 7.0 to 8.9, Critical 9.0 to 10.0. The score is computed from the vector, and a test fails when a label and its vector disagree. A finding with no attack vector, such as a domain about to expire or a CA key Chrome will stop trusting, publishes no CVSS vector or score; its label is stated with the check. Each finding lowers its host's score by 50 (CRITICAL), 20 (HIGH), 10 (MEDIUM) or 5 (LOW).
+
 ## Port Scanning
 
 Scans for open ports on the following services:
@@ -106,7 +110,7 @@ Scans the HTML body of HTTP responses for leaked secrets. The scanner checks for
 
 ## WHOIS
 
-- **Domain expiry**: uses `python-whois` to look up the domain's expiration date. Flags domains expiring within 30 days.
+- **Domain expiry** (HIGH, no CVSS vector): uses `python-whois` to look up the domain's expiration date. Flags domains expiring within 30 days.
 
 WHOIS checks are only run when the target is a domain.
 

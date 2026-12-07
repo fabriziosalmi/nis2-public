@@ -2,6 +2,10 @@
 
 Lo scanner esegue controlli automatizzati verso ogni target. I controlli sono raggruppati per categoria e mappati sugli articoli dell'Art. 21 della direttiva NIS2.
 
+## Severità
+
+Un finding che pubblica un vettore CVSS v3.1 ha come etichetta la fascia di quel vettore, come la definisce la Table 14 della specifica: Low da 0.1 a 3.9, Medium da 4.0 a 6.9, High da 7.0 a 8.9, Critical da 9.0 a 10.0. Il punteggio è calcolato dal vettore, e un test fallisce se etichetta e vettore non coincidono. Un finding senza vettore d'attacco, come un dominio in scadenza o una chiave CA di cui Chrome smetterà di fidarsi, non pubblica vettore né punteggio CVSS; la sua etichetta è indicata con il controllo. Ogni finding abbassa il punteggio del suo host di 50 (CRITICAL), 20 (HIGH), 10 (MEDIUM) o 5 (LOW).
+
 ## Scansione delle Porte (Port Scanning)
 
 Scansiona la presenza di porte aperte sui seguenti servizi:
@@ -106,7 +110,7 @@ Scansiona il corpo HTML delle risposte HTTP alla ricerca di segreti esposti. Lo 
 
 ## WHOIS
 
-- **Scadenza del dominio**: utilizza `python-whois` per recuperare la data di scadenza del dominio. Segnala i domini in scadenza entro 30 giorni.
+- **Scadenza del dominio** (HIGH, senza vettore CVSS): utilizza `python-whois` per recuperare la data di scadenza del dominio. Segnala i domini in scadenza entro 30 giorni.
 
 I controlli WHOIS vengono eseguiti solo quando il target è un dominio.
 

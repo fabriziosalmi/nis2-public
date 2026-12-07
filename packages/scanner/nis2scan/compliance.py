@@ -595,8 +595,9 @@ class ComplianceEngine:
             # Check Supported Weak Versions (Active Probe)
             weak_versions = info.get('weak_versions', [])
             if weak_versions:
+                # MEDIUM, the band of its vector (5.9). It was labelled HIGH.
                 f = ComplianceFinding(
-                    severity="HIGH",
+                    severity="MEDIUM",
                     category="ENCRYPTION",
                     message=f"Weak TLS Versions Supported ({', '.join(weak_versions)}) on port {port}",
                     cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
@@ -759,8 +760,9 @@ class ComplianceEngine:
         # DNS Checks
         if host.dns_info:
             if host.dns_info.get('zone_transfer_exposed'):
+                # HIGH, the band of its vector (8.6). It was labelled CRITICAL.
                 f = ComplianceFinding(
-                    severity="CRITICAL",
+                    severity="HIGH",
                     category="EXPOSURE",
                     message="DNS Zone Transfer (AXFR) Allowed",
                     rationale="Public disclosure of entire DNS zone is a severe information leak.",
@@ -776,8 +778,9 @@ class ComplianceEngine:
                 host_findings.append(f)
 
             if not host.dns_info.get('dnssec_enabled'):
+                # LOW, the band of its vector (3.7). It was labelled MEDIUM.
                 f = ComplianceFinding(
-                    severity="MEDIUM",
+                    severity="LOW",
                     category="RESILIENCE",
                     message="DNSSEC Not Enabled",
                     rationale="Domain does not integrity-protect its records.",
@@ -845,8 +848,10 @@ class ComplianceEngine:
         for port, http_data in host.http_info.items():
             if 'secrets' in http_data and http_data['secrets']:
                 for secret in http_data['secrets']:
+                    # HIGH, the band of the vector the rationale below argues
+                    # for (7.5). It was labelled CRITICAL beside that vector.
                     f = ComplianceFinding(
-                        severity="CRITICAL",
+                        severity="HIGH",
                         category="DATA PROTECTION",
                         message=f"Leaked Secret Detected: {secret['type']}",
                         rationale=(
@@ -876,6 +881,11 @@ class ComplianceEngine:
             # Expiry Check
             if host.whois_info.get('warning'):
                 days_left = host.whois_info.get('days_remaining', 0)
+                # No CVSS vector: an expiry date is not a vulnerability with an
+                # attack vector. The vector it carried (AV:N/AC:L/PR:N, 6.5)
+                # said anyone on the network could exploit it with no
+                # condition, which is not what was observed, and it computed
+                # Medium beside a HIGH label. Same rule as the P-256 CA key.
                 f = ComplianceFinding(
                     severity="HIGH",
                     category="BUSINESS CONTINUITY",
@@ -883,7 +893,6 @@ class ComplianceEngine:
                     rationale="Domain expiration can cause service disruption and loss of control.",
                     target=host.ip,
                     reference="NIS2 Art. 21.2.c (Business Continuity)",
-                    cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L",
                     technical_detail=f"Domain expires: {host.whois_info.get('expiry_date', 'Unknown')}",
                     remediation="Renew domain registration immediately. Enable auto-renewal.",
                     remediation_cost="Low",
@@ -1026,8 +1035,10 @@ class ComplianceEngine:
             # Sensitive Files Check (Git/Env)
             if 'sensitive_files' in http_data and http_data['sensitive_files']:
                 for sfile in http_data['sensitive_files']:
+                    # HIGH, the band of its vector (7.5): the scan observed a
+                    # readable file, not what it unlocks. It was labelled CRITICAL.
                     f = ComplianceFinding(
-                        severity="CRITICAL",
+                        severity="HIGH",
                         category="SUPPLY CHAIN SECURITY",
                         message=f"Sensitive File Exposed ({sfile})",
                         cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
