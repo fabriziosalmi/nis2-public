@@ -15,6 +15,11 @@
   A host whose worst finding was one of these is no longer counted as a critical-risk host. Scans completed before the change keep their stored severities and scores.
 - **Certificate verification failures have one severity**: an untrusted chain and a certificate that does not cover the hostname are HIGH, from one CVSS vector (7.4), in the scan and on the certificates page, which reported CRITICAL.
 
+### Fixed
+
+- **The certificate analysis reads the certificates it reports**: it connected with `CERT_OPTIONAL`, which in client mode means `CERT_REQUIRED`, so an expired, self-signed or untrusted certificate aborted the handshake and the analysis returned a score of 0, "TLS handshake failed" and no finding. It now reads the certificate without verifying it and judges trust on a separate connection. A fault with its own finding (an expired or self-signed leaf) is no longer reported a second time as a chain that does not validate.
+- **The scan reports an expired certificate as expired**: the "SSL Certificate Expired" finding read a value nothing wrote, so an expired certificate appeared only as a chain that does not validate. The scan now reads the expiry from the certificate, and reports the expiry instead of the chain when the expiry is what stopped verification.
+
 ## [2.6.23] - 2026-09-29
 
 ### Added
