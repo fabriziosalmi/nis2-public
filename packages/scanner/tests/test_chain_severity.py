@@ -169,8 +169,9 @@ def _vector_of(expr):
 
     if isinstance(expr, ast.Constant):
         return expr.value
-    if ast.unparse(expr) == "tls_chain.UNTRUSTED_CHAIN_VECTOR":
-        return tls_chain.UNTRUSTED_CHAIN_VECTOR
+    text = ast.unparse(expr)
+    if text.startswith("tls_chain."):
+        return getattr(tls_chain, text.split(".", 1)[1], None)
     return None
 
 

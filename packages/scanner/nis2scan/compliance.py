@@ -744,13 +744,13 @@ class ComplianceEngine:
 
             if info.get('expired'):
                 f = ComplianceFinding(
-                    severity="HIGH",
+                    severity=cvss.severity_band(cvss.score_for(tls_chain.EXPIRED_LEAF_VECTOR)),
                     category="CRYPTO",
                     message=f"SSL Certificate Expired on {port}",
                     rationale="Failure to maintain security infrastructure.",
                     target=host.ip,
                     reference="NIS2 Directive Art. 21.2.h (Cryptography)",
-                    cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:H",
+                    cvss_vector=tls_chain.EXPIRED_LEAF_VECTOR,
                     technical_detail=f"Certificate notAfter: {info.get('not_after', 'unknown')}",
                     remediation="Renew the SSL certificate immediately.",
                     remediation_cost="Medium",

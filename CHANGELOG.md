@@ -14,6 +14,7 @@
 
   A host whose worst finding was one of these is no longer counted as a critical-risk host. Scans completed before the change keep their stored severities and scores.
 - **Certificate verification failures have one severity**: an untrusted chain and a certificate that does not cover the hostname are HIGH, from one CVSS vector (7.4), in the scan and on the certificates page, which reported CRITICAL.
+- **An expired certificate has one severity**: the certificate analysis labelled an expired certificate CRITICAL, the scan HIGH from a vector that computes 8.2. Both now take HIGH from that vector, and the analysis's warning for a certificate that expires within 7 days goes from CRITICAL to HIGH, so a certificate that still works does not rank above an expired one. The analysis score of an expired certificate rises by 20 points (60 to 80 in the measured case).
 
 ### Fixed
 
