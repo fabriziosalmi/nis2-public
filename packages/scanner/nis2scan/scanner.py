@@ -18,6 +18,7 @@ import dns.query
 import dns.exception
 
 # Phase 5 modules
+from . import chain
 from .legal import LegalChecker
 from .resilience import ResilienceChecker
 from .headers import evaluate_headers, parse_set_cookie
@@ -381,7 +382,16 @@ class Scanner:
             'sni_sent': bool(hostname),
             'weak_versions': [],
             'weak_probe_supported': True,
+            # Public key of every certificate in the chain (nis2scan.chain).
+            # None when the chain could not be read; `chain_keys_source` says
+            # whether it is the path verified against the trust store or the
+            # chain as the server sent it.
+            'chain_keys': None,
+            'chain_keys_source': None,
+            'chain_keys_supported': chain.chain_supported(),
         }
+        verified_chain = None
+        served_chain = None
 
         # SNI. The previous version called open_connection() with no
         # server_hostname and check_hostname=False, so no SNI was sent at all:
@@ -405,6 +415,7 @@ class Scanner:
             _, writer = await asyncio.wait_for(conn, timeout=5.0)
             result['chain_valid'] = True
             result['hostname_match'] = True
+            verified_chain = chain.read_chain(writer.get_extra_info('ssl_object'), verified=True)
             writer.close()
             await writer.wait_closed()
         except ssl.SSLCertVerificationError as exc:
@@ -437,6 +448,7 @@ class Scanner:
                 if cipher_info:
                     result['cipher'] = cipher_info[0]
                     result['cipher_bits'] = cipher_info[2]
+                served_chain = chain.read_chain(ssl_obj, verified=False)
             result['handshake_ok'] = True
             writer.close()
             await writer.wait_closed()
@@ -446,6 +458,16 @@ class Scanner:
             # protocols most need reporting — bailing out would have made the
             # worst case the one the scanner stays silent about.
             result['error'] = str(exc)
+
+        # The verified path when there is one: it is what a client that trusts
+        # the same roots would build, and it includes the root. Otherwise the
+        # chain as served, which is still the CA keys the server presents.
+        if verified_chain:
+            result['chain_keys'] = chain.describe(verified_chain)
+            result['chain_keys_source'] = 'verified'
+        elif served_chain:
+            result['chain_keys'] = chain.describe(served_chain)
+            result['chain_keys_source'] = 'served'
 
         # Active downgrade probe, one connection per obsolete protocol.
         for label, version in (

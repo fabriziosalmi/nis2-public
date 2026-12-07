@@ -33,6 +33,9 @@ Each port is probed with an async TCP connection (2-second timeout). Findings ar
 - **Weak version probing**: attempts connections forcing TLS 1.0 and TLS 1.1 individually. Flags them if the server accepts these deprecated versions.
 - **Cipher detection**: reports the cipher suite negotiated on the primary connection.
 - **Certificate validation**: uses Python's `ssl` module to retrieve the peer certificate. Checks chain trust and hostname match.
+- **Chain key inventory**: reads the public key of every certificate in the chain (algorithm, RSA size or EC curve, position). It uses the path verified against the scanner's trust store, which includes the root; when the chain does not verify, the chain as served. The source is stated in the finding, and the path a browser builds can differ when cross-signed certificates exist. When the chain cannot be read, the result is undetermined and an INFO finding says so.
+- **ECDSA P-256 CA key** (HIGH): an intermediate or root certificate with a P-256 key. Chrome stops trusting CA keys on ECDSA P-256 from 2027-03-15 and shows a full-page interstitial for sites whose certificates chain to such a CA ([Chrome Security Team, 2026-12-03](https://blog.google/security/keeping-https-connections-safe-in-chrome/)). A chain that does not validate is already HIGH here. The leaf's own key is outside that rule and is not reported.
+- **RSA key below 2048 bits** (HIGH), in any position: CA/Browser Forum Baseline Requirements 6.1.5 require at least 2048 bits, and NIST SP 800-131A Rev. 2 disallows RSA below 2048 bits for signature generation.
 
 **NIS2 mapping**: Art. 21(h) — cryptography.
 
