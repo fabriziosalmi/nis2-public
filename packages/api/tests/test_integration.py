@@ -804,3 +804,61 @@ class TestCryptoReadinessDossier:
         assert "Fornitori senza una roadmap di migrazione post-quantum: 1 su 1." in page
         assert "Archivio clinico" in page
         assert "www.example.it:443" in page
+
+
+class TestBoardDecisionsDossier:
+    """The register of decisions of the management bodies in the HTML dossier,
+    read by the report worker through the application role under RLS."""
+
+    def test_the_dossier_lists_the_register_and_its_coverage(self, fresh_client, tmp_path, monkeypatch):
+        from datetime import datetime, timezone
+
+        from app.models.scan import Scan
+        from app.tasks import report_tasks
+
+        client = fresh_client
+        _register_org(client, "dossier-board")
+        client.post("/api/v1/governance/seed", headers=_csrf_headers(client))
+        org_id = client.get("/api/v1/governance").json()["items"][0]["organization_id"]
+        body = {
+            "decided_on": "2026-03-10",
+            "body": "Consiglio di amministrazione",
+            "kind": "measures_approval",
+            "title": "Politiche e ruoli",
+            "text": "Approvate le politiche e i ruoli di sicurezza.",
+            "minutes_ref": "Verbale 4/2026",
+            "acn_measures": ["GV.PO-01", "GV.RR-02"],
+        }
+        r = client.post("/api/v1/board-decisions", json=body, headers=_csrf_headers(client))
+        assert r.status_code == 201, r.text
+        first = r.json()
+        r = client.post(
+            "/api/v1/board-decisions",
+            json={**body, "decided_on": "2026-09-15", "title": "Politiche (rettifica)",
+                  "minutes_ref": "Verbale 9/2026", "acn_measures": ["GV.PO-01"], "supersedes_id": first["id"]},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 201, r.text
+
+        async def _scan() -> str:
+            async with async_session_factory() as session:
+                await session.execute(text("SELECT set_config('app.current_org_id', :v, true)"),
+                                      {"v": org_id})
+                scan = Scan(organization_id=uuid.UUID(org_id), name="board", status="completed",
+                            total_score=80, completed_at=datetime.now(timezone.utc))
+                session.add(scan)
+                await session.commit()
+                return str(scan.id)
+
+        scan_id = _async_run(_scan())
+        monkeypatch.setattr(report_tasks, "REPORTS_DIR", str(tmp_path))
+        out = _async_run(report_tasks._generate_report(scan_id, org_id, "html", "it"))
+        page = open(out["file_path"], encoding="utf-8").read()
+        assert "Registro delle delibere" in page
+        assert "Misure ACN approvate: 1 su 8" in page
+        policies = page.split("<code>GV.PO-01</code>")[1].split("</tr>")[0]
+        assert "2026-09-15" in policies
+        roles = page.split("<code>GV.RR-02</code>")[1].split("</tr>")[0]
+        assert "Non registrata" in roles  # only the superseded decision approved it
+        assert "Verbale 4/2026" in page and "Verbale 9/2026" in page
+        assert "Sostituita" in page and "Correzione" in page

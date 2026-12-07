@@ -376,7 +376,7 @@ Designed for NIS2 consultants and DPO-as-a-service managing multiple clients:
 - RBAC: admin, auditor, viewer per organization
 - **Org switcher in the sidebar** — a user with memberships in multiple orgs can move between client tenants without logging out (`POST /api/v1/auth/switch-org` remints the JWT with the new `org_id` claim, the FE clears the TanStack Query cache so no stale data leaks, audit log records the transition)
 - **Self-serve org creation** — the switcher dropdown has a "Create new organization" footer entry that opens a dialog: enter a name, the API derives a unique slug, the user lands as `accepted_at`-stamped admin in the new tenant, and the FE auto-switches into it (`POST /api/v1/organizations`)
-- Full **NIS2 dossier** report per client (PDF/HTML): cover with score donut, "posture at a glance" hero, Art. 21 a–j coverage heatmap, plus governance / incidents / supply-chain / BIA / cryptographic readiness / findings sections. Archival **PDF/A-2b**, tagged/accessible, embedded font, localized in all 5 languages
+- Full **NIS2 dossier** report per client (PDF/HTML): cover with score donut, "posture at a glance" hero, Art. 21 a–j coverage heatmap, plus governance / management-body decisions / incidents / supply-chain / BIA / cryptographic readiness / findings sections. Archival **PDF/A-2b**, tagged/accessible, embedded font, localized in all 5 languages
 - Aggregated compliance dashboard across all organizations
 - Each client's data stays in the same self-hosted instance
 
