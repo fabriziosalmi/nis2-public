@@ -659,8 +659,12 @@ class ComplianceEngine:
             if info.get('chain_valid') is False:
                 detail = info.get('chain_error') or 'chain verification failed'
                 if info.get('hostname_match') is False:
+                    # The same failed verification as an untrusted chain: one
+                    # SSLCertVerificationError on the validating connection, a
+                    # client that checks refuses either way. It carried its own
+                    # vector, which computed 5.9 (Medium) beside a HIGH label.
                     f = ComplianceFinding(
-                        severity="HIGH",
+                        severity=cvss.severity_band(cvss.score_for(tls_chain.UNTRUSTED_CHAIN_VECTOR)),
                         category="ENCRYPTION",
                         message=f"TLS certificate does not match the hostname on port {port}",
                         rationale=(
@@ -669,7 +673,7 @@ class ComplianceEngine:
                         ),
                         target=host.ip,
                         reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
-                        cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+                        cvss_vector=tls_chain.UNTRUSTED_CHAIN_VECTOR,
                         technical_detail=f"Verification (with SNI): {detail}",
                         remediation="Install a certificate whose SAN list covers this hostname.",
                         remediation_cost="Low",
