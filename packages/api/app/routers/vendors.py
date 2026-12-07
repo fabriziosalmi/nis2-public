@@ -30,12 +30,13 @@ Call GET /vendors/{id}/score for a per-vendor computed score + rationale.
 Call POST /vendors/{id}/score/apply to persist the computed score.
 """
 
+import re
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -278,7 +279,119 @@ def compute_vendor_score(vendor: Vendor) -> dict:
 # --- Schemas ---
 
 
-class VendorCreate(BaseModel):
+# Art. 18, c. 1 of Determinazione ACN 314287/2026: the fields each relevant
+# NIS supplier is listed with, besides its name.
+#
+# CPV codes follow Commission Regulation (EC) No 213/2008, Annex I, point 2,
+# which replaced Annex I of Regulation (EC) No 2195/2002: eight digits, then a
+# ninth that "serves to verify the previous digits", written XXXXXXXX-Y. The
+# regulation does not say how the ninth digit is computed, so only the shape is
+# checked here.
+#
+# The relevance criteria are the two of art. 1, c. 1, lett. nn) of the same
+# determinazione: 1) the supply falls under annex I, points 8 and 9, of the NIS
+# decree ("fornitura ICT"); 2) its disruption would significantly impair the
+# entity's in-scope activities or services, also for lack of alternative
+# suppliers ("fornitura non fungibile"). Art. 18, c. 1, lett. e) points to
+# lett. ll), which in the published text defines domain names; the definition
+# of the criteria is at lett. nn).
+CPV_CODE = re.compile(r"\d{8}-\d")
+ART18_CRITERIA = ("fornitura_ict", "fornitura_non_fungibile")
+# Model attribute -> key in the art. 18 export, in the order of art. 18, c. 1.
+ART18_FIELDS = {
+    "name": "nome_fornitore",
+    "acn_codice_fiscale": "codice_fiscale",
+    "acn_paese_sede_legale": "paese_sede_legale",
+    "acn_codici_cpv": "codici_cpv",
+    "acn_criteri_rilevanza": "criterio_rilevanza",
+}
+
+
+def _as_list(value: Any) -> list:
+    if isinstance(value, str):
+        return [part for part in (p.strip() for p in value.split(",")) if part]
+    return [str(v).strip() for v in value if str(v).strip()]
+
+
+def normalise_codice_fiscale(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    value = re.sub(r"\s+", "", value).upper()
+    if not value:
+        return None
+    if not re.fullmatch(r"[A-Z0-9]{1,32}", value):
+        raise ValueError("codice fiscale: letters and digits only, at most 32")
+    return value
+
+
+def normalise_country(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    value = value.strip().upper()
+    if not value:
+        return None
+    if not re.fullmatch(r"[A-Z]{2}", value):
+        raise ValueError("country of the registered office: a two-letter ISO 3166-1 code, e.g. IT")
+    return value
+
+
+def normalise_cpv_codes(value: Any) -> Optional[list]:
+    if value is None:
+        return None
+    codes: list = []
+    for code in _as_list(value):
+        if not CPV_CODE.fullmatch(code):
+            raise ValueError(f"CPV code {code!r}: expected eight digits, a hyphen and the check digit, e.g. 12345678-9")
+        if code not in codes:
+            codes.append(code)
+    return codes or None
+
+
+def normalise_criteria(value: Any) -> Optional[list]:
+    if value is None:
+        return None
+    chosen: list = []
+    for criterion in _as_list(value):
+        if criterion not in ART18_CRITERIA:
+            raise ValueError(f"relevance criterion {criterion!r}: expected one of {', '.join(ART18_CRITERIA)}")
+        if criterion not in chosen:
+            chosen.append(criterion)
+    return chosen or None
+
+
+def missing_art18_fields(vendor: Any) -> list:
+    """The export keys of the art. 18 fields this supplier does not carry yet."""
+    return [key for attr, key in ART18_FIELDS.items() if not getattr(vendor, attr, None)]
+
+
+class Art18Fields(BaseModel):
+    acn_codice_fiscale: Optional[str] = None
+    acn_paese_sede_legale: Optional[str] = None
+    acn_codici_cpv: Optional[list[str]] = None
+    acn_criteri_rilevanza: Optional[list[str]] = None
+
+    @field_validator("acn_codice_fiscale")
+    @classmethod
+    def _codice_fiscale(cls, v):
+        return normalise_codice_fiscale(v)
+
+    @field_validator("acn_paese_sede_legale")
+    @classmethod
+    def _country(cls, v):
+        return normalise_country(v)
+
+    @field_validator("acn_codici_cpv", mode="before")
+    @classmethod
+    def _cpv(cls, v):
+        return normalise_cpv_codes(v)
+
+    @field_validator("acn_criteri_rilevanza", mode="before")
+    @classmethod
+    def _criteria(cls, v):
+        return normalise_criteria(v)
+
+
+class VendorCreate(Art18Fields):
     name: str
     vendor_type: str = "ict_service"
     criticality: int = Field(ge=1, le=4, default=2)
@@ -298,7 +411,7 @@ class VendorCreate(BaseModel):
     acn_rilevanza_art18: bool = False
 
 
-class VendorUpdate(BaseModel):
+class VendorUpdate(Art18Fields):
     name: Optional[str] = None
     vendor_type: Optional[str] = None
     criticality: Optional[int] = Field(None, ge=1, le=4)
@@ -334,6 +447,10 @@ class VendorOut(BaseModel):
     has_security_certification: Optional[str]
     security_score: Optional[int]
     acn_rilevanza_art18: bool
+    acn_codice_fiscale: Optional[str] = None
+    acn_paese_sede_legale: Optional[str] = None
+    acn_codici_cpv: Optional[list[str]] = None
+    acn_criteri_rilevanza: Optional[list[str]] = None
     created_at: datetime
     updated_at: datetime
 

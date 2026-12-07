@@ -211,7 +211,7 @@ Legenda colonna `Auth`: **Sessione** = cookie o `Bearer <jwt>`. **Chiave API** =
 
 | Metodo | Percorso | Descrizione | Auth |
 |---|---|---|---|
-| GET | `/api/v1/acn-export/art18` | Esporta i fornitori rilevanti NIS (Determinazione ACN 314287/2026, art. 18) in JSON preliminare | Sì |
+| GET | `/api/v1/acn-export/art18` | Esporta i fornitori rilevanti NIS (Determinazione ACN 314287/2026, art. 18) in JSON con i cinque campi del comma 1 | Sì |
 | GET | `/api/v1/acn-export/bia` | Esporta i dati BIA in JSON compatibile ACN | Sì |
 
 ## Scadenze di Conformità

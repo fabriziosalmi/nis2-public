@@ -49,7 +49,7 @@ Gli alert vengono inviati tramite canali di notifica (email, webhook con firma H
 | Tracciamento certificazioni (ISO 27001, SOC 2, CSA STAR) | Implementato |
 | Recenza dell'audit come fattore di scoring | Implementato |
 | Flag di fornitore rilevante NIS per l'elenco ACN (Determinazione ACN 314287/2026, art. 18) | Implementato |
-| Export JSON compatibile ACN | Implementato (schema preliminare — in attesa del template ufficiale ACN) |
+| Export JSON compatibile ACN | Implementato: i fornitori riportano i cinque campi dell'art. 18, c. 1; la BIA è uno schema preliminare |
 
 ---
 
@@ -65,7 +65,7 @@ Gli alert vengono inviati tramite canali di notifica (email, webhook con firma H
 | Scadenze conformità ACN | Conto alla rovescia in tempo reale: referente CSIRT (dic 2026), obbligo notifica 24h (gen 2027), misure baseline (lug 2027) |
 | Export compatibile ACN | `GET /acn-export/art18` (inventario fornitori), `GET /acn-export/bia` (BIA) |
 
-L'export ACN dei fornitori è preliminare. L'art. 18 della Determinazione ACN 314287/2026 chiede, per ogni fornitore rilevante NIS, la denominazione, il codice fiscale, il Paese della sede legale, i codici CPV e il criterio di rilevanza utilizzato. L'export attuale riporta la denominazione e i campi propri della piattaforma, ma non il codice fiscale, i codici CPV né il criterio di rilevanza: non è ancora un'elencazione completa ai sensi dell'art. 18 e resta marcato come preliminare. Il modello di categorizzazione delle attività e dei servizi (Determinazione ACN 155238/2026) è un obbligo distinto, non coperto da questo export.
+L'export ACN dei fornitori riporta i cinque campi che l'art. 18, c. 1 della Determinazione ACN 314287/2026 chiede per ogni fornitore rilevante NIS: la denominazione, il codice fiscale, il Paese della sede legale, i codici CPV e il criterio di rilevanza utilizzato. Per ogni fornitore elenca quelli ancora vuoti. Il modello di categorizzazione delle attività e dei servizi (Determinazione ACN 155238/2026) è un obbligo distinto, non coperto da questo export.
 
 ---
 

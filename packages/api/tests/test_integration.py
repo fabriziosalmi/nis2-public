@@ -483,3 +483,68 @@ class TestDataSubjectRights:
         )
         assert r.status_code == 204, r.text
         assert client.get("/api/v1/auth/me").status_code == 401
+
+
+class TestVendorArt18Fields:
+    """Art. 18, c. 1 of Determinazione ACN 314287/2026 through the real stack:
+    the four supplier fields are stored, returned, validated on update and
+    exported, with what each supplier still lacks."""
+
+    def test_round_trip_and_export(self, fresh_client):
+        client = fresh_client
+        _register_org(client, "art18")
+        r = client.post(
+            "/api/v1/vendors",
+            json={
+                "name": "Fornitore Cloud",
+                "acn_rilevanza_art18": True,
+                "acn_codice_fiscale": "ab 123 cd",
+                "acn_paese_sede_legale": "it",
+                "acn_codici_cpv": "72000000-5, 48000000-8",
+                "acn_criteri_rilevanza": ["fornitura_ict"],
+            },
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 201, r.text
+        vendor_id = r.json()["id"]
+
+        r = client.post(
+            "/api/v1/vendors",
+            json={"name": "Solo Nome", "acn_rilevanza_art18": True},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 201, r.text
+
+        items = {v["name"]: v for v in client.get("/api/v1/vendors").json()["items"]}
+        stored = items["Fornitore Cloud"]
+        assert stored["acn_codice_fiscale"] == "AB123CD"
+        assert stored["acn_paese_sede_legale"] == "IT"
+        assert stored["acn_codici_cpv"] == ["72000000-5", "48000000-8"]
+        assert stored["acn_criteri_rilevanza"] == ["fornitura_ict"]
+
+        r = client.patch(
+            f"/api/v1/vendors/{vendor_id}",
+            json={"acn_codici_cpv": ["72000000"]},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 422, r.text
+
+        r = client.patch(
+            f"/api/v1/vendors/{vendor_id}",
+            json={"acn_criteri_rilevanza": ["fornitura_ict", "fornitura_non_fungibile"]},
+            headers=_csrf_headers(client),
+        )
+        assert r.status_code == 200, r.text
+
+        body = client.get("/api/v1/acn-export/art18").json()
+        rows = {row["nome_fornitore"]: row for row in body["vendor_inventory"]}
+        full = rows["Fornitore Cloud"]
+        assert full["codice_fiscale"] == "AB123CD"
+        assert full["paese_sede_legale"] == "IT"
+        assert full["codici_cpv"] == ["72000000-5", "48000000-8"]
+        assert full["criterio_rilevanza"] == ["fornitura_ict", "fornitura_non_fungibile"]
+        assert full["campi_art18_mancanti"] == []
+        assert rows["Solo Nome"]["campi_art18_mancanti"] == [
+            "codice_fiscale", "paese_sede_legale", "codici_cpv", "criterio_rilevanza",
+        ]
+        assert body["summary"]["incomplete_for_art18"] == 1

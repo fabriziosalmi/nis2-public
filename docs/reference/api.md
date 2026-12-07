@@ -217,7 +217,7 @@ Every state-changing action under organizations / api-keys / auth (and increasin
 
 | Method | Path | Description | Auth |
 |---|---|---|---|
-| GET | `/api/v1/acn-export/art18` | Export the relevant NIS suppliers (ACN Determinazione 314287/2026, art. 18) as preliminary JSON | Yes |
+| GET | `/api/v1/acn-export/art18` | Export the relevant NIS suppliers (ACN Determinazione 314287/2026, art. 18) as JSON with the five fields of its comma 1 | Yes |
 | GET | `/api/v1/acn-export/bia` | Export BIA data in ACN-compatible JSON | Yes |
 
 ## Compliance Deadlines

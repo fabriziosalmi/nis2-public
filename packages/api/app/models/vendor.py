@@ -80,3 +80,18 @@ class Vendor(TimestampMixin, Base):
     acn_rilevanza_art18: Mapped[bool] = mapped_column(
         default=False
     )  # Relevant NIS supplier (ACN Determinazione 314287/2026, art. 18)
+
+    # Art. 18, c. 1 of Determinazione ACN 314287/2026 asks for each relevant NIS
+    # supplier: b) codice fiscale, c) country of the registered office, d) CPV
+    # codes of the supplies, e) the relevance criterion used. Letter a), the
+    # name, is `name`. Validation lives in app/routers/vendors.py.
+    acn_codice_fiscale: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    acn_paese_sede_legale: Mapped[Optional[str]] = mapped_column(
+        String(2), nullable=True
+    )  # ISO 3166-1 alpha-2, e.g. IT
+    acn_codici_cpv: Mapped[Optional[list]] = mapped_column(
+        JSONB, nullable=True
+    )  # ["72000000-5", ...]: eight digits, hyphen, check digit
+    acn_criteri_rilevanza: Mapped[Optional[list]] = mapped_column(
+        JSONB, nullable=True
+    )  # subset of ["fornitura_ict", "fornitura_non_fungibile"]

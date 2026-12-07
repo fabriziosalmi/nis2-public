@@ -1236,7 +1236,7 @@
     "none": "None",
     "addVendor": "Add supplier",
     "editVendor": "Edit supplier",
-    "formDescription": "Fields feed the vendor scoring formula. Only the name is required.",
+    "formDescription": "The scoring fields feed the vendor score; the ACN fields fill the art. 18 export. Only the name is required.",
     "typeIctService": "ICT service",
     "typeCloud": "Cloud",
     "typeSoftware": "Software",
@@ -1262,7 +1262,14 @@
     "vendorCreateFailed": "Could not add the supplier",
     "vendorUpdateFailed": "Could not update the supplier",
     "vendorDeleteFailed": "Could not remove the supplier",
-    "art18Badge": "ACN art. 18"
+    "art18Badge": "ACN art. 18",
+    "taxCode": "Tax code (codice fiscale)",
+    "seatCountry": "Country of registered office",
+    "seatCountryHint": "Two-letter ISO code, e.g. IT.",
+    "cpvCodes": "CPV codes",
+    "cpvHint": "Comma-separated, in the form XXXXXXXX-Y (eight digits and the check digit).",
+    "criterionIct": "Criterion: ICT supply (annex I, points 8 and 9, D.Lgs 138/2024)",
+    "criterionNonFungible": "Criterion: non-fungible supply"
   },
   "bia": {
     "title": "Business Impact",
@@ -1321,6 +1328,7 @@
     "bia": "ACN BIA export",
     "done": "Export downloaded",
     "failed": "Export failed",
-    "preliminaryNotice": "Preliminary schema: the tax code, CPV codes and relevance criterion required by art. 18 of Determinazione ACN 314287/2026 are not exported yet."
+    "art18Notice": "The file carries the five fields of art. 18 of Determinazione ACN 314287/2026 and lists, per supplier, the ones still missing. Its layout is this platform's own: enter the values in the annual update on the ACN Portal.",
+    "biaNotice": "Preliminary schema: this platform's own model, not an ACN template."
   }
 }

@@ -1236,7 +1236,7 @@
     "none": "Aucun",
     "addVendor": "Ajouter un fournisseur",
     "editVendor": "Modifier le fournisseur",
-    "formDescription": "Les champs alimentent la formule de notation des fournisseurs. Seul le nom est obligatoire.",
+    "formDescription": "Les champs de notation alimentent le score fournisseur ; les champs ACN remplissent l'export art. 18. Seul le nom est obligatoire.",
     "typeIctService": "Service TIC",
     "typeCloud": "Cloud",
     "typeSoftware": "Logiciel",
@@ -1262,7 +1262,14 @@
     "vendorCreateFailed": "Impossible d'ajouter le fournisseur",
     "vendorUpdateFailed": "Impossible de mettre à jour le fournisseur",
     "vendorDeleteFailed": "Impossible de supprimer le fournisseur",
-    "art18Badge": "ACN art. 18"
+    "art18Badge": "ACN art. 18",
+    "taxCode": "Code fiscal (codice fiscale)",
+    "seatCountry": "Pays du siège social",
+    "seatCountryHint": "Code ISO à deux lettres, par ex. IT.",
+    "cpvCodes": "Codes CPV",
+    "cpvHint": "Séparés par des virgules, au format XXXXXXXX-Y (huit chiffres et le chiffre de contrôle).",
+    "criterionIct": "Critère : fourniture TIC (annexe I, points 8 et 9, D.Lgs 138/2024)",
+    "criterionNonFungible": "Critère : fourniture non fongible"
   },
   "bia": {
     "title": "Impact métier",
@@ -1321,6 +1328,7 @@
     "bia": "Export ACN BIA",
     "done": "Export téléchargé",
     "failed": "Échec de l'export",
-    "preliminaryNotice": "Schéma préliminaire : le code fiscal, les codes CPV et le critère de pertinence exigés par l'art. 18 de la Determinazione ACN 314287/2026 ne sont pas encore exportés."
+    "art18Notice": "Le fichier contient les cinq champs de l'art. 18 de la Determinazione ACN 314287/2026 et indique, pour chaque fournisseur, ceux qui manquent encore. Sa mise en forme est propre à cette plateforme : saisissez les valeurs dans la mise à jour annuelle sur le portail ACN.",
+    "biaNotice": "Schéma préliminaire : modèle interne de la plateforme, pas un modèle ACN."
   }
 }

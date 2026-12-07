@@ -10,7 +10,7 @@ Questa pagina documenta il modulo di recepimento nazionale italiano. La Direttiv
 | **Determinazione ACN 379907/2025** | Misure di sicurezza di base (allegati 1 e 2) e incidenti significativi di base (allegati 3 e 4) | Supportato |
 | **Determinazione ACN 127434/2026** | Termini per i soggetti inseriti nell'elenco nel 2026 | Supportato |
 | **Determinazione ACN 155238/2026** | Modello per l'elencazione e la categorizzazione delle attività e dei servizi (art. 30 D.Lgs 138/2024) | Non coperto |
-| **Determinazione ACN 314287/2026** | Art. 18: elencazione dei fornitori rilevanti NIS (ha sostituito la Determinazione 127437/2026 dal 25 ottobre 2026) | Implementato, schema di export preliminare |
+| **Determinazione ACN 314287/2026** | Art. 18: elencazione dei fornitori rilevanti NIS (ha sostituito la Determinazione 127437/2026 dal 25 ottobre 2026) | Implementato: export con i cinque campi dell'art. 18, c. 1 |
 | **Template BIA ACN** | Business Impact Analysis standardizzata | Modello interno presente; l'allineamento al modello ufficiale ACN avverrà dopo la sua pubblicazione |
 
 ## Mappatura Art. 21 (NIS2; art. 24 D.Lgs 138/2024)
@@ -70,7 +70,7 @@ La piattaforma espone `GET /api/v1/deadlines` con i giorni rimanenti e un flag d
 
 L'art. 18 della Determinazione ACN 314287/2026, che dal 25 ottobre 2026 ha sostituito la Determinazione 127437/2026, chiede ai soggetti NIS di elencare i fornitori rilevanti NIS durante l'aggiornamento annuale delle informazioni.
 
-### Stato: Implementato (schema di esportazione preliminare)
+### Stato: Implementato
 
 Il modulo Vendor Risk Management è attivo con le seguenti funzionalità:
 
@@ -80,9 +80,14 @@ Il modulo Vendor Risk Management è attivo con le seguenti funzionalità:
 - Posizione geografica e livello di accesso ai dati
 - Tracciamento certificazioni (ISO 27001, SOC2, CSA STAR)
 - Flag di fornitore rilevante NIS per l'elenco ACN (Determinazione ACN 314287/2026, art. 18)
+- I campi dell'art. 18: codice fiscale, Paese della sede legale, codici CPV, criterio di rilevanza
 - Esportazione JSON compatibile ACN: `GET /api/v1/acn-export/art18`
 
-> **Stato dello schema: preliminare.** La risposta esportata presenta il tag `"schema_version": "1.0-preliminary"`. L'art. 18 della Determinazione ACN 314287/2026 chiede, per ogni fornitore rilevante NIS, la denominazione, il codice fiscale, il Paese della sede legale, i codici CPV e il criterio di rilevanza utilizzato. L'export attuale riporta la denominazione e i campi propri della piattaforma, ma non il codice fiscale, i codici CPV né il criterio di rilevanza: non è ancora un'elencazione completa ai sensi dell'art. 18 e resta marcato come preliminare. Il modello di categorizzazione delle attività e dei servizi (Determinazione ACN 155238/2026) è un obbligo distinto, non coperto da questo export.
+> **Stato dello schema.** La risposta esportata presenta il tag `"schema_version": "1.1"`. L'art. 18, c. 1 della Determinazione ACN 314287/2026 chiede, per ogni fornitore rilevante NIS, a) la denominazione, b) il codice fiscale, c) il Paese della sede legale, d) i codici CPV delle forniture ed e) il criterio di rilevanza utilizzato. L'export li riporta tutti e cinque (`nome_fornitore`, `codice_fiscale`, `paese_sede_legale`, `codici_cpv`, `criterio_rilevanza`), elenca per ogni fornitore quelli ancora vuoti in `campi_art18_mancanti` e conta i fornitori incompleti in `summary.incomplete_for_art18`. Il formato è proprio di questa piattaforma: l'elenco si trasmette con l'aggiornamento annuale delle informazioni sul Portale ACN (art. 16 e art. 18). Il modello di categorizzazione delle attività e dei servizi (Determinazione ACN 155238/2026) è un obbligo distinto, non coperto da questo export.
+>
+> - I codici CPV sono controllati nella forma del Regolamento (CE) n. 213/2008, allegato I, punto 2: otto cifre, un trattino e la cifra di controllo (`XXXXXXXX-Y`). Il regolamento non dice come si calcola la cifra di controllo, quindi il suo valore non viene verificato.
+> - I due criteri di rilevanza sono quelli definiti all'art. 1, c. 1, lett. nn): fornitura ICT (allegato I, punti 8 e 9, del D.Lgs 138/2024) e fornitura non fungibile. L'art. 18, c. 1, lett. e) rinvia alla lett. ll), che nel testo pubblicato definisce i nomi di dominio.
+> - Il Paese è un codice ISO 3166-1 di due lettere.
 
 La checklist di governance include anche 2 elementi per la policy supply chain Art. 21(2)(d) (G-13, G-14).
 

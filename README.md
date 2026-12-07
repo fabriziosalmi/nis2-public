@@ -181,9 +181,9 @@ The NIS2 Directive requires each EU member state to transpose it into national l
 | Determinazione ACN 314287/2026 | Art. 18: list of relevant NIS suppliers. Replaced Determinazione 127437/2026 from 25 October 2026 |
 | ACN BIA template | Internal model in place; alignment to the official ACN model pending publication |
 | Compliance deadlines | Real countdowns: CSIRT referent (Dec 2026), 24h notification (Jan 2027), baseline measures (Jul 2027). Shown with urgency bands on the Compliance screen |
-| ACN-compatible JSON export | `/api/v1/acn-export/art18` and `/api/v1/acn-export/bia`, with export buttons on Suppliers and Business Impact. Schema is preliminary: the supplier export does not yet carry the tax code, CPV codes and relevance criterion required by art. 18 of Determinazione ACN 314287/2026 |
+| ACN-compatible JSON export | `/api/v1/acn-export/art18` and `/api/v1/acn-export/bia`, with export buttons on Suppliers and Business Impact. The supplier export carries the five fields of art. 18, c. 1 of Determinazione ACN 314287/2026 and names the ones each supplier still lacks; the BIA export is still the platform's own preliminary model |
 
-> **ACN export: preliminary schema.** Art. 18 of Determinazione ACN 314287/2026 asks, for each relevant NIS supplier, for the name, the tax code (codice fiscale), the country of the registered office, the CPV codes and the relevance criterion used. The current supplier export carries the name and the platform's own vendor fields, but not the tax code, the CPV codes or the relevance criterion, so it is not yet a complete art. 18 listing and stays marked preliminary. The model for categorising activities and services (Determinazione ACN 155238/2026) is a separate obligation that this export does not cover. Field names and shape may change when the missing fields are added.
+> **ACN supplier export.** Art. 18, c. 1 of Determinazione ACN 314287/2026 asks, for each relevant NIS supplier, for the name, the tax code (codice fiscale), the country of the registered office, the CPV codes and the relevance criterion used. The supplier export carries all five and lists, per supplier, the ones still empty. Its layout is the platform's own; the list is submitted through the annual information update on the ACN Portal. The model for categorising activities and services (Determinazione ACN 155238/2026) is a separate obligation that this export does not cover.
 
 ### Other EU member states (extensible)
 
@@ -356,7 +356,7 @@ as a satisfied measure is worse than one that omits it.
 | `/api/v1/notifications` | 5 | Notification channels (email / signed webhook / Slack) with a per-channel test send |
 | `/api/v1/certificates` | 3 | Deep certificate analysis |
 | `/api/v1/remediation` | 5 | Playbooks, AI copilot, cost estimation. No dashboard screen |
-| `/api/v1/acn-export` | 2 | ACN-compatible JSON export (Italy, preliminary schema). Export buttons on Suppliers and BIA |
+| `/api/v1/acn-export` | 2 | ACN-oriented JSON export (Italy): suppliers with the art. 18 fields, BIA in a preliminary schema. Export buttons on Suppliers and BIA |
 | `/api/v1/deadlines` | 1 | Compliance deadline countdown, shown on the Compliance screen |
 | `/api/v1/csirt/emergency` | 1 | "Red Button" — declares the incident, starts the Art. 23 clocks and returns the Early Warning payload |
 | `/api/v1/mcp` | 2 | Model Context Protocol for AI assistants |
