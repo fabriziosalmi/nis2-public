@@ -38,7 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { buildPayload, missingRequired, type EntityValues, type FieldKind } from "@/lib/entity-form"
+import { buildPayload, missingRequired, seedValue, type EntityValues, type FieldKind } from "@/lib/entity-form"
 
 export type FieldSpec = {
   name: string
@@ -97,7 +97,7 @@ export function EntityFormDialog({
     const seeded: EntityValues = {}
     for (const f of fields) {
       const provided = initialValues?.[f.name]
-      seeded[f.name] = provided === undefined || provided === null ? emptyFor(f) : provided
+      seeded[f.name] = provided === undefined || provided === null ? emptyFor(f) : seedValue(f, provided)
     }
     setValues(seeded)
     setMissing([])

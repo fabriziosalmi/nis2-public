@@ -424,27 +424,44 @@ class PqcFields(BaseModel):
         return v
 
 
-class VendorCreate(PqcFields, Art18Fields):
+class ContractDateFields(BaseModel):
+    """The contract expiry and the audit dates. The form sends a plain day
+    ("2027-01-31"), which parses to a datetime without a time zone; asyncpg
+    reads such a value in the time zone of the API process before storing it,
+    so on a host set to Europe/Rome the day was saved as 30 January 23:00 UTC
+    and came back a day early. A value without a time zone is UTC here, as
+    elsewhere in the API."""
+
+    contract_expiry: Optional[datetime] = None
+    last_audit_date: Optional[datetime] = None
+    next_audit_date: Optional[datetime] = None
+
+    @field_validator("contract_expiry", "last_audit_date", "next_audit_date")
+    @classmethod
+    def _naive_is_utc(cls, v):
+        if v is not None and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
+
+
+class VendorCreate(PqcFields, Art18Fields, ContractDateFields):
     name: str
     vendor_type: str = "ict_service"
     criticality: int = Field(ge=1, le=4, default=2)
     contact_name: Optional[str] = None
     contact_email: Optional[str] = None
     contract_ref: Optional[str] = None
-    contract_expiry: Optional[datetime] = None
     services_provided: Optional[str] = None
     data_access_level: str = "none"
     geographic_location: Optional[str] = None
     has_security_certification: Optional[str] = None
-    last_audit_date: Optional[datetime] = None
-    next_audit_date: Optional[datetime] = None
     security_score: Optional[int] = Field(None, ge=0, le=100)
     risk_notes: Optional[str] = None
     acn_codice_servizio: Optional[str] = None
     acn_rilevanza_art18: bool = False
 
 
-class VendorUpdate(PqcFields, Art18Fields):
+class VendorUpdate(PqcFields, Art18Fields, ContractDateFields):
     name: Optional[str] = None
     vendor_type: Optional[str] = None
     criticality: Optional[int] = Field(None, ge=1, le=4)
@@ -452,13 +469,10 @@ class VendorUpdate(PqcFields, Art18Fields):
     contact_name: Optional[str] = None
     contact_email: Optional[str] = None
     contract_ref: Optional[str] = None
-    contract_expiry: Optional[datetime] = None
     services_provided: Optional[str] = None
     data_access_level: Optional[str] = None
     geographic_location: Optional[str] = None
     has_security_certification: Optional[str] = None
-    last_audit_date: Optional[datetime] = None
-    next_audit_date: Optional[datetime] = None
     security_score: Optional[int] = Field(None, ge=0, le=100)
     risk_notes: Optional[str] = None
     security_clauses: Optional[dict] = None
@@ -474,11 +488,19 @@ class VendorOut(BaseModel):
     status: str
     contact_name: Optional[str]
     contact_email: Optional[str]
+    # The edit form shows these five. Create and update accepted them but the
+    # response left them out, so the form opened them empty and a saved
+    # contract reference or audit date looked lost.
+    contract_ref: Optional[str] = None
+    contract_expiry: Optional[datetime] = None
     services_provided: Optional[str]
     data_access_level: str
     geographic_location: Optional[str]
     has_security_certification: Optional[str]
+    last_audit_date: Optional[datetime] = None
+    next_audit_date: Optional[datetime] = None
     security_score: Optional[int]
+    risk_notes: Optional[str] = None
     acn_rilevanza_art18: bool
     acn_codice_fiscale: Optional[str] = None
     acn_paese_sede_legale: Optional[str] = None

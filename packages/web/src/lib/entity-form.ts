@@ -21,6 +21,19 @@ export function missingRequired(fields: FieldShape[], values: EntityValues): str
 }
 
 /**
+ * The value a field opens with, from what the API returned. A date field gets
+ * the calendar day of a timestamp: the API returns some dates as datetimes
+ * ("2027-01-31T00:00:00Z"), which an <input type="date"> refuses and shows
+ * blank. The day is taken as written, without converting the time zone.
+ */
+export function seedValue(field: FieldShape, provided: unknown): unknown {
+  if (field.type === "date" && typeof provided === "string" && /^\d{4}-\d{2}-\d{2}T/.test(provided)) {
+    return provided.slice(0, 10)
+  }
+  return provided
+}
+
+/**
  * What the form sends. Empty fields are left out, so a PATCH carries only what
  * the user filled; numbers are coerced, because an <input type="number"> yields
  * a string and the API rejects "3" where it wants 3. A multiselect is always

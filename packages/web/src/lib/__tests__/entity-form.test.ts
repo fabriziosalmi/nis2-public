@@ -3,7 +3,7 @@
 // NIS2 Compliance Platform — https://github.com/fabriziosalmi/nis2-public
 
 import { describe, expect, it } from "vitest"
-import { buildPayload, missingRequired, type FieldShape } from "@/lib/entity-form"
+import { buildPayload, missingRequired, seedValue, type FieldShape } from "@/lib/entity-form"
 
 const FIELDS: FieldShape[] = [
   { name: "name", type: "text", required: true },
@@ -46,5 +46,21 @@ describe("missingRequired", () => {
   it("names the empty required fields only", () => {
     expect(missingRequired(FIELDS, { name: "" })).toEqual(["name"])
     expect(missingRequired(FIELDS, { name: "p" })).toEqual([])
+  })
+})
+
+describe("seedValue", () => {
+  const date: FieldShape = { name: "contract_expiry", type: "date" }
+  const text: FieldShape = { name: "contract_ref", type: "text" }
+
+  it("opens a date field on the day of a timestamp the API returned", () => {
+    expect(seedValue(date, "2027-01-31T00:00:00Z")).toBe("2027-01-31")
+    expect(seedValue(date, "2027-01-31T23:30:00+02:00")).toBe("2027-01-31")
+  })
+
+  it("leaves a plain date, a text field and a non-string alone", () => {
+    expect(seedValue(date, "2027-01-31")).toBe("2027-01-31")
+    expect(seedValue(text, "2027-01-31T00:00:00Z")).toBe("2027-01-31T00:00:00Z")
+    expect(seedValue({ name: "n", type: "number" }, 3)).toBe(3)
   })
 })
