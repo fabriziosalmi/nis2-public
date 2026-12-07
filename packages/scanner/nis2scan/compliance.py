@@ -4,7 +4,7 @@
 from dataclasses import dataclass, field
 from datetime import date
 from typing import List, Dict, Any, Optional, Sequence
-from .scanner import ScanResult
+from .scanner import ScanResult, Scanner
 from . import chain as tls_chain
 from . import cvss
 from .summary import SummaryGenerator
@@ -440,6 +440,86 @@ class ComplianceEngine:
             ))
         return findings
 
+    def _evaluate_pq_hybrid(self, host: ScanResult, port: Any,
+                            info: Dict[str, Any]) -> List[ComplianceFinding]:
+        """INFO when the server does not accept the hybrid post-quantum key
+        exchange, or when the scanner could not find out.
+
+        INFO and not higher, by decision: whether the gap matters depends on
+        how long the data behind the service must stay confidential, which the
+        scan cannot see. The EU PQC Coordinated Implementation Roadmap v1.1
+        (2025) counts data that must stay confidential for 10 years or more as
+        high quantum risk, to be protected by the end of 2030 (sec. 4.2 and 5);
+        that judgement belongs to the business impact analysis.
+        """
+        if not info.get('handshake_ok') or 'pq_hybrid' not in info:
+            return []
+        accepted = info.get('pq_hybrid')
+        if accepted is True:
+            return []
+        group = Scanner.PQ_HYBRID_GROUP
+        negotiated = info.get('group')
+        if accepted is False:
+            detail = (
+                f"A TLS 1.3 handshake offering only {group} was refused with a TLS alert. "
+                + (f"A default client negotiated {negotiated} ({info.get('version')})."
+                   if negotiated else f"Negotiated protocol: {info.get('version')}.")
+            )
+            return [ComplianceFinding(
+                severity="INFO",
+                category="ENCRYPTION",
+                message=f"Port {port} does not accept the hybrid post-quantum key exchange {group}",
+                rationale=(
+                    "Key exchange without a post-quantum component exposes recorded traffic "
+                    "to \"store now, decrypt later\" attacks once a cryptographically relevant "
+                    "quantum computer exists (EU PQC Coordinated Implementation Roadmap v1.1, "
+                    "2025, sec. 2). The roadmap recommends standardised hybrid solutions "
+                    f"(sec. 4.1); {group}, defined in RFC 10024, combines X25519 with ML-KEM-768. "
+                    "Data that must stay confidential for 10 years or more is high quantum "
+                    "risk, to be protected by the end of 2030 (sec. 4.2 and 5): the business "
+                    "impact analysis says whether this service carries such data."
+                ),
+                target=host.ip,
+                reference="D.Lgs 138/2024 Art. 24(2)(h) (Cryptography)",
+                technical_detail=detail,
+                remediation=(
+                    f"Enable {group} on the TLS 1.3 terminator for this service. OpenSSL 3.5 "
+                    "or later implements it. If TLS is terminated by a CDN, load balancer or "
+                    "hosting provider, ask the provider whether and when it offers the group."
+                ),
+                remediation_cost="Low",
+                remediation_effort="Low",
+                compliance_article="Art. 21.2.h (Cryptography)",
+            )]
+        if info.get('pq_probe_supported') is False:
+            detail = (
+                "This scanner cannot offer the group: it needs Python 3.15 or later "
+                "and an OpenSSL with ML-KEM (3.5 or later)."
+            )
+        else:
+            detail = "The probe connection failed for a reason other than a TLS refusal."
+        if negotiated:
+            detail += f" A default client negotiated {negotiated}."
+        return [ComplianceFinding(
+            severity="INFO",
+            category="ENCRYPTION",
+            message=f"Hybrid post-quantum key exchange not assessed on port {port}",
+            rationale=(
+                "The scanner could not determine whether the server accepts "
+                f"{group}, so the absence of a finding about it is not evidence either way."
+            ),
+            target=host.ip,
+            reference="Scanner limitation",
+            technical_detail=detail,
+            remediation=(
+                "Run the scanner on Python 3.15 or later, linked against OpenSSL 3.5 "
+                "or later."
+            ),
+            remediation_cost="Low",
+            remediation_effort="Low",
+            compliance_article="Art. 21.2.h (Cryptography)",
+        )]
+
     def _evaluate_tls(self, host: ScanResult) -> List[ComplianceFinding]:
         host_findings: List[ComplianceFinding] = []
         # TLS
@@ -571,6 +651,7 @@ class ComplianceEngine:
                 host_findings.append(f)
 
             host_findings.extend(self._evaluate_chain_keys(host, port, info))
+            host_findings.extend(self._evaluate_pq_hybrid(host, port, info))
 
             # Say so when the check could not run, instead of leaving a
             # missing finding to be read as a clean result. On the shipped

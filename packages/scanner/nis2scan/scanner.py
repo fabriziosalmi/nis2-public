@@ -344,6 +344,71 @@ class Scanner:
     # was skipped with no trace in the report.
     TLS_PORTS = (443, 8443)
 
+    # The hybrid post-quantum key exchange group: X25519 combined with
+    # ML-KEM-768, NamedGroup 4588 (0x11EC), defined for TLS 1.3 by RFC 10024
+    # (2026-08), sec. 7.1.
+    PQ_HYBRID_GROUP = "X25519MLKEM768"
+
+    @classmethod
+    def _pq_probe_available(cls) -> bool:
+        """Can this Python and OpenSSL offer the hybrid group, and read back
+        the group a connection negotiated?
+
+        Needs Python 3.15 (SSLContext.set_groups/get_groups, SSLObject.group)
+        and an OpenSSL with ML-KEM: 3.0 on Debian bookworm has none, 3.5 on
+        trixie has it. Without both, a refused probe would be indistinguishable
+        from a server that does not offer the group.
+        """
+        try:
+            if not hasattr(ssl.SSLObject, 'group'):
+                return False
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+            return cls.PQ_HYBRID_GROUP in ctx.get_groups()
+        except Exception:
+            return False
+
+    async def _probe_pq_hybrid(self, ip: str, port: int, hostname: str) -> "bool | None":
+        """Does the server accept a TLS 1.3 handshake that offers ONLY the
+        hybrid group?
+
+        True when the handshake completes on that group. False when the server
+        answers with a TLS alert: it offers no group in common (or no TLS 1.3),
+        so a client asking for the hybrid group falls back to a classical one or
+        fails. None when the answer is unknown: no probe on this build, or the
+        connection failed for a reason that is not a TLS refusal (timeout,
+        reset, refused port).
+        """
+        if not self._pq_probe_available():
+            return None
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+        ctx.maximum_version = ssl.TLSVersion.TLSv1_3
+        ctx.set_groups(self.PQ_HYBRID_GROUP)
+        try:
+            conn = asyncio.open_connection(
+                ip, port, ssl=ctx, server_hostname=hostname or None
+            )
+            _, writer = await asyncio.wait_for(conn, timeout=5.0)
+        except ssl.SSLError:
+            return False
+        except Exception:
+            return None
+        try:
+            ssl_obj = writer.get_extra_info('ssl_object')
+            group = ssl_obj.group() if ssl_obj is not None else None
+        finally:
+            writer.close()
+            try:
+                await writer.wait_closed()
+            except Exception:
+                pass
+        # Only the hybrid group was offered, so a completed handshake should
+        # have negotiated it; anything else is not a result to report.
+        return True if group == self.PQ_HYBRID_GROUP else None
+
     async def _probe_protocol(self, ip: str, port: int, hostname: str,
                               version: "ssl.TLSVersion") -> bool:
         """True when the server completes a handshake at exactly `version`."""
@@ -389,6 +454,13 @@ class Scanner:
             'chain_keys': None,
             'chain_keys_source': None,
             'chain_keys_supported': chain.chain_supported(),
+            # Key exchange group of the reading connection, as OpenSSL names
+            # it (e.g. 'X25519MLKEM768', 'x25519'); None when this Python
+            # cannot read it.
+            'group': None,
+            # True / False / None (undetermined): see _probe_pq_hybrid.
+            'pq_hybrid': None,
+            'pq_probe_supported': self._pq_probe_available(),
         }
         verified_chain = None
         served_chain = None
@@ -449,6 +521,8 @@ class Scanner:
                     result['cipher'] = cipher_info[0]
                     result['cipher_bits'] = cipher_info[2]
                 served_chain = chain.read_chain(ssl_obj, verified=False)
+                if hasattr(ssl_obj, 'group'):
+                    result['group'] = ssl_obj.group()
             result['handshake_ok'] = True
             writer.close()
             await writer.wait_closed()
@@ -468,6 +542,11 @@ class Scanner:
         elif served_chain:
             result['chain_keys'] = chain.describe(served_chain)
             result['chain_keys_source'] = 'served'
+
+        # Hybrid post-quantum key exchange. Only after a completed handshake:
+        # without one the host told us nothing a refused probe could add to.
+        if result['handshake_ok']:
+            result['pq_hybrid'] = await self._probe_pq_hybrid(ip, port, server_hostname)
 
         # Active downgrade probe, one connection per obsolete protocol.
         for label, version in (

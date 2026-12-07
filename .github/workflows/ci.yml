@@ -38,6 +38,34 @@ jobs:
       - name: Run scanner tests
         run: python -m pytest tests/ -v --tb=short
 
+  # The same suite on the API image's base: Python 3.15 with OpenSSL 3.5,
+  # the only place the hybrid post-quantum probe (X25519MLKEM768) can run.
+  # The job above stays on 3.12, where those handshake tests skip;
+  # NIS2_REQUIRE_PQ_PROBE=1 turns a skip here into a failure. Keep the
+  # digest in step with packages/api/Dockerfile.
+  scanner-tests-trixie:
+    name: Scanner Tests (Python 3.15, OpenSSL 3.5)
+    runs-on: ubuntu-latest
+    container:
+      image: python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
+    env:
+      NIS2_REQUIRE_PQ_PROBE: "1"
+    defaults:
+      run:
+        working-directory: packages/scanner
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install dependencies
+        run: |
+          # The openssl CLI makes the tests' self-signed certificates. Left
+          # unpinned like libssl in the API image: trixie-security moves it.
+          apt-get update
+          apt-get install -y --no-install-recommends openssl
+          pip install -e ".[dev]" 2>/dev/null || pip install -e .
+          pip install pytest pytest-asyncio
+      - name: Run scanner tests
+        run: python -m pytest tests/ -v --tb=short
+
   # -----------------------------------------------------------------------
   # API Tests (no DB — unit tests only)
   # -----------------------------------------------------------------------
