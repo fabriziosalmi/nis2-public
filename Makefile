@@ -199,8 +199,8 @@ db-restore:
 
 
 # ─── Versioning ──────────────────────────────────────────────────────
-# `VERSION` at the repo root is the single source of truth. Four manifests and
-# SECURITY.md's supported-versions table are derived from it by `version-set`,
+# `VERSION` at the repo root is the single source of truth. Four manifests,
+# CITATION.cff and SECURITY.md's supported-versions table are derived from it by `version-set`,
 # and `version-check` fails the build when any of them drifts.
 #
 # Everything this guards had already gone wrong: the manifests said 2.6.10 while

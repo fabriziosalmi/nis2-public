@@ -42,6 +42,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,6 +122,38 @@ MANIFESTS = [
 
 
 # --------------------------------------------------------------------------
+# CITATION.cff, which GitHub's "Cite this repository" reads
+# --------------------------------------------------------------------------
+
+
+def _citation_field(path: Path, field: str) -> str | None:
+    if not path.is_file():
+        return None
+    found = re.findall(rf'^{field}: "(.*)"$', path.read_text(encoding="utf-8"), re.M)
+    return found[0] if len(found) == 1 else None
+
+
+def _set_citation(path: Path, version: str, day: str) -> bool:
+    text = path.read_text(encoding="utf-8")
+    new = re.sub(r'^version: ".*"$', f'version: "{version}"', text, flags=re.M)
+    new = re.sub(r'^date-released: ".*"$', f'date-released: "{day}"', new, flags=re.M)
+    if new == text:
+        return False
+    path.write_text(new, encoding="utf-8")
+    return True
+
+
+def _changelog_day(version: str) -> str | None:
+    """The day of a version's CHANGELOG entry, None while it has none."""
+    m = re.search(
+        rf"^## \[{re.escape(version)}\] - (\d{{4}}-\d{{2}}-\d{{2}})$",
+        (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"),
+        re.M,
+    )
+    return m.group(1) if m else None
+
+
+# --------------------------------------------------------------------------
 # SECURITY.md supported-versions table
 # --------------------------------------------------------------------------
 
@@ -191,6 +224,30 @@ def collect_mismatches(version: str, *, release: bool = False) -> list[Mismatch]
             )
         )
 
+    citation = ROOT / "CITATION.cff"
+    cited = _citation_field(citation, "version")
+    if cited != version:
+        problems.append(
+            Mismatch(
+                "CITATION.cff",
+                version,
+                cited or "(absent)",
+                "it would cite a release that is not the code people ran",
+            )
+        )
+    # Until the CHANGELOG entry is written there is no day to compare with, and
+    # the missing entry is reported above.
+    day, cited_day = _changelog_day(version), _citation_field(citation, "date-released")
+    if day and cited_day != day:
+        problems.append(
+            Mismatch(
+                "CITATION.cff (date-released)",
+                day,
+                cited_day or "(absent)",
+                "the day is the one of the CHANGELOG entry",
+            )
+        )
+
     expected_rows = _support_rows(version)
     table = _security_table(ROOT / "SECURITY.md")
     if table is None:
@@ -258,7 +315,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     version = read_source()
     problems = collect_mismatches(version, release=args.release)
     if not problems:
-        scope = "manifests, CHANGELOG, SECURITY.md" + (", git tag" if args.release else "")
+        scope = "manifests, CHANGELOG, CITATION.cff, SECURITY.md" + (", git tag" if args.release else "")
         print(f"  version {version}: consistent across {scope}")
         return 0
 
@@ -293,6 +350,10 @@ def cmd_set(args: argparse.Namespace) -> int:
             changed.append(rel)
     if _set_security_table(ROOT / "SECURITY.md", version):
         changed.append("SECURITY.md")
+    # The day of the CHANGELOG entry if it is written already, today if not.
+    day = _changelog_day(version) or datetime.now(timezone.utc).date().isoformat()
+    if _set_citation(ROOT / "CITATION.cff", version, day):
+        changed.append(f"CITATION.cff (released {day})")
 
     print(f"  version set to {version}")
     for c in changed:
