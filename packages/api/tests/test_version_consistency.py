@@ -121,7 +121,14 @@ def tmp_repo(tmp_path: Path) -> Path:
         (tmp_path / rel).write_text('{\n  "version": "1.2.3"\n}\n', encoding="utf-8")
     (tmp_path / "CHANGELOG.md").write_text("## [1.2.3] - 2026-01-01\n", encoding="utf-8")
     (tmp_path / "SECURITY.md").write_text(_table("1.2", "1.1", "1.0"), encoding="utf-8")
+    (tmp_path / "CITATION.cff").write_text(_citation("1.2.3", "2026-01-01"), encoding="utf-8")
     return tmp_path
+
+
+def _citation(version: str, day: str) -> str:
+    return (
+        f'cff-version: 1.2.0\nversion: "{version}"\ndate-released: "{day}"\nlicense: "AGPL-3.0"\n'
+    )
 
 
 def _table(current: str, previous: str, eol: str, previous_note: str = "Yes") -> str:
@@ -171,6 +178,21 @@ class TestTheGateActuallyFails:
         assert result.returncode == 1
         assert "SECURITY.md" in result.stdout
 
+    @pytest.mark.parametrize(
+        ("citation", "found"),
+        [
+            (_citation("1.2.2", "2026-01-01"), "1.2.2"),
+            (_citation("1.2.3", "2026-01-02"), "2026-01-02"),
+            ("cff-version: 1.2.0\n", "(absent)"),
+        ],
+    )
+    def test_a_citation_of_another_release_fails(self, tmp_repo: Path, citation: str, found: str):
+        """GitHub's "Cite this repository" reads CITATION.cff, and nothing moved it."""
+        (tmp_repo / "CITATION.cff").write_text(citation, encoding="utf-8")
+        result = _run_check(tmp_repo)
+        assert result.returncode == 1
+        assert re.search(rf"CITATION\.cff.*found {re.escape(found)}", result.stdout)
+
     def test_the_diagnostic_names_the_row_that_differs(self, tmp_repo: Path):
         """An earlier revision printed a fixed row, so a drift further down read
         as "expected X, found X" — a diagnostic that looks like a false positive
@@ -203,6 +225,22 @@ class TestSetPropagates:
             assert 'version = "2.0.0"' in (tmp_repo / rel).read_text(encoding="utf-8")
         assert "| 2.0.x" in (tmp_repo / "SECURITY.md").read_text(encoding="utf-8")
 
+    def test_set_moves_the_citation_to_the_day_of_the_changelog_entry(self, tmp_repo: Path):
+        changelog = tmp_repo / "CHANGELOG.md"
+        changelog.write_text(
+            "## [2.0.0] - 2026-02-03\n\n" + changelog.read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        subprocess.run(
+            [sys.executable, str(tmp_repo / "scripts" / "version.py"), "set", "2.0.0"],
+            capture_output=True, text=True, check=True,
+        )
+        assert (tmp_repo / "CITATION.cff").read_text(encoding="utf-8") == _citation(
+            "2.0.0", "2026-02-03"
+        )
+        result = _run_check(tmp_repo)
+        assert result.returncode == 0, result.stdout
+
     def test_set_then_check_disagree_only_on_the_changelog(self, tmp_repo: Path):
         """A bump legitimately leaves the CHANGELOG behind until it is written —
         the gate must say so rather than passing silently."""
@@ -214,3 +252,4 @@ class TestSetPropagates:
         assert result.returncode == 1
         assert "CHANGELOG.md" in result.stdout
         assert "pyproject" not in result.stdout
+        assert "CITATION.cff" not in result.stdout
