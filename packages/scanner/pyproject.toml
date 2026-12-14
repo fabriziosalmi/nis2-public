@@ -27,7 +27,7 @@ dependencies = [
     "python-whois>=0.9.6",
     "Jinja2>=3.1.6",
     "watchdog>=4.0",
-    "playwright>=1.65.2",
+    "playwright>=1.65.3",
 ]
 
 [project.optional-dependencies]
