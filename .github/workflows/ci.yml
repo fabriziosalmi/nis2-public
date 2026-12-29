@@ -637,7 +637,21 @@ jobs:
         # nis2-api) which are installed via `pip install -e` and therefore
         # not published to PyPI. Without --strict, real vulnerabilities
         # still fail the job; missing-from-PyPI warnings do not.
-        run: pip-audit --skip-editable
+        #
+        # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, medium): Pillow <= 13.0.0,
+        # ImageMath integer division and modulo can raise a hardware
+        # exception. No Pillow release fixes it yet (upstream fix:
+        # python-pillow/Pillow#10641). Pillow reaches us only through
+        # weasyprint (nis2-api report PDFs); no nis2 code and no module of
+        # weasyprint imports ImageMath, and Pillow itself never calls it
+        # while decoding an image. The exception expires on 2027-01-31: after
+        # that date this step fails until it is removed or renewed.
+        run: |
+          if [ "$(date -u +%F)" \> "2027-01-31" ]; then
+            echo "::error::the pip-audit exception for CVE-2026-137940 expired on 2027-01-31: upgrade Pillow or renew it"
+            exit 1
+          fi
+          pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
   # -----------------------------------------------------------------------
   # Web dependency vulnerability scan
